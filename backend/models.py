@@ -1,0 +1,253 @@
+"""ORM Models - each class maps to a database table in the schema via SQLAlchemy"""
+
+from sqlalchemy import Identity
+from sqlalchemy import (
+    Column,
+    Integer,
+    String,
+    Boolean,
+    Numeric,
+    Text,
+    Time,
+    DateTime,
+    func,
+    CheckConstraint,
+    ForeignKey,
+    UniqueConstraint,
+)
+from sqlalchemy.dialects.postgresql import JSONB, ARRAY
+from db import Base
+
+
+class Role(Base):
+    __tablename__ = "roles"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    role_name = Column(String(20), unique=True, nullable=False)
+
+    def __repr__(self):
+        return f"<Role {self.role_name}>"
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    username = Column(String(50), unique=True, nullable=False)
+    email = Column(String(100), unique=True, nullable=False)
+    password_hash = Column(Text, nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+    def __repr__(self):
+        return f"<User {self.username}>"
+
+#owner_user_id added
+class Building(Base):
+    __tablename__ = "building"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    owner_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    type = Column(String(10), nullable=False)
+    address = Column(Text, nullable=False)
+    city = Column(String(50), nullable=False)
+    country = Column(String(50), nullable=False)
+
+    __table_args__ = (
+        CheckConstraint(
+            "type IN ('home', 'office')", name="chk_building_type"
+        ),
+    )
+
+    def __repr__(self):
+        return f"<Building {self.name} ({self.type})>"
+
+
+class Member(Base):
+    __tablename__ = "members"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    building_id = Column(Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("building_id", "user_id", name="uq_building_user"),
+    )
+
+    def __repr__(self):
+        return f"<Member user={self.user_id} building={self.building_id}>"
+
+#replaced floor name with floor no
+class Floor(Base):
+    __tablename__ = "floor"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    building_id = Column(Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False)
+    floor_no = Column(Integer, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("building_id", "floor_no", name="uq_building_floor"),
+    )
+
+    def __repr__(self):
+        return f"<Floor {self.floor_no} in building={self.building_id}>"
+
+#added room no too
+class Room(Base):
+    __tablename__ = "rooms"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    floor_id = Column(Integer, ForeignKey("floor.id", ondelete="CASCADE"), nullable=False)
+    room_no = Column(String(20), nullable=False)
+    room_name = Column(String(100), nullable=True)
+
+    __table_args__ = (
+        UniqueConstraint("floor_id", "room_no", name="uq_floor_room"),
+    )
+
+    def __repr__(self):
+        return f"<Room {self.room_no} on floor={self.floor_id}>"
+
+
+class AC(Base):
+    __tablename__ = "ac"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    owner_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="SET NULL"), nullable=True)
+    device_name = Column(String(100), nullable=False)
+    brand = Column(String(50), nullable=False)
+    model = Column(String(50), nullable=True)
+    is_setup_complete = Column(Boolean, default=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "(room_id IS NOT NULL) OR (home_address IS NOT NULL AND home_room_name IS NOT NULL)",
+            name="chk_ac_location",
+        ),
+    )
+
+    def __repr__(self):
+        return f"<AC {self.device_name} brand={self.brand}>"
+
+
+class ACSettings(Base):
+    __tablename__ = "ac_settings"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False, unique=True)
+    is_power_on = Column(Boolean, default=False)
+    temperature = Column(Numeric(4, 1), default=24.0)
+    fan_speed = Column(String(20), default="auto")
+    mode = Column(String(20), default="cool")
+    swing_enabled = Column(Boolean, default=False)
+    eco_mode = Column(Boolean, default=False)
+    changed_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "fan_speed IN ('auto', 'low', 'medium', 'high')", name="chk_fan_speed"
+        ),
+        CheckConstraint(
+            "mode IN ('cool', 'heat', 'fan', 'dry', 'auto')", name="chk_mode"
+        ),
+        CheckConstraint(
+            "temperature BETWEEN 16.0 AND 32.0", name="chk_temperature"
+        ),
+    )
+
+    def __repr__(self):
+        return f"<ACSettings ac={self.ac_id} power={self.is_power_on} temp={self.temperature}>"
+
+
+class Reading(Base):
+    __tablename__ = "readings"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
+    observed_temperature = Column(Numeric(5, 2), nullable=True)
+    humidity = Column(Numeric(5, 2), nullable=True)
+    power_usage = Column(Numeric(10, 2), nullable=True)
+    current_consumption = Column(Numeric(10, 2), nullable=True)
+    voltage = Column(Numeric(6, 2), nullable=True)
+    hardware_power_on = Column(Boolean, nullable=True)
+    timestamp = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "observed_temperature BETWEEN -20.0 AND 60.0", name="chk_reading_temp"
+        ),
+        CheckConstraint(
+            "humidity BETWEEN 0 AND 100", name="chk_humidity"
+        ),
+    )
+
+    def __repr__(self):
+        return f"<Reading ac={self.ac_id} temp={self.observed_temperature} power={self.power_usage}>"
+
+
+class Schedule(Base):
+    __tablename__ = "schedules"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    schedule_name = Column(String(100), nullable=False)
+    schedule_type = Column(String(20), nullable=False)
+    days_of_week = Column(ARRAY(Integer), nullable=True)
+    start_time = Column(Time, nullable=False)
+    end_time = Column(Time, nullable=False)
+    action_type = Column(String(20), nullable=False)
+    target_temp = Column(Numeric(4, 1), nullable=True)
+    target_fan_speed = Column(String(20), nullable=True)
+    target_mode = Column(String(20), nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "schedule_type IN ('daily', 'weekly', 'custom')", name="chk_schedule_type"
+        ),
+        CheckConstraint(
+            "action_type IN ('power_on', 'power_off', 'set_temp', 'set_fan', 'set_mode', 'eco_mode')",
+            name="chk_action_type",
+        ),
+        CheckConstraint(
+            "target_fan_speed IN ('auto', 'low', 'medium', 'high')",
+            name="chk_target_fan_speed",
+        ),
+        CheckConstraint(
+            "target_mode IN ('cool', 'heat', 'fan', 'dry', 'auto')",
+            name="chk_target_mode",
+        ),
+        CheckConstraint(
+            "(action_type != 'set_temp') OR (action_type = 'set_temp' AND target_temp IS NOT NULL)",
+            name="chk_schedule_temp",
+        ),
+        CheckConstraint(
+            "start_time < end_time", name="chk_time_order"
+        ),
+    )
+
+    def __repr__(self):
+        return f"<Schedule {self.schedule_name} ac={self.ac_id} {self.start_time}-{self.end_time}>"
+
+
+class IRCode(Base):
+    __tablename__ = "ir_codes"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
+    command_name = Column(String(50), nullable=False)
+    raw_data = Column(JSONB, nullable=False)
+    protocol = Column(String(20), nullable=True)
+    frequency = Column(Integer, default=38)
+    is_verified = Column(Boolean, default=False)
+
+    __table_args__ = (
+        UniqueConstraint("ac_id", "command_name", name="uq_ac_command"),
+    )
+
+    def __repr__(self):
+        return f"<IRCode ac={self.ac_id} command={self.command_name} verified={self.is_verified}>"
