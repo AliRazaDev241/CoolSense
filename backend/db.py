@@ -1,33 +1,42 @@
-from sqlalchemy import create_engine
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker
+"""Setup for database connection that other modules use"""
+from pathlib import Path
 import os
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import sessionmaker, declarative_base
 from dotenv import load_dotenv
 
-# Load environment variables from .env file
-load_dotenv()
+from logger import get_logger
+logger = get_logger(__name__)
 
-# Get database URL from environment
+load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
+
 DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL not set in .env")
 
-# Create the database engine
-engine = create_engine(
-    DATABASE_URL,
-    echo=True,  # Set to False in production (shows SQL queries in console)
-    pool_size=5,
-    max_overflow=10
-)
+engine = create_engine(DATABASE_URL)
 
-# Create a session factory
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+try:
+    with engine.connect() as conn:
+        conn.execute(text("SELECT 1"))
+    logger.info("Database connection established successfully")
+except Exception as e:
+    logger.critical("Database connection failed: %s", e)
+    raise
 
-# Base class for models (your models will inherit from this)
+SESSION_LOCAL = sessionmaker(bind=engine)
 Base = declarative_base()
 
-# Dependency to get DB session (for FastAPI later)
 def get_db():
-    db = SessionLocal()
+    """Called when the database needs to be accessed"""
+    db = SESSION_LOCAL()
     try:
         yield db
+        logger.debug("Database session opened")
+    except Exception as e:
+        logger.error("Database session error: %s", e)
+        db.rollback()
+        raise
     finally:
         db.close()
+        logger.debug("Database session closed")
