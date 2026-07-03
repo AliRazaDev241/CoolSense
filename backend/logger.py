@@ -48,4 +48,3 @@ def get_logger(name: str):
     return logging.getLogger(name)
 
 app_logger = get_logger("app")
-app_logger.info()
