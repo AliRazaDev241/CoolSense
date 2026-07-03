@@ -19,15 +19,6 @@ from sqlalchemy.dialects.postgresql import JSONB, ARRAY
 from db import Base
 
 
-class Role(Base):
-    __tablename__ = "roles"
-
-    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    role_name = Column(String(20), unique=True, nullable=False)
-
-    def __repr__(self):
-        return f"<Role {self.role_name}>"
-
 
 class User(Base):
     __tablename__ = "users"
@@ -40,6 +31,16 @@ class User(Base):
 
     def __repr__(self):
         return f"<User {self.username}>"
+
+class Role(Base):
+    __tablename__ = "roles"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    role_name = Column(String(20), unique=True, nullable=False)
+
+    def __repr__(self):
+        return f"<Role {self.role_name}>"
+
 
 #owner_user_id added
 class Building(Base):
@@ -60,7 +61,6 @@ class Building(Base):
 
     def __repr__(self):
         return f"<Building {self.name} ({self.type})>"
-
 
 class Member(Base):
     __tablename__ = "members"
@@ -123,7 +123,7 @@ class AC(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "(room_id IS NOT NULL) OR (home_address IS NOT NULL AND home_room_name IS NOT NULL)",
+            "(room_id IS NOT NULL)",
             name="chk_ac_location",
         ),
     )
