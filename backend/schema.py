@@ -4,10 +4,6 @@ from typing import Literal, Optional
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-
-# ---------------------------------------------------------------------------
-# Users / Auth
-# ---------------------------------------------------------------------------
 class UserRegister(BaseModel):
     """Validates input on the Register screen before insertion into Users table"""
 
@@ -33,7 +29,7 @@ class UserLogin(BaseModel):
 
 
 class UserResponse(BaseModel):
-    """Reads data from Users table"""
+    """Formats user data when returning it to the client"""
 
     id: int
     username: str
@@ -51,10 +47,7 @@ class Token(BaseModel):
 
 
 class AuthResponse(BaseModel):
-    """Combined payload returned after login/register: token + basic user info.
-    The client uses `has_building` to decide whether to route the user to the
-    'join or create a building' screen or straight to their dashboard.
-    """
+    """Combines everything the client needs after authentication"""
 
     token: Token
     user: UserResponse
