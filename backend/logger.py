@@ -46,5 +46,3 @@ def get_logger(name: str):
     """Use 'app', 'device', 'auth', or 'scheduler' for dedicated files;
     anything else falls through to app.log."""
     return logging.getLogger(name)
-
-app_logger = get_logger("app")
