@@ -1,7 +1,7 @@
 """ Refreshes and Reinitialized the database using models.py """
-from db import engine, Base
+from core.db import engine, Base
 import models
-from logger import get_logger
+from core.logger import get_logger
 
 logger = get_logger(__name__)
 

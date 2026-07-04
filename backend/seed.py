@@ -1,8 +1,8 @@
 """Initialize db tables with roles"""
 
-from db import SESSION_LOCAL
+from core.db import SESSION_LOCAL
 from models import Role
-from logger import get_logger
+from core.logger import get_logger
 
 logger = get_logger("app")
 
