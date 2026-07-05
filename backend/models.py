@@ -47,7 +47,7 @@ class Building(Base):
     __tablename__ = "building"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    owner_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    owner_user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
     type = Column(String(10), nullable=False) 
     name = Column(String(100), nullable=False)
     address = Column(Text, nullable=False)
