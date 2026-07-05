@@ -75,10 +75,6 @@ class AuthResponse(BaseModel):
     token: Token
     user: UserResponse
 
-
-
-
-
 class BuildingCreate(BaseModel):
     """Validates input when a user creates a new building (becomes manager/owner)"""
 
@@ -93,16 +89,16 @@ class BuildingResponse(BaseModel):
     """Reads data from Building table"""
 
     id: int
-    owner_user_id: int
     type: Literal["home", "office"]
     name: str
-    address: str
-    city: str
-    country: str
-    created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class InviteJoin(BaseModel):
+    """Validates input when a user attempts to join a building using an invite code"""
+
+    invite_code: str = Field(min_length=1, max_length=20)
 
 class MemberResponse(BaseModel):
     """Reads data from Member table"""
@@ -117,9 +113,17 @@ class MemberResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+
+
+
+
+
+
+
+
+
+"""
 class InviteCreate(BaseModel):
-    """
-    Validates input when a manager/owner generates an invite for their building"""
 
     building_id: int
     invite_type: Literal["single_use", "reusable"]
@@ -149,16 +153,7 @@ class InviteCreate(BaseModel):
             raise ValueError("max_uses is not applicable to single_use invites")
         return v
 
-
-class InviteJoin(BaseModel):
-    """Validates input when a user attempts to join a building using an invite code"""
-
-    invite_code: str = Field(min_length=1, max_length=20)
-
-
 class InviteResponse(BaseModel):
-    """Reads data from Invite table"""
-
     id: int
     building_id: int
     invited_by: int
@@ -174,3 +169,4 @@ class InviteResponse(BaseModel):
     used_by: List[int] = []
 
     model_config = ConfigDict(from_attributes=True)
+"""
