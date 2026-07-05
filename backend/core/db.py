@@ -1,4 +1,5 @@
 """Setup for database connection that other modules use"""
+
 from pathlib import Path
 import os
 from sqlalchemy import create_engine, text
@@ -6,6 +7,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 from dotenv import load_dotenv
 
 from core.logger import get_logger
+
 logger = get_logger("app")
 
 load_dotenv(dotenv_path=Path(__file__).parent.parent.parent / ".env")
@@ -26,6 +28,7 @@ except Exception as e:
 
 SESSION_LOCAL = sessionmaker(bind=engine)
 Base = declarative_base()
+
 
 def get_db():
     """Called when the database needs to be accessed"""

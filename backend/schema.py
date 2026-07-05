@@ -6,27 +6,30 @@ from pydantic import BaseModel, ConfigDict, Field, EmailStr, field_validator
 import re
 
 
+class Token(BaseModel):
+    """Returned on successful login/register"""
+
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+
+
+class AuthResponse(BaseModel):
+    """Combined payload returned after login/register"""
+
+    token: Token
+    user: UserResponse
+
 
 class UserRegister(BaseModel):
     """Validates input on the Register screen before insertion into Users table"""
 
-    username: str = Field(
-        max_length=50,
-        min_length=3,
-        pattern=r"^[a-zA-Z0-9_]+$"
-    )
+    username: str = Field(max_length=50, min_length=3, pattern=r"^[a-zA-Z0-9_]+$")
 
     email: EmailStr = Field(max_length=100)
 
-    password: str = Field(
-        min_length=8,
-        max_length=100
-    )
+    password: str = Field(min_length=8, max_length=100)
 
-    confirm_password: str =Field(
-        min_length=8,
-        max_length=100
-    )
+    confirm_password: str = Field(min_length=8, max_length=100)
 
     @field_validator("password")
     @classmethod
@@ -77,20 +80,6 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class Token(BaseModel):
-    """Returned on successful login/register"""
-
-    access_token: str
-    token_type: Literal["bearer"] = "bearer"
-
-
-class AuthResponse(BaseModel):
-    """Combined payload returned after login/register"""
-
-    token: Token
-    user: UserResponse
-
-
 class BuildingCreate(BaseModel):
     """Validates input when a user creates a new building (becomes manager/owner)"""
 
@@ -103,9 +92,9 @@ class BuildingCreate(BaseModel):
 
 class BuildingResponse(BaseModel):
     """Reads data from Building table"""
-    
+
     id: int
-    owner_user_id: int  
+    owner_user_id: int
     type: Literal["home", "office"]
     name: str
     address: str

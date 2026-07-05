@@ -19,7 +19,6 @@ from sqlalchemy.dialects.postgresql import JSONB, ARRAY
 from core.db import Base
 
 
-
 class User(Base):
     __tablename__ = "users"
 
@@ -33,6 +32,7 @@ class User(Base):
     def __repr__(self):
         return f"<User {self.username}>"
 
+
 class Role(Base):
     __tablename__ = "roles"
 
@@ -42,13 +42,14 @@ class Role(Base):
     def __repr__(self):
         return f"<Role {self.role_name}>"
 
-#owner_user_id added
+
+# owner_user_id added
 class Building(Base):
     __tablename__ = "building"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
     owner_user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    type = Column(String(10), nullable=False) 
+    type = Column(String(10), nullable=False)
     name = Column(String(100), nullable=False)
     address = Column(Text, nullable=False)
     city = Column(String(50), nullable=False)
@@ -56,20 +57,23 @@ class Building(Base):
     created_at = Column(DateTime, server_default=func.now())
 
     __table_args__ = (
-        CheckConstraint(
-            "type IN ('home', 'office')", name="chk_building_type"
-        ),
+        CheckConstraint("type IN ('home', 'office')", name="chk_building_type"),
     )
 
     def __repr__(self):
         return f"<Building {self.name} ({self.type})>"
 
+
 class Member(Base):
     __tablename__ = "members"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    building_id = Column(Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    building_id = Column(
+        Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
     joined_at = Column(DateTime, server_default=func.now())
     is_active = Column(Boolean, default=True)
@@ -86,12 +90,16 @@ class Invite(Base):
     __tablename__ = "invites"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    building_id = Column(Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False)
-    invited_by = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    building_id = Column(
+        Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False
+    )
+    invited_by = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
     invite_code = Column(String(20), unique=True, nullable=False, index=True)
     invite_type = Column(String(20), nullable=False, default="single_use")
-    email = Column(String(100), nullable=True) 
+    email = Column(String(100), nullable=True)
     status = Column(String(20), default="pending")
     max_uses = Column(Integer, nullable=True)
     use_count = Column(Integer, default=0)
@@ -126,7 +134,9 @@ class Floor(Base):
     __tablename__ = "floor"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    building_id = Column(Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False)
+    building_id = Column(
+        Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False
+    )
     floor_no = Column(Integer, nullable=False)
 
     __table_args__ = (
@@ -141,13 +151,13 @@ class Room(Base):
     __tablename__ = "rooms"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    floor_id = Column(Integer, ForeignKey("floor.id", ondelete="CASCADE"), nullable=False)
+    floor_id = Column(
+        Integer, ForeignKey("floor.id", ondelete="CASCADE"), nullable=False
+    )
     room_no = Column(String(20), nullable=False)
     room_name = Column(String(100), nullable=True)
 
-    __table_args__ = (
-        UniqueConstraint("floor_id", "room_no", name="uq_floor_room"),
-    )
+    __table_args__ = (UniqueConstraint("floor_id", "room_no", name="uq_floor_room"),)
 
     def __repr__(self):
         return f"<Room {self.room_no} on floor={self.floor_id}>"
@@ -157,14 +167,18 @@ class AC(Base):
     __tablename__ = "ac"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    owner_user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    room_id = Column(Integer, ForeignKey("rooms.id", ondelete="SET NULL"), nullable=True)
+    owner_user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    room_id = Column(
+        Integer, ForeignKey("rooms.id", ondelete="SET NULL"), nullable=True
+    )
     device_name = Column(String(100), nullable=False)
     brand = Column(String(50), nullable=False)
     model = Column(String(50), nullable=True)
     is_setup_complete = Column(Boolean, default=False)
     created_at = Column(DateTime, server_default=func.now())
-    
+
     def __repr__(self):
         return f"<AC {self.device_name} brand={self.brand}>"
 
@@ -173,7 +187,9 @@ class ACSettings(Base):
     __tablename__ = "ac_settings"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False, unique=True)
+    ac_id = Column(
+        Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
     is_power_on = Column(Boolean, default=False)
     temperature = Column(Numeric(4, 1), default=24.0)
     fan_speed = Column(String(20), default="auto")
@@ -189,9 +205,7 @@ class ACSettings(Base):
         CheckConstraint(
             "mode IN ('cool', 'heat', 'fan', 'dry', 'auto')", name="chk_mode"
         ),
-        CheckConstraint(
-            "temperature BETWEEN 16.0 AND 32.0", name="chk_temperature"
-        ),
+        CheckConstraint("temperature BETWEEN 16.0 AND 32.0", name="chk_temperature"),
     )
 
     def __repr__(self):
@@ -215,9 +229,7 @@ class Reading(Base):
         CheckConstraint(
             "observed_temperature BETWEEN -20.0 AND 60.0", name="chk_reading_temp"
         ),
-        CheckConstraint(
-            "humidity BETWEEN 0 AND 100", name="chk_humidity"
-        ),
+        CheckConstraint("humidity BETWEEN 0 AND 100", name="chk_humidity"),
     )
 
     def __repr__(self):
@@ -229,7 +241,9 @@ class Schedule(Base):
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
     ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
     schedule_name = Column(String(100), nullable=False)
     schedule_type = Column(String(20), nullable=False)
     days_of_week = Column(ARRAY(Integer), nullable=True)
@@ -262,9 +276,7 @@ class Schedule(Base):
             "(action_type != 'set_temp') OR (action_type = 'set_temp' AND target_temp IS NOT NULL)",
             name="chk_schedule_temp",
         ),
-        CheckConstraint(
-            "start_time < end_time", name="chk_time_order"
-        ),
+        CheckConstraint("start_time < end_time", name="chk_time_order"),
     )
 
     def __repr__(self):
@@ -282,9 +294,7 @@ class IRCode(Base):
     frequency = Column(Integer, default=38)
     is_verified = Column(Boolean, default=False)
 
-    __table_args__ = (
-        UniqueConstraint("ac_id", "command_name", name="uq_ac_command"),
-    )
+    __table_args__ = (UniqueConstraint("ac_id", "command_name", name="uq_ac_command"),)
 
     def __repr__(self):
         return f"<IRCode ac={self.ac_id} command={self.command_name} verified={self.is_verified}>"

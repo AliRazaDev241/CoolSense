@@ -1,4 +1,5 @@
 """Logging configuration for the CoolSense application."""
+
 import logging
 from pathlib import Path
 
@@ -26,6 +27,7 @@ logging.basicConfig(
     handlers=[app_handler, error_handler, stream_handler],
 )
 
+
 def _make_isolated_logger(name: str, filename: str) -> logging.Logger:
     handler = logging.FileHandler(log_dir / filename)
     handler.setFormatter(formatter)
@@ -36,6 +38,7 @@ def _make_isolated_logger(name: str, filename: str) -> logging.Logger:
     logger.addHandler(stream_handler)
     logger.propagate = False  # stops it from ALSO landing in app.log
     return logger
+
 
 device_logger = _make_isolated_logger("device", "device.log")
 auth_logger = _make_isolated_logger("auth", "auth.log")
