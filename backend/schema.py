@@ -5,21 +5,6 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, EmailStr, field_validator
 import re
 
-
-class Token(BaseModel):
-    """Returned on successful login/register"""
-
-    access_token: str
-    token_type: Literal["bearer"] = "bearer"
-
-
-class AuthResponse(BaseModel):
-    """Combined payload returned after login/register"""
-
-    token: Token
-    user: UserResponse
-
-
 class UserRegister(BaseModel):
     """Validates input on the Register screen before insertion into Users table"""
 
@@ -60,7 +45,6 @@ class UserRegister(BaseModel):
             raise ValueError("passwords do not match")
         return v
 
-
 class UserLogin(BaseModel):
     """Validates credentials submitted on the Login screen"""
 
@@ -79,6 +63,19 @@ class UserResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class Token(BaseModel):
+    """Returned on successful login/register"""
+
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+
+
+class AuthResponse(BaseModel):
+    """Combined payload returned after login/register"""
+
+    token: Token
+    user: UserResponse
 
 class BuildingCreate(BaseModel):
     """Validates input when a user creates a new building (becomes manager/owner)"""

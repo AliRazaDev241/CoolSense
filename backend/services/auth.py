@@ -1,0 +1,40 @@
+"""Auth services - user lookup, registration, login"""
+from typing import Optional
+from sqlalchemy.orm import Session
+
+from core.auth import get_password_hash, verify_password
+from core.logger import get_logger
+from models import User
+from schema import UserRegister
+
+logger = get_logger(__name__)
+
+
+def get_user_by_email(email: str, db: Session) -> Optional[User]:
+    """Get a user by email"""
+    return db.query(User).filter(User.email == email).first()
+
+def create_user(user_data: UserRegister, db: Session) -> User:
+    """Create a new user"""
+    hashed_password = get_password_hash(user_data.password)
+    new_user = User(
+        username=user_data.username,
+        email=user_data.email,
+        password_hash=hashed_password,
+        onboarding_completed=False
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    logger.info(f"User created: {new_user.email} (ID: {new_user.id})")
+    return new_user
+
+
+def authenticate_user(email: str, password: str, db: Session) -> Optional[User]:
+    """Authenticate a user by email and password"""
+    user = get_user_by_email(email, db)
+    if not user:
+        return None
+    if not verify_password(password, user.password_hash):
+        return None
+    return user

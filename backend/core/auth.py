@@ -11,11 +11,11 @@ from fastapi import HTTPException, status, Depends
 from fastapi.security import OAuth2PasswordBearer
 from dotenv import load_dotenv
 
-from db import get_db
-from logger import get_logger
+from core.db import get_db
+from core.logger import get_logger
 from models import User
 
-load_dotenv(dotenv_path=Path(__file__).parent.parent.parent / ".env")
+load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
 
 logger = get_logger("auth")
 

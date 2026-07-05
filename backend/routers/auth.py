@@ -10,7 +10,7 @@ from core.logger import get_logger
 from typing import Annotated, TypeAlias
 
 logger = get_logger("auth")
-router = APIRouter(prefix="/", tags=["Auth"])
+router = APIRouter(prefix="/auth", tags=["Auth"])
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
 
 
