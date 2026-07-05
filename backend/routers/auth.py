@@ -30,6 +30,10 @@ def register(user: schema.UserRegister, db: DbSession):
         logger.warning("Registration attempt with existing email: %s", user.email)
         raise HTTPException(status_code=400, detail="Email already registered")
 
+    existing_username = auth_service.get_user_by_username(user.username, db)
+    if existing_username:
+        raise HTTPException(status_code=400, detail="Username already taken")
+        
     new_user = auth_service.create_user(user, db)
     user_response = schema.UserResponse.model_validate(new_user)
     token = create_access_token(new_user)
