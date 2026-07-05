@@ -2,8 +2,8 @@
 from core.db import engine, Base
 import models
 from core.logger import get_logger
-
-logger = get_logger(__name__)
+from seed import seed_roles
+logger = get_logger("app")
 
 
 def reset_db():
@@ -21,3 +21,4 @@ def reset_db():
 
 if __name__ == "__main__":
     reset_db()
+    seed_roles()
