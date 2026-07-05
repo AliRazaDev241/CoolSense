@@ -57,8 +57,6 @@ class UserResponse(BaseModel):
 
     id: int
     username: str
-    email: str
-    created_at: datetime
     onboarding_completed: bool
 
     model_config = ConfigDict(from_attributes=True)
@@ -76,6 +74,10 @@ class AuthResponse(BaseModel):
 
     token: Token
     user: UserResponse
+
+
+
+
 
 class BuildingCreate(BaseModel):
     """Validates input when a user creates a new building (becomes manager/owner)"""
