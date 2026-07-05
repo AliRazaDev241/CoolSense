@@ -74,6 +74,12 @@ def login(credentials: schema.UserLogin, db: DbSession):
     )
 
 
+
+
+
+
+
+
 @router.post(
     "/building",
     response_model=schema.BuildingResponse,
