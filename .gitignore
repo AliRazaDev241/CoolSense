@@ -1,5 +1,7 @@
 # Project Specific
 .env
+logs/*
+!logs/.gitkeep
 
 # Created by https://www.toptal.com/developers/gitignore/api/windows,vs,python,flutter
 # Edit at https://www.toptal.com/developers/gitignore?templates=windows,vs,python,flutter
@@ -270,8 +272,6 @@ x86/
 bld/
 [Bb]in/
 [Oo]bj/
-[Ll]og/
-[Ll]ogs/
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/
@@ -618,4 +618,4 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
-# End of https://www.toptal.com/developers/gitignore/api/windows,vs,python,flutter
+# End of https://www.toptal.com/developers/gitignore/api/windows,vs,python,flutter.env
