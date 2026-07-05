@@ -16,7 +16,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import JSONB, ARRAY
-from db import Base
+from core.db import Base
 
 
 class Role(Base):
@@ -37,20 +37,23 @@ class User(Base):
     email = Column(String(100), unique=True, nullable=False)
     password_hash = Column(Text, nullable=False)
     created_at = Column(DateTime, server_default=func.now())
+    onboarding_completed = Column(Boolean, default=False)
 
     def __repr__(self):
         return f"<User {self.username}>"
 
-#owner_user_id added
+
 class Building(Base):
     __tablename__ = "building"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
     owner_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
-    type = Column(String(10), nullable=False)
+    type = Column(String(10), nullable=False) 
+    name = Column(String(100), nullable=False)
     address = Column(Text, nullable=False)
     city = Column(String(50), nullable=False)
     country = Column(String(50), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
 
     __table_args__ = (
         CheckConstraint(
@@ -69,6 +72,8 @@ class Member(Base):
     building_id = Column(Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
+    joined_at = Column(DateTime, server_default=func.now())
+    is_active = Column(Boolean, default=True)
 
     __table_args__ = (
         UniqueConstraint("building_id", "user_id", name="uq_building_user"),
@@ -77,7 +82,47 @@ class Member(Base):
     def __repr__(self):
         return f"<Member user={self.user_id} building={self.building_id}>"
 
-#replaced floor name with floor no
+
+class Invite(Base):
+    __tablename__ = "invites"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    building_id = Column(Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False)
+    invited_by = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
+    invite_code = Column(String(20), unique=True, nullable=False, index=True)
+    invite_type = Column(String(20), nullable=False, default="single_use")
+    email = Column(String(100), nullable=True) 
+    status = Column(String(20), default="pending")
+    max_uses = Column(Integer, nullable=True)
+    use_count = Column(Integer, default=0)
+    created_at = Column(DateTime, server_default=func.now())
+    expires_at = Column(DateTime, nullable=True)
+    used_by = Column(ARRAY(Integer), default=list)
+
+    __table_args__ = (
+        CheckConstraint(
+            "invite_type IN ('single_use', 'reusable')",
+            name="chk_invite_type",
+        ),
+        CheckConstraint(
+            "status IN ('pending', 'accepted', 'expired', 'cancelled')",
+            name="chk_invite_status",
+        ),
+        CheckConstraint(
+            "(invite_type = 'single_use' AND email IS NOT NULL) OR (invite_type = 'reusable')",
+            name="chk_invite_email",
+        ),
+        CheckConstraint(
+            "use_count <= max_uses OR max_uses IS NULL",
+            name="chk_use_count",
+        ),
+    )
+
+    def __repr__(self):
+        return f"<Invite code={self.invite_code} type={self.invite_type} building={self.building_id}>"
+
+
 class Floor(Base):
     __tablename__ = "floor"
 
@@ -92,7 +137,7 @@ class Floor(Base):
     def __repr__(self):
         return f"<Floor {self.floor_no} in building={self.building_id}>"
 
-#added room no too
+
 class Room(Base):
     __tablename__ = "rooms"
 
@@ -120,13 +165,6 @@ class AC(Base):
     model = Column(String(50), nullable=True)
     is_setup_complete = Column(Boolean, default=False)
     created_at = Column(DateTime, server_default=func.now())
-
-    __table_args__ = (
-        CheckConstraint(
-            "(room_id IS NOT NULL) OR (home_address IS NOT NULL AND home_room_name IS NOT NULL)",
-            name="chk_ac_location",
-        ),
-    )
 
     def __repr__(self):
         return f"<AC {self.device_name} brand={self.brand}>"
