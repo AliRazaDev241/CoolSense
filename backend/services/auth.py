@@ -14,6 +14,10 @@ def get_user_by_email(email: str, db: Session) -> Optional[User]:
     """Get a user by email"""
     return db.query(User).filter(User.email == email).first()
 
+def get_user_by_username(username: str, db: Session) -> Optional[User]:
+    """Get a user by username"""
+    return db.query(User).filter(User.username == username).first()
+
 def create_user(user_data: UserRegister, db: Session) -> User:
     """Create a new user"""
     hashed_password = get_password_hash(user_data.password)
