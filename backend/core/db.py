@@ -1,4 +1,5 @@
 """Setup for database connection that other modules use"""
+
 from pathlib import Path
 import os
 from sqlalchemy import create_engine, text
@@ -6,7 +7,8 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 from dotenv import load_dotenv
 
 from core.logger import get_logger
-logger = get_logger(__name__)
+
+logger = get_logger("app")
 
 load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
 
@@ -14,7 +16,7 @@ DATABASE_URL = os.getenv("DATABASE_URL")
 if not DATABASE_URL:
     raise RuntimeError("DATABASE_URL not set in .env")
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
 
 try:
     with engine.connect() as conn:
@@ -26,6 +28,7 @@ except Exception as e:
 
 SESSION_LOCAL = sessionmaker(bind=engine)
 Base = declarative_base()
+
 
 def get_db():
     """Called when the database needs to be accessed"""

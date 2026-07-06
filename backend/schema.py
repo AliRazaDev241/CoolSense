@@ -5,28 +5,16 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, EmailStr, field_validator
 import re
 
-
-
 class UserRegister(BaseModel):
     """Validates input on the Register screen before insertion into Users table"""
 
-    username: str = Field(
-        max_length=50,
-        min_length=3,
-        pattern=r"^[a-zA-Z0-9_]+$"
-    )
+    username: str = Field(max_length=50, min_length=3, pattern=r"^[a-zA-Z0-9_]+$")
 
     email: EmailStr = Field(max_length=100)
 
-    password: str = Field(
-        min_length=8,
-        max_length=100
-    )
+    password: str = Field(min_length=8, max_length=100)
 
-    confirm_password: str =Field(
-        min_length=8,
-        max_length=100
-    )
+    confirm_password: str = Field(min_length=8, max_length=100)
 
     @field_validator("password")
     @classmethod
@@ -57,7 +45,6 @@ class UserRegister(BaseModel):
             raise ValueError("passwords do not match")
         return v
 
-
 class UserLogin(BaseModel):
     """Validates credentials submitted on the Login screen"""
 
@@ -70,8 +57,6 @@ class UserResponse(BaseModel):
 
     id: int
     username: str
-    email: str
-    created_at: datetime
     onboarding_completed: bool
 
     model_config = ConfigDict(from_attributes=True)
@@ -90,7 +75,6 @@ class AuthResponse(BaseModel):
     token: Token
     user: UserResponse
 
-
 class BuildingCreate(BaseModel):
     """Validates input when a user creates a new building (becomes manager/owner)"""
 
@@ -103,18 +87,18 @@ class BuildingCreate(BaseModel):
 
 class BuildingResponse(BaseModel):
     """Reads data from Building table"""
-    
+
     id: int
-    owner_user_id: int  
     type: Literal["home", "office"]
     name: str
-    address: str
-    city: str
-    country: str
-    created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class InviteJoin(BaseModel):
+    """Validates input when a user attempts to join a building using an invite code"""
+
+    invite_code: str = Field(min_length=1, max_length=20)
 
 class MemberResponse(BaseModel):
     """Reads data from Member table"""
@@ -129,9 +113,17 @@ class MemberResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+
+
+
+
+
+
+
+
+
+"""
 class InviteCreate(BaseModel):
-    """
-    Validates input when a manager/owner generates an invite for their building"""
 
     building_id: int
     invite_type: Literal["single_use", "reusable"]
@@ -161,16 +153,7 @@ class InviteCreate(BaseModel):
             raise ValueError("max_uses is not applicable to single_use invites")
         return v
 
-
-class InviteJoin(BaseModel):
-    """Validates input when a user attempts to join a building using an invite code"""
-
-    invite_code: str = Field(min_length=1, max_length=20)
-
-
 class InviteResponse(BaseModel):
-    """Reads data from Invite table"""
-
     id: int
     building_id: int
     invited_by: int
@@ -186,3 +169,4 @@ class InviteResponse(BaseModel):
     used_by: List[int] = []
 
     model_config = ConfigDict(from_attributes=True)
+"""

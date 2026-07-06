@@ -1,13 +1,15 @@
-""" Refreshes and Reinitialized the database using models.py """
+"""Refreshes and Reinitialized the database using models.py"""
+
 from core.db import engine, Base
 import models
 from core.logger import get_logger
+from seed import seed_roles
 
-logger = get_logger(__name__)
+logger = get_logger("app")
 
 
 def reset_db():
-    """ Resets the db tables using models.py """
+    """Resets the db tables using models.py"""
     logger.info("Dropping all tables...")
 
     Base.metadata.drop_all(bind=engine)
@@ -21,3 +23,4 @@ def reset_db():
 
 if __name__ == "__main__":
     reset_db()
+    seed_roles()
