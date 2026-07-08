@@ -209,7 +209,7 @@ Invalid email format:
 
 **Endpoint:** `POST /building/join`
 
-*Requires authentication (Bearer token).*
+*Requires authentication (Bearer token)*
 
 ### Request
 

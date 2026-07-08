@@ -1,10 +1,11 @@
-"""Building services - creation, membership, ownership checks"""
+"""Building services - creation, membership, and ownership checks"""
+import secrets
 from datetime import datetime
 from typing import Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
-from models import Building, Member, Invite, User
+from models import Building, Member, Invite, User, Role
 from schema import BuildingCreate
 from services.roles import get_role_by_name
 
@@ -60,6 +61,24 @@ def create_building(
     return new_building
 
 
+def user_manages_building(user_id: int, building_id: int, db: Session) -> bool:
+    """Check if a user is a manager/owner of a building"""
+    manager_roles = ["homeowner", "officemanager"]
+
+    member = (
+        db.query(Member)
+        .join(Role, Member.role_id == Role.id)
+        .filter(
+            Member.user_id == user_id,
+            Member.building_id == building_id,
+            Member.is_active == True,
+            Role.role_name.in_(manager_roles),
+        )
+        .first()
+    )
+    return member is not None
+
+
 def join_building_with_invite(
     invite_code: str, current_user: User, db: Session
 ) -> Optional[Member]:
@@ -67,8 +86,11 @@ def join_building_with_invite(
     Join a building using an invite code.
     Checks that the invite is valid, not expired, and not fully used.
     """
-
-    invite = db.query(Invite).filter(Invite.invite_code == invite_code).first()
+    invite = (
+        db.query(Invite)
+        .filter(Invite.invite_code == invite_code.upper())
+        .first()
+    )
     if not invite:
         return None
 
@@ -92,7 +114,11 @@ def join_building_with_invite(
         .first()
     )
     if existing_member:
-        return existing_member  # Already a member
+        if not existing_member.is_active:
+            existing_member.is_active = True
+            db.commit()
+            db.refresh(existing_member)
+        return existing_member
 
     if invite.invite_type == "single_use":
         if invite.email != current_user.email:
