@@ -26,23 +26,21 @@ def require_member(building_id: int, current_user: User, db: Session) -> Member:
     return member
 
 
-def get_grouped_members(building_id: int, db: Session):
-    """Get all active members of a building, split into manager + members"""
-    manager_roles = ("homeowner", "officemanager")
-
-    rows = (
+def get_grouped_members(building_id: int, db: Session, search: str | None = None):
+    query = (
         db.query(Member, User, Role)
         .join(User, Member.user_id == User.id)
         .join(Role, Member.role_id == Role.id)
         .filter(Member.building_id == building_id, Member.is_active == True)
-        .all()
     )
+
+    rows = query.all()
 
     manager_row = None
     member_rows = []
 
     for member, user, role in rows:
-        if role.role_name in manager_roles:
+        if role.role_name in MANAGER_ROLES:
             manager_row = (member, user)
         else:
             member_rows.append((member, user))
@@ -53,7 +51,14 @@ def get_grouped_members(building_id: int, db: Session):
             detail="Building has no manager on record",
         )
 
+    if search:
+        search_lower = search.lower()
+        member_rows = [
+            (m, u) for m, u in member_rows if search_lower in u.username.lower()
+        ]
+
     return manager_row, member_rows
+
 
 
 def get_member_by_id(member_id: int, building_id: int, db: Session) -> Member:

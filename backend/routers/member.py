@@ -18,17 +18,21 @@ router = APIRouter(prefix="/building/{building_id}/members", tags=["Members"])
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
 CurrentUser: TypeAlias = Annotated[models.User, Depends(get_current_user)]
 
-
 @router.get(
     "",
     response_model=schema.BuildingMembersResponse,
     responses={403: {"description": "Not a member of this building"}},
 )
-def list_members(building_id: int, current_user: CurrentUser, db: DbSession):
-    """List all active members of a building, grouped into manager + members."""
+def list_members(
+    building_id: int,
+    current_user: CurrentUser,
+    db: DbSession,
+    search: str | None = None,
+):
+    """List all active members of a building, grouped into manager + members. Optionally filter members by username."""
     member_service.require_member(building_id, current_user, db)
 
-    manager_row, member_rows = member_service.get_grouped_members(building_id, db)
+    manager_row, member_rows = member_service.get_grouped_members(building_id, db, search=search)
     manager_member, manager_user = manager_row
 
     return schema.BuildingMembersResponse(
@@ -38,6 +42,7 @@ def list_members(building_id: int, current_user: CurrentUser, db: DbSession):
             for m, u in member_rows
         ],
     )
+
 
 @router.delete(
     "/{member_id}",
