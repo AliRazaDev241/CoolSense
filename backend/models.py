@@ -147,22 +147,6 @@ class Floor(Base):
         return f"<Floor {self.floor_no} in building={self.building_id}>"
 
 
-class Room(Base):
-    __tablename__ = "rooms"
-
-    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    floor_id = Column(
-        Integer, ForeignKey("floor.id", ondelete="CASCADE"), nullable=False
-    )
-    room_no = Column(String(20), nullable=False)
-    room_name = Column(String(100), nullable=True)
-
-    __table_args__ = (UniqueConstraint("floor_id", "room_no", name="uq_floor_room"),)
-
-    def __repr__(self):
-        return f"<Room {self.room_no} on floor={self.floor_id}>"
-
-
 class AC(Base):
     __tablename__ = "ac"
 
@@ -170,8 +154,8 @@ class AC(Base):
     owner_user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
-    room_id = Column(
-        Integer, ForeignKey("rooms.id", ondelete="SET NULL"), nullable=True
+    floor_id = Column(
+        Integer, ForeignKey("floor.id", ondelete="CASCADE"), nullable=False
     )
     device_name = Column(String(100), nullable=False)
     brand = Column(String(50), nullable=False)
@@ -212,13 +196,13 @@ class ACSettings(Base):
         return f"<ACSettings ac={self.ac_id} power={self.is_power_on} temp={self.temperature}>"
 
 
-class Reading(Base):
-    __tablename__ = "readings"
+class SensorReading(Base):
+    __tablename__ = "sensor_readings"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
     ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
-    observed_temperature = Column(Numeric(5, 2), nullable=True)
-    humidity = Column(Numeric(5, 2), nullable=True)
+    surrounding_temperature = Column(Numeric(5, 2), nullable=True)
+    room_humidity = Column(Numeric(5, 2), nullable=True)
     power_usage = Column(Numeric(10, 2), nullable=True)
     current_consumption = Column(Numeric(10, 2), nullable=True)
     voltage = Column(Numeric(6, 2), nullable=True)
@@ -227,13 +211,18 @@ class Reading(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "observed_temperature BETWEEN -20.0 AND 60.0", name="chk_reading_temp"
+            "surrounding_temperature BETWEEN -20.0 AND 60.0",
+            name="chk_surrounding_temp",
         ),
-        CheckConstraint("humidity BETWEEN 0 AND 100", name="chk_humidity"),
+        CheckConstraint("room_humidity BETWEEN 0 AND 100", name="chk_room_humidity"),
     )
 
     def __repr__(self):
-        return f"<Reading ac={self.ac_id} temp={self.observed_temperature} power={self.power_usage}>"
+        return (
+            f"<SensorReading ac={self.ac_id} "
+            f"temp={self.surrounding_temperature} outside={self.outside_temperature} "
+            f"power={self.power_usage}>"
+        )
 
 
 class Schedule(Base):
