@@ -39,24 +39,18 @@ def list_members(building_id: int, current_user: CurrentUser, db: DbSession):
         ],
     )
 
-
 @router.delete(
     "/{member_id}",
     status_code=status.HTTP_204_NO_CONTENT,
     responses={
         403: {"description": "Only managers can remove members"},
         404: {"description": "Member not found"},
-        400: {"description": "Cannot remove the building manager"},
+        400: {"description": "Cannot remove the building manager or member already removed"},
     },
 )
 def remove_member(building_id: int, member_id: int, current_user: CurrentUser, db: DbSession):
     """Remove (deactivate) a member. Manager only."""
-    if not user_manages_building(current_user.id, building_id, db):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Only managers can remove members",
-        )
-    member_service.remove_member(building_id, member_id, db)
+    member_service.remove_member(building_id, member_id, current_user, db)
     logger.info(
         "User %s removed member %s from building %s",
         current_user.id, member_id, building_id,
