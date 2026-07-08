@@ -113,28 +113,29 @@ class MemberResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class MemberListResponse(BaseModel):
+    """Minimal member info for listing purposes"""
+
+    id: int
+    username: str
+
+    model_config = ConfigDict(from_attributes=True)
 
 
+class BuildingMembersResponse(BaseModel):
+    """Members of a building, grouped for display: one manager + a list of members"""
+
+    manager: MemberListResponse
+    members: list[MemberListResponse]
 
 
-
-
-
-
-
-"""
 class InviteCreate(BaseModel):
+    """Validates input when a manager creates an invite for their building"""
 
     building_id: int
     invite_type: Literal["single_use", "reusable"]
-
-    # Required only for single_use invites
     email: Optional[EmailStr] = None
-
-    # Optional for reusable invites. NULL/omitted = unlimited.
     max_uses: Optional[int] = Field(default=None, gt=0)
-
-    # Optional expiry. NULL/omitted = never expires.
     expires_at: Optional[datetime] = None
 
     @field_validator("email")
@@ -153,20 +154,12 @@ class InviteCreate(BaseModel):
             raise ValueError("max_uses is not applicable to single_use invites")
         return v
 
+
 class InviteResponse(BaseModel):
-    id: int
-    building_id: int
-    invited_by: int
-    role_id: int
+    """Returned after creating an invite"""
+
     invite_code: str
-    invite_type: Literal["single_use", "reusable"]
-    email: Optional[str] = None
-    status: Literal["pending", "accepted", "expired", "cancelled"]
-    max_uses: Optional[int] = None
-    use_count: int
-    created_at: datetime
     expires_at: Optional[datetime] = None
-    used_by: List[int] = []
 
     model_config = ConfigDict(from_attributes=True)
-"""
+

@@ -202,6 +202,7 @@ class SensorReading(Base):
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
     ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
     surrounding_temperature = Column(Numeric(5, 2), nullable=True)
+    outside_temperature = Column(Numeric(5, 2), nullable=True)
     room_humidity = Column(Numeric(5, 2), nullable=True)
     power_usage = Column(Numeric(10, 2), nullable=True)
     current_consumption = Column(Numeric(10, 2), nullable=True)
@@ -213,6 +214,10 @@ class SensorReading(Base):
         CheckConstraint(
             "surrounding_temperature BETWEEN -20.0 AND 60.0",
             name="chk_surrounding_temp",
+        ),
+        CheckConstraint(
+            "outside_temperature BETWEEN -40.0 AND 60.0",
+            name="chk_outside_temp",
         ),
         CheckConstraint("room_humidity BETWEEN 0 AND 100", name="chk_room_humidity"),
     )
