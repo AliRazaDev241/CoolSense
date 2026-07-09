@@ -196,6 +196,41 @@ class ACSettings(Base):
         return f"<ACSettings ac={self.ac_id} power={self.is_power_on} temp={self.temperature}>"
 
 
+class Group(Base):
+    __tablename__ = "groups"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    building_id = Column(
+        Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False
+    )
+    group_name = Column(String(100), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("building_id", "group_name", name="uq_building_group_name"),
+    )
+
+    def __repr__(self):
+        return f"<Group {self.group_name} building={self.building_id}>"
+
+class GroupMember(Base):
+    __tablename__ = "group_members"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    group_id = Column(
+        Integer, ForeignKey("groups.id", ondelete="CASCADE"), nullable=False
+    )
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
+    added_at = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("group_id", "ac_id", name="uq_group_ac"),
+    )
+
+    def __repr__(self):
+        return f"<GroupMember group={self.group_id} ac={self.ac_id}>"
+    
+    
 class SensorReading(Base):
     __tablename__ = "sensor_readings"
 

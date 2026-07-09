@@ -5,6 +5,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from routers import (
     auth,
     building,
+    floor,
+    group,
+    ac,
+    ac_settings,
+    sensor_readings,
 )
 
 app = FastAPI(title="CoolSense")
@@ -25,3 +30,8 @@ def root():
 
 app.include_router(auth.router)
 app.include_router(building.router)
+app.include_router(floor.router)
+app.include_router(ac.router)
+app.include_router(group.router)
+app.include_router(ac_settings.router)
+app.include_router(sensor_readings.router)

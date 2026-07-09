@@ -1,10 +1,11 @@
 """Implements Role Based Access Control (RBAC) for the application"""
-
 from enum import Enum
+from typing import Callable
 from fastapi import Depends, HTTPException
-from auth import (
-    get_current_user,
-)  # wherever your current get_current_user actually lives
+from sqlalchemy.orm import Session
+from core.auth import get_current_user
+from core.db import get_db
+import models
 
 
 class Tier(str, Enum):
@@ -40,12 +41,18 @@ PERMISSIONS = {
         "write": {Tier.TECHNICIAN, Tier.MANAGER},
     },
     "ac_settings": {
-        "read": {Tier.TECHNICIAN, Tier.MANAGER, Tier.MEMBER},
-        "write": {Tier.TECHNICIAN, Tier.MANAGER, Tier.MEMBER},
+        "read": {Tier.MANAGER, Tier.MEMBER},
+        "write": {Tier.MANAGER, Tier.MEMBER},
     },
     "members": {"read": {Tier.MANAGER}, "write": {Tier.MANAGER}},
     "schedules": {"read": {Tier.MANAGER, Tier.MEMBER}, "write": {Tier.MANAGER}},
     "reports": {"read": {Tier.MANAGER}},
+    "floor": {"read": {Tier.TECHNICIAN, Tier.MANAGER, Tier.MEMBER},},
+    "groups": {
+        "read": {Tier.MANAGER, Tier.MEMBER},
+        "write": {Tier.MANAGER},
+    },
+    "sensor_readings": {"read": {Tier.MANAGER, Tier.MEMBER}},
 }
 
 
@@ -53,11 +60,37 @@ def has_permission(tier: Tier, resource: str, action: str) -> bool:
     return tier in PERMISSIONS.get(resource, {}).get(action, set())
 
 
-def require_permission(resource: str, action: str):
-    def checker(current_user=Depends(get_current_user)):
-        tier = ROLE_TIER[current_user.role.role_name]
-        if not has_permission(tier, resource, action):
+def require_permission(resource: str, action: str, building_id_resolver: Callable):
+    """
+    Returns a FastAPI dependency that:
+    1. Resolves the building_id relevant to this request via building_id_resolver
+       (which pulls whatever path param it needs, e.g. ac_id)
+    2. Looks up the current user's Member row for that building
+    3. Checks the member's role tier has permission for resource/action
+    """
+
+    def checker(
+        current_user: models.User = Depends(get_current_user),
+        db: Session = Depends(get_db),
+        building_id: int = Depends(building_id_resolver),
+    ):
+        member = (
+            db.query(models.Member)
+            .filter(
+                models.Member.building_id == building_id,
+                models.Member.user_id == current_user.id,
+                models.Member.is_active == True,
+            )
+            .first()
+        )
+        if not member:
+            raise HTTPException(403, "Not a member of this building")
+
+        role = db.query(models.Role).filter(models.Role.id == member.role_id).first()
+        tier = ROLE_TIER.get(role.role_name) if role else None
+        if tier is None or not has_permission(tier, resource, action):
             raise HTTPException(403, "Insufficient permissions")
+
         return current_user
 
     return checker

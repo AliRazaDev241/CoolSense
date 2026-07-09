@@ -1,6 +1,6 @@
 """Pydantic schemas for API request and response validation"""
 
-from typing import Literal, Optional, List
+from typing import Literal, Optional, List, Any
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, EmailStr, field_validator
 import re
@@ -163,3 +163,102 @@ class InviteResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+class FloorResponse(BaseModel):
+    id: int
+    floor_no: int
+    building_id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ACListResponse(BaseModel):
+    id: int
+    device_name: str
+    brand: str
+    model: Optional[str] = None
+    floor_id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class GroupCreate(BaseModel):
+    """Validates input when a manager creates a group of ACs within a building"""
+
+    group_name: str = Field(min_length=1, max_length=100)
+    building_id: int
+    ac_ids: List[int] = Field(min_length=1)
+
+
+class GroupResponse(BaseModel):
+    """Returned for both group creation and listing — used for filter selection"""
+
+    id: int
+    group_name: str
+    ac_ids: List[int]
+
+class ACSettingsResponse(BaseModel):
+    id: int
+    ac_id: int
+    is_power_on: bool
+    temperature: float
+    fan_speed: str
+    mode: str
+    swing_enabled: bool
+    eco_mode: bool
+    changed_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+class ACSettingsBulkUpdate(BaseModel):
+    """Validates input when updating settings for one or more ACs at once (e.g. group/filter remote control)"""
+
+    ac_ids: List[int] = Field(min_length=1)
+    is_power_on: Optional[bool] = None
+    temperature: Optional[float] = None
+    fan_speed: Optional[str] = None
+    mode: Optional[str] = None
+    swing_enabled: Optional[bool] = None
+    eco_mode: Optional[bool] = None
+
+    model_config = ConfigDict(extra="forbid")
+
+class ACSettingsBulkResponse(BaseModel):
+    """Returned after a bulk update - one entry per AC updated"""
+    updated: List[ACSettingsResponse]
+
+class FieldAggregate(BaseModel):
+    value: Optional[Any] = None   # populated only if all ACs agree
+    is_mixed: bool
+
+class ACSettingsAggregateResponse(BaseModel):
+    is_power_on: FieldAggregate
+    temperature: FieldAggregate
+    fan_speed: FieldAggregate
+    mode: FieldAggregate
+    swing_enabled: FieldAggregate
+    eco_mode: FieldAggregate
+    temperature_anchor: float  # always populated, used as base for +/- when mixed
+
+class SensorReadingResponse(BaseModel):
+    id: int
+    ac_id: int
+    surrounding_temperature: Optional[float] = None
+    outside_temperature: Optional[float] = None
+    room_humidity: Optional[float] = None
+    power_usage: Optional[float] = None
+    current_consumption: Optional[float] = None
+    voltage: Optional[float] = None
+    hardware_power_on: Optional[bool] = None
+    timestamp: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+class SensorReadingAggregateResponse(BaseModel):
+    surrounding_temperature: Optional[float] = None  # averaged
+    outside_temperature: Optional[float] = None      # averaged
+    room_humidity: Optional[float] = None             # averaged
+    power_usage: Optional[float] = None                # summed
+    current_consumption: Optional[float] = None        # summed
+    voltage: Optional[float] = None                    # averaged
+    hardware_power_on: FieldAggregate
+    ac_count: int          # how many ACs' readings were actually included
+    timestamp: datetime    # oldest ("as of") among the included readings
