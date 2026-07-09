@@ -4,6 +4,7 @@ from core.db import engine, Base
 import models
 from core.logger import get_logger
 from seed import seed_roles
+from populate_db import populate_db
 
 logger = get_logger("app")
 
@@ -24,3 +25,4 @@ def reset_db():
 if __name__ == "__main__":
     reset_db()
     seed_roles()
+    populate_db()
