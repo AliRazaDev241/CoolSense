@@ -3,7 +3,6 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from typing import Annotated, TypeAlias
 from core.db import get_db
-from core.auth import get_current_user
 from core.rbac import require_permission
 from core.resource_resolver import resolve_building_id_from_path
 from core.logger import get_logger

@@ -3,7 +3,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import Annotated, TypeAlias, List
 from core.db import get_db
-from core.auth import get_current_user
 from core.logger import get_logger
 import schema
 import models
@@ -13,13 +12,18 @@ from core.resource_resolver import (
     resolve_building_id_from_ac_settings_bulk,
 )
 
-auth_logger = get_logger("auth")
 app_logger = get_logger("app")
-device_logger = get_logger("device")
 router = APIRouter(prefix="/ACsettings", tags=["ACsettings"])
 
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
-CurrentUser: TypeAlias = Annotated[models.User, Depends(get_current_user)]
+RequireACSettingsWrite: TypeAlias = Annotated[
+    models.User,
+    Depends(require_permission("ac_settings", "write", resolve_building_id_from_ac_settings_bulk)),
+]
+RequireACSettingsRead: TypeAlias = Annotated[
+    models.User,
+    Depends(require_permission("ac_settings", "read", resolve_building_id_from_ac_settings_bulk)),
+]
 
 
 @router.patch(
@@ -34,12 +38,8 @@ CurrentUser: TypeAlias = Annotated[models.User, Depends(get_current_user)]
 )
 def change_settings_bulk(
     settings_data: schema.ACSettingsBulkUpdate,
+    current_user: RequireACSettingsWrite,
     db: DbSession,
-    current_user: models.User = Depends(
-        require_permission(
-            "ac_settings", "write", resolve_building_id_from_ac_settings_bulk
-        )
-    ),
 ):
     """Apply an AC settings change to one or more ACs at once (e.g. group/filter remote control)"""
     try:
@@ -74,10 +74,8 @@ def change_settings_bulk(
 )
 def get_settings(
     ac_ids: Annotated[List[int], Query(min_length=1)],
+    current_user: RequireACSettingsRead,
     db: DbSession,
-    current_user: models.User = Depends(
-        require_permission("ac_settings", "read", resolve_building_id_from_ac_settings_bulk)
-    ),
 ):
     """Fetch settings for one or more ACs, for display on the remote.
     A single ac_id returns real values with is_mixed=False everywhere.
