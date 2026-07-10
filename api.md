@@ -665,6 +665,31 @@ integer
 
 *All endpoints below require authentication (Bearer token) and require the caller to be a **Manager** of the building (Tier: Manager only — Members cannot access these).*
 
+### Available Filters
+
+#### **Endpoint:** `GET /stats/available-filters`
+
+##### Usage
+Fetch which filters (`1D`/`7D`/`30D`) have enough historical data to be usable for this building, based on how far back its earliest sensor reading goes. Frontend should hide/disable filters not present in the response, and default the selected filter to the last (freshest) one in the list rather than always defaulting to `1D`. An empty list means the building has no sensor readings yet — show a "no data yet" state instead of the filter tabs.
+
+**Availability rule:** `1D` requires at least one reading. `7D` requires the earliest reading to be ≥7 days old. `30D` requires the earliest reading to be ≥30 days old.
+
+##### Parameters
+building_id *
+integer
+(query)
+
+##### Response — `200 OK`
+```json
+{
+  "available_filters": ["1D", "7D"]
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role
+422 Validation error
+
 ### Summary
 
 #### **Endpoint:** `GET /stats/summary`

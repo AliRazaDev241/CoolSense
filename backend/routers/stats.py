@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, TypeAlias
 from core.db import get_db
 from core.rbac import require_permission
-from core.resource_resolvers import resolve_building_id_from_path
+from core.resource_resolver import resolve_building_id_from_path
 from core.logger import get_logger
 import schema
 import models
@@ -104,3 +104,19 @@ def get_stats_comparison(
     comparisons = stats_service.get_comparison(building_id, filter, db)
     logger.info("User %s fetched stats comparison for building %s (%s)", current_user.id, building_id, filter)
     return schema.StatsComparisonResponse(comparisons=comparisons)
+
+@router.get(
+    "/available-filters",
+    response_model=schema.AvailableFiltersResponse,
+    responses={403: {"description": "Not a member of this building, or insufficient role"}},
+)
+def get_stats_available_filters(
+    building_id: int,
+    db: DbSession,
+    current_user: models.User = Depends(
+        require_permission("reports", "read", resolve_building_id_from_path)
+    ),
+):
+    filters = stats_service.get_available_filters(building_id, db)
+    logger.info("User %s fetched available stats filters for building %s", current_user.id, building_id)
+    return schema.AvailableFiltersResponse(available_filters=filters)

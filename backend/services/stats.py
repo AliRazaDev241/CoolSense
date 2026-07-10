@@ -247,3 +247,26 @@ def get_comparison(building_id: int, filter: str, db: Session) -> List[dict]:
         )
         result.append({"label": label, "current": current, "previous": previous})
     return result
+
+def get_available_filters(building_id: int, db: Session) -> List[str]:
+    ac_ids = _get_building_ac_ids(building_id, db)
+    if not ac_ids:
+        return []
+
+    earliest = (
+        db.query(func.min(models.SensorReading.timestamp))
+        .filter(models.SensorReading.ac_id.in_(ac_ids))
+        .scalar()
+    )
+    if earliest is None:
+        return []
+
+    now = datetime.utcnow()
+    age = now - earliest
+
+    filters = ["1D"]
+    if age >= timedelta(days=7):
+        filters.append("7D")
+    if age >= timedelta(days=30):
+        filters.append("30D")
+    return filters

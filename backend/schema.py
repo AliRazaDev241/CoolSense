@@ -277,6 +277,10 @@ class StatsFilter:
 
 FilterPeriod = Literal["1D", "7D", "30D"]
 
+class AvailableFiltersResponse(BaseModel):
+    available_filters: List[FilterPeriod]
+
+
 class StatsSummaryResponse(BaseModel):
     total_power_usage: float
     active_ac_count: int
