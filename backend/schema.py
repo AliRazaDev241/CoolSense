@@ -157,9 +157,7 @@ class InviteCreate(BaseModel):
 
 class InviteResponse(BaseModel):
     """Returned after creating an invite"""
-
     invite_code: str
     expires_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
-

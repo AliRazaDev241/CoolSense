@@ -52,3 +52,13 @@ def create_invite(
     )
 
     return schema.InviteResponse.model_validate(new_invite)
+
+@router.get(
+    "",
+    response_model=schema.InviteResponse,
+    responses={
+        403: {"description": "User is not a manager of this building"},
+        404: {"description": "No active invite found for this building"},
+        422: {"description": "Validation error"},
+    },
+)

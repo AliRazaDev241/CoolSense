@@ -61,3 +61,4 @@ def create_invite(invite_data: InviteCreate, current_user: User, db: Session) ->
 
     logger.info(f"Invite created: {invite_code} for building {invite_data.building_id}")
     return new_invite
+
