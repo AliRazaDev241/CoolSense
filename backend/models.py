@@ -137,14 +137,14 @@ class Floor(Base):
     building_id = Column(
         Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False
     )
-    floor_no = Column(Integer, nullable=False)
+    floor_name = Column(String(50), nullable=False)
 
     __table_args__ = (
-        UniqueConstraint("building_id", "floor_no", name="uq_building_floor"),
+        UniqueConstraint("building_id", "floor_name", name="uq_building_floor"),
     )
 
     def __repr__(self):
-        return f"<Floor {self.floor_no} in building={self.building_id}>"
+        return f"<Floor {self.floor_name} in building={self.building_id}>"
 
 
 class AC(Base):
@@ -249,17 +249,13 @@ class SensorReading(Base):
             "surrounding_temperature BETWEEN -20.0 AND 60.0",
             name="chk_surrounding_temp",
         ),
-        CheckConstraint(
-            "outside_temperature BETWEEN -40.0 AND 60.0",
-            name="chk_outside_temp",
-        ),
         CheckConstraint("room_humidity BETWEEN 0 AND 100", name="chk_room_humidity"),
     )
 
     def __repr__(self):
         return (
             f"<SensorReading ac={self.ac_id} "
-            f"temp={self.surrounding_temperature} outside={self.outside_temperature} "
+            f"temp={self.surrounding_temperature}"
             f"power={self.power_usage}>"
         )
 

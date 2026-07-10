@@ -163,9 +163,11 @@ class InviteResponse(BaseModel):
     used_by: List[int] = []
 
     model_config = ConfigDict(from_attributes=True)
+
+
 class FloorResponse(BaseModel):
     id: int
-    floor_no: int
+    floor_name: str
     building_id: int
 
     model_config = ConfigDict(from_attributes=True)

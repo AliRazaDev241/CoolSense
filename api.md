@@ -410,7 +410,7 @@ integer
 [
   {
     "id": 0,
-    "floor_no": 0,
+    "floor_name": "string",
     "building_id": 0
   }
 ]

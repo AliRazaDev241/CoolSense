@@ -102,22 +102,22 @@ def populate_db():
         db.flush()
 
         # --- Floors ---
-        def get_or_create_floor(building, floor_no):
+        def get_or_create_floor(building, floor_name):
             floor = (
                 db.query(models.Floor)
-                .filter(models.Floor.building_id == building.id, models.Floor.floor_no == floor_no)
+                .filter(models.Floor.building_id == building.id, models.Floor.floor_name == floor_name)
                 .first()
             )
             if floor:
                 return floor
-            floor = models.Floor(building_id=building.id, floor_no=floor_no)
+            floor = models.Floor(building_id=building.id, floor_name=floor_name)
             db.add(floor)
             db.flush()
             return floor
 
-        office_floor_1 = get_or_create_floor(office, 1)
-        office_floor_2 = get_or_create_floor(office, 2)
-        home_floor_1 = get_or_create_floor(home, 1)
+        office_floor_1 = get_or_create_floor(office, "Ground Floor")
+        office_floor_2 = get_or_create_floor(office, "1st Floor")
+        home_floor_1 = get_or_create_floor(home, "Ground Floor")
 
         # --- ACs ---
         def get_or_create_ac(owner_id, floor, device_name, brand, model):
@@ -164,13 +164,13 @@ def populate_db():
 
         # --- SensorReadings ---
         db.add_all([
-            models.SensorReading(ac_id=ac_conf_room.id, surrounding_temperature=23.1, outside_temperature=34.0,
+            models.SensorReading(ac_id=ac_conf_room.id, surrounding_temperature=23.1,
                                   room_humidity=55.0, power_usage=1.2, current_consumption=5.4,
                                   voltage=220.0, hardware_power_on=True),
-            models.SensorReading(ac_id=ac_open_office.id, surrounding_temperature=26.4, outside_temperature=34.0,
+            models.SensorReading(ac_id=ac_open_office.id, surrounding_temperature=26.4,
                                   room_humidity=58.0, power_usage=0.0, current_consumption=0.0,
                                   voltage=219.8, hardware_power_on=False),
-            models.SensorReading(ac_id=ac_living_room.id, surrounding_temperature=24.8, outside_temperature=36.2,
+            models.SensorReading(ac_id=ac_living_room.id, surrounding_temperature=24.8,
                                   room_humidity=60.0, power_usage=0.9, current_consumption=4.1,
                                   voltage=219.5, hardware_power_on=True),
         ])
