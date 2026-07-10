@@ -365,6 +365,10 @@ Apply an AC settings change to one or more ACs at once (e.g. group/filter remote
   "eco_mode": true
 }
 ```
+**Constraints:**
+- `fan_speed`: must be one of `auto`, `low`, `medium`, `high`
+- `mode`: must be one of `cool`, `heat`, `fan`, `dry`, `auto`
+- `temperature`: must be between 16.0 and 32.0
 
 ##### Response — `200 OK`
 ```json

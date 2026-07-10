@@ -26,6 +26,9 @@ def resolve_building_id_from_ac_settings_bulk(
 ) -> int:
     """Given a bulk settings update body, validate all ac_ids exist and belong
     to the same building, then return that building_id for the RBAC check."""
+    if not settings_data.ac_ids:
+        raise HTTPException(status_code=404, detail="No AC ids provided")
+
     rows = (
         db.query(models.AC.id, models.Floor.building_id)
         .join(models.Floor, models.AC.floor_id == models.Floor.id)

@@ -218,11 +218,11 @@ class ACSettingsResponse(BaseModel):
 class ACSettingsBulkUpdate(BaseModel):
     """Validates input when updating settings for one or more ACs at once (e.g. group/filter remote control)"""
 
-    ac_ids: List[int] = Field(min_length=1)
+    ac_ids: List[int]
     is_power_on: Optional[bool] = None
-    temperature: Optional[float] = None
-    fan_speed: Optional[str] = None
-    mode: Optional[str] = None
+    temperature: Optional[float] = Field(default=None, ge=16.0, le=32.0)
+    fan_speed: Optional[Literal["auto", "low", "medium", "high"]] = None
+    mode: Optional[Literal["cool", "heat", "fan", "dry", "auto"]] = None
     swing_enabled: Optional[bool] = None
     eco_mode: Optional[bool] = None
 

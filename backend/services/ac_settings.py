@@ -23,7 +23,11 @@ def upsert_ac_settings_bulk(
     Creates a default row first for any AC missing one. Single transaction:
     if any row fails, the whole batch rolls back (all-or-nothing for a remote button press).
     """
+    if not update_data.ac_ids:
+        raise HTTPException(status_code=404, detail="No AC ids provided")
+
     changes = update_data.model_dump(exclude_unset=True, exclude={"ac_ids"})
+    
     updated_rows = []
     try:
         for ac_id in update_data.ac_ids:
