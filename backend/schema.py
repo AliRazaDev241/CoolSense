@@ -1,6 +1,6 @@
 """Pydantic schemas for API request and response validation"""
 
-from typing import Literal, Optional, List
+from typing import Literal, Optional, List, Any
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, EmailStr, field_validator
 import re
@@ -159,5 +159,7 @@ class InviteResponse(BaseModel):
     """Returned after creating an invite"""
     invite_code: str
     expires_at: Optional[datetime] = None
+    used_by: List[int] = []
 
     model_config = ConfigDict(from_attributes=True)
+

@@ -1,22 +1,22 @@
 """API endpoints for member management (list/remove members of a building)"""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from typing import Annotated, TypeAlias
 
 import schema
 import models
 from core.db import get_db
-from core.auth import get_current_user
+from core.rbac import require_permission
+from core.resource_resolvers import resolve_building_id_from_path
 from core.logger import get_logger
 from services import member as member_service
-from services.building import user_manages_building
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/building/{building_id}/members", tags=["Members"])
 
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
-CurrentUser: TypeAlias = Annotated[models.User, Depends(get_current_user)]
+
 
 @router.get(
     "",
@@ -25,13 +25,13 @@ CurrentUser: TypeAlias = Annotated[models.User, Depends(get_current_user)]
 )
 def list_members(
     building_id: int,
-    current_user: CurrentUser,
     db: DbSession,
     search: str | None = None,
+    current_user: models.User = Depends(
+        require_permission("members", "read", resolve_building_id_from_path)
+    ),
 ):
     """List all active members of a building, grouped into manager + members. Optionally filter members by username."""
-    member_service.require_member(building_id, current_user, db)
-
     manager_row, member_rows = member_service.get_grouped_members(building_id, db, search=search)
     manager_member, manager_user = manager_row
 
@@ -53,7 +53,14 @@ def list_members(
         400: {"description": "Cannot remove the building manager or member already removed"},
     },
 )
-def remove_member(building_id: int, member_id: int, current_user: CurrentUser, db: DbSession):
+def remove_member(
+    building_id: int,
+    member_id: int,
+    db: DbSession,
+    current_user: models.User = Depends(
+        require_permission("members", "write", resolve_building_id_from_path)
+    ),
+):
     """Remove a member. Only Manager can do that."""
     member_service.remove_member(building_id, member_id, current_user, db)
     logger.info(

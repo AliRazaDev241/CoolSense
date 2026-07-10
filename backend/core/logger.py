@@ -1,5 +1,4 @@
 """Logging configuration for the CoolSense application."""
-
 import logging
 from pathlib import Path
 
@@ -27,16 +26,27 @@ logging.basicConfig(
     handlers=[app_handler, error_handler, stream_handler],
 )
 
+# Silence noisy third-party libs that would otherwise flood app.log via root propagation
+NOISY_LOGGERS = [
+    "watchfiles",
+    "watchfiles.main",
+    "uvicorn.access",
+    "sqlalchemy.engine",
+    "sqlalchemy.pool",
+    "python_multipart",
+]
+for noisy_name in NOISY_LOGGERS:
+    logging.getLogger(noisy_name).setLevel(logging.WARNING)
+
 
 def _make_isolated_logger(name: str, filename: str) -> logging.Logger:
     handler = logging.FileHandler(log_dir / filename)
     handler.setFormatter(formatter)
-
     logger = logging.getLogger(name)
     logger.addHandler(handler)
     logger.addHandler(error_handler)
     logger.addHandler(stream_handler)
-    logger.propagate = False  # stops it from ALSO landing in app.log
+    logger.propagate = False
     return logger
 
 
