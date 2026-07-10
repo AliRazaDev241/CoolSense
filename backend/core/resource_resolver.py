@@ -76,28 +76,22 @@ def resolve_building_id_from_group(group_id: int, db: DbSession) -> int:
 
 
 def resolve_building_id_from_ac_ids_query(
-    ac_ids: Annotated[List[int], Query(min_length=1)], db: DbSession
+    ac_ids: Annotated[List[int], Query(min_length=1)],
+    db: Session = Depends(get_db),
 ) -> int:
-    """Given ac_ids as query params, validate all exist and belong to the
-    same building, then return that building_id for the RBAC check."""
-    rows = (
+    """Resolve building_id from ac_ids passed as a query parameter (GET endpoints)."""
+    results = (
         db.query(models.AC.id, models.Floor.building_id)
         .join(models.Floor, models.AC.floor_id == models.Floor.id)
         .filter(models.AC.id.in_(ac_ids))
         .all()
     )
-    found_ids = {row.id for row in rows}
-    missing_ids = set(ac_ids) - found_ids
-    if missing_ids:
-        raise HTTPException(
-            status_code=404, detail=f"AC id(s) {sorted(missing_ids)} not found"
-        )
-    building_ids = {row.building_id for row in rows}
+    if len(results) != len(ac_ids):
+        raise HTTPException(status_code=404, detail="One or more AC ids not found")
+
+    building_ids = {row.building_id for row in results}
     if len(building_ids) > 1:
-        raise HTTPException(
-            status_code=400,
-            detail="All ac_ids in a single request must belong to the same building",
-        )
+        raise HTTPException(status_code=400, detail="AC ids span more than one building")
     return building_ids.pop()
 
 

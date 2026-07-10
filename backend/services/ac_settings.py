@@ -62,7 +62,7 @@ def get_ac_settings_aggregate(ac_ids: list[int], db: Session) -> dict:
         is_mixed = len(values) > 1
         return {"value": None if is_mixed else values.pop(), "is_mixed": is_mixed}
 
-    avg_temp = sum(r.temperature for r in rows) / len(rows)
+    avg_temp = float(sum(r.temperature for r in rows)) / len(rows)
     anchor = round(avg_temp / TEMP_STEP) * TEMP_STEP
 
     return {

@@ -10,6 +10,7 @@ from services import ac_settings as ACsettings_services
 from core.rbac import require_permission
 from core.resource_resolver import (
     resolve_building_id_from_ac_settings_bulk,
+    resolve_building_id_from_ac_ids_query,
 )
 
 app_logger = get_logger("app")
@@ -22,7 +23,7 @@ RequireACSettingsWrite: TypeAlias = Annotated[
 ]
 RequireACSettingsRead: TypeAlias = Annotated[
     models.User,
-    Depends(require_permission("ac_settings", "read", resolve_building_id_from_ac_settings_bulk)),
+    Depends(require_permission("ac_settings", "read", resolve_building_id_from_ac_ids_query)),
 ]
 
 
