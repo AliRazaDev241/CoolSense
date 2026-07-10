@@ -73,3 +73,16 @@ def list_groups_by_building(building_id: int, db: Session) -> List[dict]:
         if ac_id is not None:
             entry["ac_ids"].append(ac_id)
     return list(groups.values())
+
+
+def delete_group(group_id: int, db: Session) -> Group:
+    """Delete a group by id. GroupMembers cascade-delete via the FK's ondelete=CASCADE."""
+    group = db.query(Group).filter(Group.id == group_id).first()
+    if not group:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Group {group_id} not found",
+        )
+    db.delete(group)
+    db.commit()
+    return group

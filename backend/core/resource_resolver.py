@@ -59,7 +59,14 @@ def resolve_building_id_from_path(building_id: int) -> int:
     return building_id
 
 
-def resolve_building_id_from_group_create(group_data: schema.GroupCreate) -> int:  # real type, not a string
+def resolve_building_id_from_group_create(group_data: schema.GroupCreate) -> int:
     """Given a GroupCreate body, resolve building_id directly from the payload"""
     return group_data.building_id
 
+
+def resolve_building_id_from_group(group_id: int, db: DbSession) -> int:
+    """Given a group_id path param, resolve the building_id it belongs to"""
+    group = db.query(models.Group).filter(models.Group.id == group_id).first()
+    if not group:
+        raise HTTPException(status_code=404, detail="Group not found")
+    return group.building_id

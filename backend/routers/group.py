@@ -7,6 +7,7 @@ from core.rbac import require_permission
 from core.resource_resolver import (
     resolve_building_id_from_path,
     resolve_building_id_from_group_create,
+    resolve_building_id_from_group,
 )
 from core.logger import get_logger
 import schema
@@ -24,6 +25,10 @@ RequireGroupWrite: TypeAlias = Annotated[
 RequireGroupRead: TypeAlias = Annotated[
     models.User,
     Depends(require_permission("groups", "read", resolve_building_id_from_path)),
+]
+RequireGroupDelete: TypeAlias = Annotated[
+    models.User,
+    Depends(require_permission("groups", "write", resolve_building_id_from_group)),
 ]
 
 
@@ -83,3 +88,34 @@ def list_groups(
         building_id,
     )
     return [schema.GroupResponse(**g) for g in groups]
+
+@router.delete(
+    "/{group_id}",
+    response_model=schema.GroupResponse,
+    responses={
+        404: {"description": "Group not found"},
+    },
+)
+def delete_group(
+    group_id: int,
+    current_user: RequireGroupDelete,
+    db: DbSession,
+):
+    """Delete a group by id"""
+    ac_ids = [
+        row.ac_id for row in db.query(models.GroupMember.ac_id)
+        .filter(models.GroupMember.group_id == group_id)
+        .all()
+    ]
+    deleted_group = groups_service.delete_group(group_id, db)
+    logger.info(
+        "User %s deleted group %s (%s)",
+        current_user.id,
+        deleted_group.id,
+        deleted_group.group_name,
+    )
+    return schema.GroupResponse(
+        id=deleted_group.id,
+        group_name=deleted_group.group_name,
+        ac_ids=ac_ids,
+    )

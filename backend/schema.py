@@ -196,6 +196,9 @@ class GroupResponse(BaseModel):
     group_name: str
     ac_ids: List[int]
 
+
+
+
 class ACSettingsResponse(BaseModel):
     id: int
     ac_id: int
