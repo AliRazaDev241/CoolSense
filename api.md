@@ -659,3 +659,171 @@ integer
 403 Only managers can remove members
 404 Member not found
 422 Validation error
+
+
+## Statistics Page
+
+*All endpoints below require authentication (Bearer token) and require the caller to be a **Manager** of the building (Tier: Manager only — Members cannot access these).*
+
+### Summary
+
+#### **Endpoint:** `GET /stats/summary`
+
+##### Usage
+Fetch total power usage for the selected period, plus current active/total AC count (active/total count is always "right now" — not affected by the filter).
+
+##### Parameters
+building_id *
+integer
+(query)
+
+filter *
+string (`1D` | `7D` | `30D`)
+(query)
+
+##### Response — `200 OK`
+```json
+{
+  "total_power_usage": 542.3,
+  "active_ac_count": 7,
+  "total_ac_count": 12
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role
+422 Validation error
+
+---
+
+### Power Consumption Trend
+
+#### **Endpoint:** `GET /stats/trend`
+
+##### Usage
+Fetch power consumption over time for a line/bar trend chart. Bucketing depends on `filter`:
+- `1D` → 24 hourly points
+- `7D` → 7 daily points
+- `30D` → 4 weekly points (7-7-7-9 days)
+
+##### Parameters
+building_id *
+integer
+(query)
+
+filter *
+string (`1D` | `7D` | `30D`)
+(query)
+
+##### Response — `200 OK`
+```json
+{
+  "points": [
+    { "label": "00:00", "value": 12.4 },
+    { "label": "01:00", "value": 9.8 }
+  ]
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role
+422 Validation error
+
+---
+
+### Power by Floor
+
+#### **Endpoint:** `GET /stats/by-floor`
+
+##### Usage
+Fetch total power usage per floor for the selected period, for a pie chart. `percentage` is each floor's share of the building's total for that period.
+
+##### Parameters
+building_id *
+integer
+(query)
+
+filter *
+string (`1D` | `7D` | `30D`)
+(query)
+
+##### Response — `200 OK`
+```json
+{
+  "floors": {
+    "Ground Floor": { "value": 210.5, "percentage": 38.8 },
+    "First Floor": { "value": 331.8, "percentage": 61.2 }
+  }
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role
+422 Validation error
+
+---
+
+### Usage by Time of Day
+
+#### **Endpoint:** `GET /stats/by-hour`
+
+##### Usage
+Fetch average power usage per hour-of-day (0–23) over the selected period, for a 24-bar chart color-coded by intensity. For `7D`/`30D`, `value` is the average across matching hours over all days in the window. `intensity` is `value` normalized against the max hour (0–1), for controlling bar color/saturation directly.
+
+##### Parameters
+building_id *
+integer
+(query)
+
+filter *
+string (`1D` | `7D` | `30D`)
+(query)
+
+##### Response — `200 OK`
+```json
+{
+  "hours": [
+    { "hour": 0, "value": 4.2, "intensity": 0.18 },
+    { "hour": 1, "value": 3.9, "intensity": 0.16 }
+  ]
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role
+422 Validation error
+
+---
+
+### Current vs Previous Comparison
+
+#### **Endpoint:** `GET /stats/comparison`
+
+##### Usage
+Compare power usage for the current period against the immediately preceding equivalent period, bucketed for a grouped bar chart. Bucketing depends on `filter`:
+- `1D` → 4 buckets (Morning/Afternoon/Evening/Night), today vs yesterday
+- `7D` → 7 buckets (Mon–Sun), this week vs last week
+- `30D` → 4 buckets (Week 1–4, 7-7-7-9 days), current 30D window vs prior 30D window
+
+##### Parameters
+building_id *
+integer
+(query)
+
+filter *
+string (`1D` | `7D` | `30D`)
+(query)
+
+##### Response — `200 OK`
+```json
+{
+  "comparisons": [
+    { "label": "Morning", "current": 45.2, "previous": 51.0 },
+    { "label": "Afternoon", "current": 88.6, "previous": 79.3 }
+  ]
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role
+422 Validation error

@@ -269,3 +269,42 @@ class SensorReadingAggregateResponse(BaseModel):
     hardware_power_on: FieldAggregate
     ac_count: int          # how many ACs' readings were actually included
     timestamp: datetime    # oldest ("as of") among the included readings
+
+
+class StatsFilter:
+    """Not a schema — just documents the Literal used across stats endpoints"""
+    pass
+
+FilterPeriod = Literal["1D", "7D", "30D"]
+
+class StatsSummaryResponse(BaseModel):
+    total_power_usage: float
+    active_ac_count: int
+    total_ac_count: int
+class TrendPoint(BaseModel):
+    label: str
+    value: float
+class StatsTrendResponse(BaseModel):
+    points: List[TrendPoint]
+
+class FloorPowerEntry(BaseModel):
+    value: float
+    percentage: float
+
+class StatsByFloorResponse(BaseModel):
+    floors: dict[str, FloorPowerEntry]
+
+class HourlyUsageEntry(BaseModel):
+    hour: int
+    value: float
+    intensity: float
+
+class StatsByHourResponse(BaseModel):
+    hours: List[HourlyUsageEntry]
+
+class ComparisonEntry(BaseModel):
+    label: str
+    current: float
+    previous: float
+class StatsComparisonResponse(BaseModel):
+    comparisons: List[ComparisonEntry]
