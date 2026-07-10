@@ -43,3 +43,27 @@ def create_invite(
     )
 
     return schema.InviteResponse.model_validate(new_invite)
+
+@router.get(
+    "",
+    response_model=schema.InviteResponse,
+    responses={
+        403: {"description": "User is not a manager of this building"},
+        404: {"description": "No active invite found for this building"},
+        422: {"description": "Validation error"},
+    },
+)
+def view_active_invite(
+    building_id: int,
+    current_user: CurrentUser,
+    db: DbSession,
+):
+    """View the current active invite for a building (manager only)."""
+    if not user_manages_building(current_user.id, building_id, db):
+        raise HTTPException(
+            status_code=403,
+            detail="You do not have permission to view invites for this building",
+        )
+
+    invite = invite_service.get_active_invite(building_id, db)
+    return schema.InviteResponse.model_validate(invite)
