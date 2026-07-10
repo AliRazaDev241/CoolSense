@@ -54,7 +54,7 @@ def list_members(
     },
 )
 def remove_member(building_id: int, member_id: int, current_user: CurrentUser, db: DbSession):
-    """Remove (deactivate) a member. Manager only."""
+    """Remove a member. Only Manager can do that."""
     member_service.remove_member(building_id, member_id, current_user, db)
     logger.info(
         "User %s removed member %s from building %s",
