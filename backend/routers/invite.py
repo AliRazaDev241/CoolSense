@@ -53,3 +53,17 @@ def create_invite(
         422: {"description": "Validation error"},
     },
 )
+def view_active_invite(
+    building_id: int,
+    current_user: CurrentUser,
+    db: DbSession,
+):
+    """View the current active invite for a building (manager only)."""
+    if not user_manages_building(current_user.id, building_id, db):
+        raise HTTPException(
+            status_code=403,
+            detail="You do not have permission to view invites for this building",
+        )
+
+    invite = invite_service.get_active_invite(building_id, db)
+    return schema.InviteResponse.model_validate(invite)

@@ -118,7 +118,7 @@ class MemberListResponse(BaseModel):
 
     id: int
     username: str
-
+    email: str
     model_config = ConfigDict(from_attributes=True)
 
 
@@ -159,6 +159,9 @@ class InviteResponse(BaseModel):
     """Returned after creating an invite"""
     invite_code: str
     expires_at: Optional[datetime] = None
+    invite_type: Literal["single_use", "reusable"]
+    email: Optional[str] = None
+    max_uses: Optional[int] = None
     used_by: List[int] = []
 
     model_config = ConfigDict(from_attributes=True)

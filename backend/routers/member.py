@@ -36,9 +36,9 @@ def list_members(
     manager_member, manager_user = manager_row
 
     return schema.BuildingMembersResponse(
-        manager=schema.MemberListResponse(id=manager_member.id, username=manager_user.username),
+        manager=schema.MemberListResponse(id=manager_member.id, username=manager_user.username, email=manager_user.email),
         members=[
-            schema.MemberListResponse(id=m.id, username=u.username)
+            schema.MemberListResponse(id=m.id, username=u.username, email=u.email)
             for m, u in member_rows
         ],
     )
