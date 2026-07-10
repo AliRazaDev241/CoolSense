@@ -526,3 +526,142 @@ integer
 ##### Errors
 403 Not a member of this building, or insufficient role
 404 Group not found
+
+## Create Invite
+
+**Page:** Member Management
+
+**Endpoint:** `POST /invite`
+
+*Requires authentication (Bearer token). Only the building's manager (homeowner/officemanager) can create invites. The role granted to the joiner is determined automatically based on building type — no need to specify it.*
+
+### Request
+
+```json
+{
+  "building_id": 3,
+  "invite_type": "reusable",
+  "email": null,
+  "max_uses": 1,
+  "expires_at": "2026-07-11T07:02:08.979Z"
+}
+```
+
+**Constraints:**
+- `building_id`: must reference an existing building
+- `invite_type`: `"single_use"` or `"reusable"`
+- `email`: required if `invite_type` is `"single_use"`; must be omitted/null for `"reusable"`
+- `max_uses`: optional, must be > 0; not applicable to `single_use` invites
+- `expires_at`: optional; omit for an invite that never expires
+
+### Response — `200 OK`
+
+```json
+{
+  "invite_code": "ZDESAC",
+  "expires_at": "2026-07-11T07:02:08.979000"
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | User is not a manager of this building |
+| 422 | Validation error |
+
+
+## List Members
+
+**Page:** Member Management
+
+**Endpoint:** `GET /building/{building_id}/members`
+
+*Requires authentication (Bearer token). Any active member of the building can view. Returns members grouped into a single `manager` and a `members` list. Optionally filter the `members` list with a `search` query param (case-insensitive partial match on username). The manager is always returned regardless of search.*
+
+### Request
+
+**Path parameters:**
+- `building_id` (integer, required)
+
+**Query parameters:**
+- `search` (string, optional)
+
+**Example — no search:**
+
+### Response — `200 OK`
+
+```json
+{
+  "manager": {
+    "id": 8,
+    "username": "emanfaiz13"
+  },
+  "members": [
+    {
+      "id": 10,
+      "username": "ghazia"
+    },
+    {
+      "id": 9,
+      "username": "farihakhan"
+    }
+  ]
+}
+```
+
+**Example — with search:**
+
+### Response — `200 OK`
+
+```json
+{
+  "manager": {
+    "id": 8,
+    "username": "emanfaiz13"
+  },
+  "members": [
+    {
+      "id": 9,
+      "username": "farihakhan"
+    }
+  ]
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Not a member of this building |
+| 422 | Validation error |
+
+
+## Remove Member
+
+**Page:** Member Management
+
+**Endpoint:** `DELETE /building/{building_id}/members/{member_id}`
+
+*Requires authentication (Bearer token). Only the building's manager can remove members.*
+
+### Request
+
+**Path parameters:**
+- `building_id` (integer, required)
+- `member_id` (integer, required)
+
+**Example:**
+
+### Response — `204 No Content`
+
+*No response body.*
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | Cannot remove the building manager or member already removed |
+| 403 | Only managers can remove members |
+| 404 | Member not found |
+| 422 | Validation error |

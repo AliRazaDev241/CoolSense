@@ -115,6 +115,8 @@ class MemberResponse(BaseModel):
 
 class MemberListResponse(BaseModel):
     """Minimal member info for listing purposes"""
+class MemberListResponse(BaseModel):
+    """Minimal member info for listing purposes"""
 
     id: int
     username: str
@@ -156,6 +158,8 @@ class InviteCreate(BaseModel):
 
 
 class InviteResponse(BaseModel):
+    """Returned after creating an invite"""
+
     """Returned after creating an invite"""
 
     invite_code: str

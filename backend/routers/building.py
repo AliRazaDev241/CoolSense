@@ -62,8 +62,7 @@ def join_building(
     current_user: CurrentUser,
     db: DbSession,
 ):
-    """Join a building using an invite code. Also marks the user onboarding as complete"""
-
+    """Join a building using an invite code. it also marks the user onboarding as complete"""
     member = buildings_service.join_building_with_invite(
         invite_data.invite_code, current_user, db
     )
@@ -86,3 +85,5 @@ def join_building(
     )
 
     return schema.MemberResponse.model_validate(member)
+
+
