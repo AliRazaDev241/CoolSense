@@ -120,7 +120,6 @@ if not other_memberships:
     member_to_remove.is_active = False
     db.commit()
     db.refresh(member_to_remove)
-
     return member_to_remove
 
 
