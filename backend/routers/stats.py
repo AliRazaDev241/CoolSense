@@ -15,6 +15,21 @@ router = APIRouter(prefix="/stats", tags=["Stats"])
 
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
 
+@router.get(
+    "/available-filters",
+    response_model=schema.AvailableFiltersResponse,
+    responses={403: {"description": "Not a member of this building, or insufficient role"}},
+)
+def get_stats_available_filters(
+    building_id: int,
+    db: DbSession,
+    current_user: models.User = Depends(
+        require_permission("reports", "read", resolve_building_id_from_path)
+    ),
+):
+    filters = stats_service.get_available_filters(building_id, db)
+    logger.info("User %s fetched available stats filters for building %s", current_user.id, building_id)
+    return schema.AvailableFiltersResponse(available_filters=filters)
 
 @router.get(
     "/summary",
@@ -105,18 +120,3 @@ def get_stats_comparison(
     logger.info("User %s fetched stats comparison for building %s (%s)", current_user.id, building_id, filter)
     return schema.StatsComparisonResponse(comparisons=comparisons)
 
-@router.get(
-    "/available-filters",
-    response_model=schema.AvailableFiltersResponse,
-    responses={403: {"description": "Not a member of this building, or insufficient role"}},
-)
-def get_stats_available_filters(
-    building_id: int,
-    db: DbSession,
-    current_user: models.User = Depends(
-        require_permission("reports", "read", resolve_building_id_from_path)
-    ),
-):
-    filters = stats_service.get_available_filters(building_id, db)
-    logger.info("User %s fetched available stats filters for building %s", current_user.id, building_id)
-    return schema.AvailableFiltersResponse(available_filters=filters)
