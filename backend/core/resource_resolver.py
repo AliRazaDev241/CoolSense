@@ -1,6 +1,6 @@
 """Resolves a building_id from a resource's path param, for use in RBAC dependencies"""
-from typing import Annotated, TypeAlias
-from fastapi import Depends, HTTPException
+from typing import Annotated, TypeAlias, List
+from fastapi import Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from core.db import get_db
 import models
@@ -70,3 +70,34 @@ def resolve_building_id_from_group(group_id: int, db: DbSession) -> int:
     if not group:
         raise HTTPException(status_code=404, detail="Group not found")
     return group.building_id
+
+
+def resolve_building_id_from_ac_ids_query(
+    ac_ids: Annotated[List[int], Query(min_length=1)], db: DbSession
+) -> int:
+    """Given ac_ids as query params, validate all exist and belong to the
+    same building, then return that building_id for the RBAC check."""
+    rows = (
+        db.query(models.AC.id, models.Floor.building_id)
+        .join(models.Floor, models.AC.floor_id == models.Floor.id)
+        .filter(models.AC.id.in_(ac_ids))
+        .all()
+    )
+    found_ids = {row.id for row in rows}
+    missing_ids = set(ac_ids) - found_ids
+    if missing_ids:
+        raise HTTPException(
+            status_code=404, detail=f"AC id(s) {sorted(missing_ids)} not found"
+        )
+    building_ids = {row.building_id for row in rows}
+    if len(building_ids) > 1:
+        raise HTTPException(
+            status_code=400,
+            detail="All ac_ids in a single request must belong to the same building",
+        )
+    return building_ids.pop()
+
+
+def resolve_building_id_from_invite_create(invite_data: schema.InviteCreate) -> int:
+    """Given an InviteCreate body, resolve building_id directly from the payload"""
+    return invite_data.building_id

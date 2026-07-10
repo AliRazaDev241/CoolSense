@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, TypeAlias, List
 from core.db import get_db
 from core.rbac import require_permission
-from core.resource_resolver import resolve_building_id_from_ac_settings_bulk
+from core.resource_resolver import resolve_building_id_from_ac_ids_query
 from core.logger import get_logger
 import schema
 import models
@@ -29,7 +29,7 @@ def get_readings(
     ac_ids: Annotated[List[int], Query(min_length=1)],
     db: DbSession,
     current_user: models.User = Depends(
-        require_permission("sensor_readings", "read", resolve_building_id_from_ac_settings_bulk)
+        require_permission("sensor_readings", "read", resolve_building_id_from_ac_ids_query)
     ),
 ):
     """Fetch sensor readings for one or more ACs.
