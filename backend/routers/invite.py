@@ -5,7 +5,7 @@ from typing import Annotated, TypeAlias
 
 from core.db import get_db
 from core.rbac import require_permission
-from core.resource_resolver import resolve_building_id_from_invite_create
+from core.resource_resolver import resolve_building_id_from_invite_create, resolve_building_id_from_path
 from core.logger import get_logger
 import schema
 import models
@@ -15,6 +15,10 @@ logger = get_logger(__name__)
 router = APIRouter(prefix="/invite", tags=["Invite"])
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
 
+RequireInviteRead: TypeAlias = Annotated[
+    models.User,
+    Depends(require_permission("invite", "read", resolve_building_id_from_path)),
+]
 
 @router.post(
     "",
@@ -55,15 +59,9 @@ def create_invite(
 )
 def view_active_invite(
     building_id: int,
-    current_user: CurrentUser,
+    current_user: RequireInviteRead,
     db: DbSession,
 ):
     """View the current active invite for a building (manager only)."""
-    if not user_manages_building(current_user.id, building_id, db):
-        raise HTTPException(
-            status_code=403,
-            detail="You do not have permission to view invites for this building",
-        )
-
     invite = invite_service.get_active_invite(building_id, db)
     return schema.InviteResponse.model_validate(invite)
