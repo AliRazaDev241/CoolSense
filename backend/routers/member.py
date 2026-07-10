@@ -8,7 +8,7 @@ import schema
 import models
 from core.db import get_db
 from core.rbac import require_permission
-from core.resource_resolvers import resolve_building_id_from_path
+from core.resource_resolver import resolve_building_id_from_path
 from core.logger import get_logger
 from services import member as member_service
 

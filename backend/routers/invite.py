@@ -5,7 +5,7 @@ from typing import Annotated, TypeAlias
 
 from core.db import get_db
 from core.rbac import require_permission
-from core.resource_resolvers import resolve_building_id_from_invite_create
+from core.resource_resolver import resolve_building_id_from_invite_create
 from core.logger import get_logger
 import schema
 import models
