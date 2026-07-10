@@ -501,3 +501,28 @@ integer
 
 ##### Errors
 422 Validation error
+
+---
+
+#### **Endpoint:** `DELETE /group/{group_id}`
+
+##### Usage
+Delete a group by id. Only affects the group and its `GroupMember` rows (cascade-deleted) — the underlying ACs are untouched.
+
+##### Parameter
+group_id *
+integer
+(path)
+
+##### Response — `200 OK`
+```json
+{
+  "id": 0,
+  "group_name": "string",
+  "ac_ids": [0]
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role
+404 Group not found
