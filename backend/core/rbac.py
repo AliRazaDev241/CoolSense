@@ -47,7 +47,7 @@ PERMISSIONS = {
     "members": {"read": {Tier.MANAGER, Tier.MEMBER}, "write": {Tier.MANAGER}},
     "schedules": {"read": {Tier.MANAGER, Tier.MEMBER}, "write": {Tier.MANAGER}},
     "reports": {"read": {Tier.MANAGER}},
-    "floor": {"read": {Tier.TECHNICIAN, Tier.MANAGER, Tier.MEMBER},, "write": {Tier.MANAGER}},
+    "floor": {"read": {Tier.TECHNICIAN, Tier.MANAGER, Tier.MEMBER}, "write": {Tier.MANAGER}},
     "groups": {
         "read": {Tier.MANAGER, Tier.MEMBER},
         "write": {Tier.MANAGER},
