@@ -53,7 +53,7 @@ PERMISSIONS = {
         "write": {Tier.MANAGER},
     },
     "sensor_readings": {"read": {Tier.MANAGER, Tier.MEMBER}},
-    "invite": {"write": {Tier.MANAGER}},
+    "invite": {"read": {Tier.MANAGER}, "write": {Tier.MANAGER}},
 }
 
 
