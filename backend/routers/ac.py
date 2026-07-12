@@ -1,7 +1,7 @@
 """API endpoints for creating, listing, and removing ACs"""
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
-from typing import Annotated, TypeAlias
+from typing import Annotated, TypeAlias, Optional
 from core.db import get_db
 from core.rbac import require_permission
 from core.resource_resolver import (
@@ -69,3 +69,15 @@ def delete_ac(ac_id: int, current_user: RequireACWriteDelete, db: DbSession):
     """Delete an AC. Manager (or technician) only."""
     ac_service.delete_ac(ac_id, db)
     logger.info("User %s deleted AC %s", current_user.id, ac_id)
+
+@router.get("/floor/{floor_id}", response_model=list[schema.ACListResponse])
+def list_ac_by_floor(
+    floor_id: int,
+    current_user: RequireACRead,
+    db: DbSession,
+    search: Optional[str] = None,
+):
+    """List all ACs on a given floor. Optional search by device name."""
+    acs = ac_service.list_ac_by_floor(floor_id, db, search=search)
+    logger.info("User %s listed %s ACs for floor %s", current_user.id, len(acs), floor_id)
+    return [schema.ACListResponse.model_validate(ac) for ac in acs]

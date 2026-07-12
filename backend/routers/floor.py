@@ -1,7 +1,7 @@
-"""API endpoints for creating, listing, and removing floors within a building"""
+"""API endpoints for creating, listing, searching, and removing floors, plus floor metrics"""
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
-from typing import Annotated, TypeAlias
+from typing import Annotated, TypeAlias, Optional
 from core.db import get_db
 from core.rbac import require_permission
 from core.resource_resolver import (resolve_building_id_from_path,
@@ -20,6 +20,10 @@ RequireFloorRead: TypeAlias = Annotated[
     models.User,
     Depends(require_permission("floor", "read", resolve_building_id_from_path)),
 ]
+RequireFloorReadByFloor: TypeAlias = Annotated[
+    models.User,
+    Depends(require_permission("floor", "read", resolve_building_id_from_floor)),
+]
 RequireFloorWriteCreate: TypeAlias = Annotated[
     models.User,
     Depends(require_permission("floor", "write", resolve_building_id_from_floor_create)),
@@ -30,12 +34,25 @@ RequireFloorWriteDelete: TypeAlias = Annotated[
 ]
 
 
-@router.get("/{building_id}", response_model=list[schema.FloorResponse])
-def list_floors(building_id: int, current_user: RequireFloorRead, db: DbSession):
-    """List all floors in a building"""
-    floors = floor_service.list_floors_by_building(building_id, db)
+@router.get("/{building_id}", response_model=list[schema.FloorListResponse])
+def list_floors(
+    building_id: int,
+    current_user: RequireFloorRead,
+    db: DbSession,
+    search: Optional[str] = None,
+):
+    """List all floors in a building, with AC count. Optional search by floor name."""
+    floors = floor_service.list_floors_by_building(building_id, db, search=search)
     logger.info("User %s listed %s floors for building %s", current_user.id, len(floors), building_id)
-    return [schema.FloorResponse.model_validate(f) for f in floors]
+    return floors
+
+
+@router.get("/{floor_id}/metrics", response_model=schema.FloorMetricsResponse)
+def floor_metrics(floor_id: int, current_user: RequireFloorReadByFloor, db: DbSession):
+    """Get total/active/idle AC counts and average temperature for a floor"""
+    metrics = floor_service.get_floor_metrics(floor_id, db)
+    logger.info("User %s viewed metrics for floor %s", current_user.id, floor_id)
+    return metrics
 
 
 @router.post(

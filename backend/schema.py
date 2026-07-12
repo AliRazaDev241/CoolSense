@@ -167,12 +167,18 @@ class InviteResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class FloorResponse(BaseModel):
+class FloorListResponse(BaseModel):
     id: int
     floor_name: str
     building_id: int
-
+    total_acs: int
     model_config = ConfigDict(from_attributes=True)
+
+class FloorMetricsResponse(BaseModel):
+    total_acs: int
+    active_acs: int
+    idle_acs: int
+    avg_temperature: Optional[float] = None
 
 
 class ACListResponse(BaseModel):
