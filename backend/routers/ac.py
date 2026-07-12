@@ -30,16 +30,6 @@ RequireACWriteDelete: TypeAlias = Annotated[
     models.User,
     Depends(require_permission("ac_device", "write", resolve_building_id_from_ac)),
 ]
-
-
-@router.get("/floor/{floor_id}", response_model=list[schema.ACListResponse])
-def list_ac_by_floor(floor_id: int, current_user: RequireACRead, db: DbSession):
-    """List all ACs on a given floor"""
-    acs = ac_service.list_ac_by_floor(floor_id, db)
-    logger.info("User %s listed %s ACs for floor %s", current_user.id, len(acs), floor_id)
-    return [schema.ACListResponse.model_validate(ac) for ac in acs]
-
-
 @router.post(
     "",
     response_model=schema.ACListResponse,
@@ -81,3 +71,19 @@ def list_ac_by_floor(
     acs = ac_service.list_ac_by_floor(floor_id, db, search=search)
     logger.info("User %s listed %s ACs for floor %s", current_user.id, len(acs), floor_id)
     return [schema.ACListResponse.model_validate(ac) for ac in acs]
+
+@router.patch(
+    "/{ac_id}",
+    response_model=schema.ACListResponse,
+    responses={
+        400: {"description": "An AC with this name already exists on this floor"},
+        403: {"description": "Insufficient permissions"},
+        404: {"description": "AC not found"},
+        422: {"description": "Validation error"},
+    },
+)
+def update_ac(ac_id: int, ac_data: schema.ACUpdate, current_user: RequireACWriteDelete, db: DbSession):
+    """Update an AC's device_name, brand, and/or model. Manager (or technician) only."""
+    updated_ac = ac_service.update_ac(ac_id, ac_data, db)
+    logger.info("User %s updated AC %s", current_user.id, ac_id)
+    return schema.ACListResponse.model_validate(updated_ac)

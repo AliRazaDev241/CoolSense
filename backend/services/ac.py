@@ -5,14 +5,19 @@ from sqlalchemy.orm import Session
 from models import AC, User
 from schema import ACCreate
 
-
-def list_ac_by_floor(floor_id: int, db: Session) -> List[AC]:
-    """Return all ACs belonging to a given floor"""
-    return db.query(AC).filter(AC.floor_id == floor_id).all()
-
-
 def create_ac(ac_data: ACCreate, current_user: User, db: Session) -> AC:
     """Register a new AC on a floor"""
+    existing = (
+        db.query(AC)
+        .filter(AC.floor_id == ac_data.floor_id, AC.device_name == ac_data.device_name)
+        .first()
+    )
+    if existing:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="An AC with this name already exists on this floor",
+        )
+
     new_ac = AC(
         owner_user_id=current_user.id,
         floor_id=ac_data.floor_id,
@@ -39,3 +44,34 @@ def delete_ac(ac_id: int, db: Session) -> None:
         raise HTTPException(status_code=404, detail="AC not found")
     db.delete(ac)
     db.commit()
+
+def update_ac(ac_id: int, ac_data: ACUpdate, db: Session) -> AC:
+    """Update an AC's device_name, brand, and/or model"""
+    ac = db.query(AC).filter(AC.id == ac_id).first()
+    if not ac:
+        raise HTTPException(status_code=404, detail="AC not found")
+
+    update_fields = ac_data.model_dump(exclude_unset=True)
+
+    if "device_name" in update_fields:
+        duplicate = (
+            db.query(AC)
+            .filter(
+                AC.floor_id == ac.floor_id,
+                AC.device_name == update_fields["device_name"],
+                AC.id != ac_id,
+            )
+            .first()
+        )
+        if duplicate:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="An AC with this name already exists on this floor",
+            )
+
+    for field, value in update_fields.items():
+        setattr(ac, field, value)
+
+    db.commit()
+    db.refresh(ac)
+    return ac

@@ -192,9 +192,16 @@ class ACListResponse(BaseModel):
     brand: str
     model: Optional[str] = None
     floor_id: int
-
+    is_power_on: Optional[bool] = None
+    temperature: Optional[float] = None
     model_config = ConfigDict(from_attributes=True)
 
+class ACUpdate(BaseModel):
+    """Validates input when updating an AC's details"""
+
+    device_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    brand: Optional[str] = Field(default=None, min_length=1, max_length=50)
+    model: Optional[str] = Field(default=None, max_length=50)
 
 class GroupCreate(BaseModel):
     """Validates input when a manager creates a group of ACs within a building"""
