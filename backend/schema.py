@@ -167,7 +167,7 @@ class InviteResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class FloorListResponse(BaseModel):
+class FloorResponse(BaseModel):
     id: int
     floor_name: str
     building_id: int
