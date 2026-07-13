@@ -269,36 +269,26 @@ class Schedule(Base):
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     schedule_name = Column(String(100), nullable=False)
-    schedule_type = Column(String(20), nullable=False)
     days_of_week = Column(ARRAY(Integer), nullable=True)
     start_time = Column(Time, nullable=False)
     end_time = Column(Time, nullable=False)
-    action_type = Column(String(20), nullable=False)
-    target_temp = Column(Numeric(4, 1), nullable=True)
-    target_fan_speed = Column(String(20), nullable=True)
-    target_mode = Column(String(20), nullable=True)
+    is_power_on = Column(Boolean, default=False)
+    temperature = Column(Numeric(4, 1), default=24.0)
+    fan_speed = Column(String(20), default="auto")
+    mode = Column(String(20), default="cool")
+    swing_enabled = Column(Boolean, default=False)
+    eco_mode = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, server_default=func.now())
 
     __table_args__ = (
         CheckConstraint(
-            "schedule_type IN ('daily', 'weekly', 'custom')", name="chk_schedule_type"
+            "fan_speed IN ('auto', 'low', 'medium', 'high')",
+            name="chk_fan_speed",
         ),
         CheckConstraint(
-            "action_type IN ('power_on', 'power_off', 'set_temp', 'set_fan', 'set_mode', 'eco_mode')",
-            name="chk_action_type",
-        ),
-        CheckConstraint(
-            "target_fan_speed IN ('auto', 'low', 'medium', 'high')",
-            name="chk_target_fan_speed",
-        ),
-        CheckConstraint(
-            "target_mode IN ('cool', 'heat', 'fan', 'dry', 'auto')",
-            name="chk_target_mode",
-        ),
-        CheckConstraint(
-            "(action_type != 'set_temp') OR (action_type = 'set_temp' AND target_temp IS NOT NULL)",
-            name="chk_schedule_temp",
+            "mode IN ('cool', 'heat', 'fan', 'dry', 'auto')",
+            name="chk_mode",
         ),
         CheckConstraint("start_time < end_time", name="chk_time_order"),
     )
