@@ -276,7 +276,6 @@ class Schedule(Base):
     temperature = Column(Numeric(4, 1), default=24.0)
     fan_speed = Column(String(20), default="auto")
     mode = Column(String(20), default="cool")
-    swing_enabled = Column(Boolean, default=False)
     eco_mode = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, server_default=func.now())
