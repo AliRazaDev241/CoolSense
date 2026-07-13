@@ -95,3 +95,31 @@ def require_permission(resource: str, action: str, building_id_resolver: Callabl
         return current_user
 
     return checker
+
+def require_membership(building_id_resolver: Callable):
+    """
+    Returns a FastAPI dependency that resolves building_id and confirms
+    the current user is an active member, without checking any specific
+    permission. Used where discovering your own role IS the request
+    (e.g. GET /building/{building_id}/my-role).
+    """
+
+    def checker(
+        current_user: models.User = Depends(get_current_user),
+        db: Session = Depends(get_db),
+        building_id: int = Depends(building_id_resolver),
+    ):
+        member = (
+            db.query(models.Member)
+            .filter(
+                models.Member.building_id == building_id,
+                models.Member.user_id == current_user.id,
+                models.Member.is_active == True,
+            )
+            .first()
+        )
+        if not member:
+            raise HTTPException(403, "Not a member of this building")
+        return member
+
+    return checker

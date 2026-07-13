@@ -75,6 +75,10 @@ class AuthResponse(BaseModel):
     token: Token
     user: UserResponse
 
+class MyRoleResponse(BaseModel):
+    tier: str
+    role_name: str
+
 class BuildingCreate(BaseModel):
     """Validates input when a user creates a new building (becomes manager/owner)"""
 
@@ -312,3 +316,4 @@ class ComparisonEntry(BaseModel):
     previous: float
 class StatsComparisonResponse(BaseModel):
     comparisons: List[ComparisonEntry]
+

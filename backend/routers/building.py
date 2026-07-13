@@ -6,16 +6,43 @@ from typing import Annotated, TypeAlias
 
 from core.db import get_db
 from core.auth import get_current_user
+from core.rbac import require_membership, ROLE_TIER
+from core.resource_resolver import resolve_building_id_from_path
 from core.logger import get_logger
 import schema
 import models
 from services import building as buildings_service
+from services.roles import get_role_by_id
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/building", tags=["Building"])
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
 CurrentUser: TypeAlias = Annotated[models.User, Depends(get_current_user)]
 
+MemberDep: TypeAlias = Annotated[
+    models.Member, Depends(require_membership(resolve_building_id_from_path))
+]
+
+@router.get(
+    "/{building_id}/my-role",
+    response_model=schema.MyRoleResponse,
+    responses={403: {"description": "Not a member of this building"}},
+)
+def get_my_role(
+    building_id: int,
+    member: MemberDep,
+    db: DbSession,
+):
+    role = get_role_by_id(member.role_id, db)
+    tier = ROLE_TIER.get(role.role_name) if role else None
+    if tier is None:
+        raise HTTPException(status_code=500, detail="Unknown role")
+
+    logger.info(
+        "User %s fetched their role for building %s: %s",
+        member.user_id, building_id, tier.value,
+    )
+    return schema.MyRoleResponse(tier=tier.value, role_name=role.role_name)
 
 @router.post(
     "/create",
