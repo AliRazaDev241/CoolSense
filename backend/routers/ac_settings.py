@@ -11,6 +11,7 @@ from core.rbac import require_permission
 from core.resource_resolver import (
     resolve_building_id_from_ac_settings_bulk,
     resolve_building_id_from_ac_ids_query,
+    resolve_building_id_from_ac,
 )
 
 app_logger = get_logger("app")
@@ -25,7 +26,10 @@ RequireACSettingsRead: TypeAlias = Annotated[
     models.User,
     Depends(require_permission("ac_settings", "read", resolve_building_id_from_ac_ids_query)),
 ]
-
+RequireACSettingsReadSingle: TypeAlias = Annotated[
+    models.User,
+    Depends(require_permission("ac_settings", "read", resolve_building_id_from_ac)),
+]
 
 @router.patch(
     "/bulk",
@@ -65,7 +69,7 @@ def change_settings_bulk(
 
 
 @router.get(
-    "",
+    "/bulk",
     response_model=schema.ACSettingsAggregateResponse,
     responses={
         403: {"description": "Not a member of this building, or insufficient role"},
@@ -93,3 +97,28 @@ def get_settings(
         raise
     app_logger.info("User %s fetched settings for ACs %s", current_user.id, ac_ids)
     return schema.ACSettingsAggregateResponse(**result)
+
+@router.get(
+    "/{ac_id}",
+    response_model=schema.ACSettingsResponse,
+    responses={
+        403: {"description": "Not a member of this building, or insufficient role"},
+        404: {"description": "AC not found, or has no settings yet"},
+    },
+)
+def get_settings_single(
+    ac_id: int,
+    current_user: RequireACSettingsReadSingle,
+    db: DbSession,
+):
+    """Fetch current settings for a single AC."""
+    try:
+        settings_row = ACsettings_services.get_ac_settings_single(ac_id, db)
+    except HTTPException as e:
+        app_logger.error(
+            "User %s failed to fetch settings for AC %s: %s",
+            current_user.id, ac_id, e.detail,
+        )
+        raise
+    app_logger.info("User %s fetched settings for AC %s", current_user.id, ac_id)
+    return schema.ACSettingsResponse.model_validate(settings_row)
