@@ -170,13 +170,24 @@ class InviteResponse(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
-
 class FloorResponse(BaseModel):
     id: int
     floor_name: str
     building_id: int
-
     model_config = ConfigDict(from_attributes=True)
+
+class FloorListResponse(BaseModel):
+    id: int
+    floor_name: str
+    building_id: int
+    total_acs: int
+    model_config = ConfigDict(from_attributes=True)
+
+class FloorMetricsResponse(BaseModel):
+    total_acs: int
+    active_acs: int
+    idle_acs: int
+    avg_temperature: Optional[float] = None
 
 
 class ACListResponse(BaseModel):
@@ -185,9 +196,16 @@ class ACListResponse(BaseModel):
     brand: str
     model: Optional[str] = None
     floor_id: int
-
+    is_power_on: Optional[bool] = None
+    temperature: Optional[float] = None
     model_config = ConfigDict(from_attributes=True)
 
+class ACUpdate(BaseModel):
+    """Validates input when updating an AC's details"""
+
+    device_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
+    brand: Optional[str] = Field(default=None, min_length=1, max_length=50)
+    model: Optional[str] = Field(default=None, max_length=50)
 
 class GroupCreate(BaseModel):
     """Validates input when a manager creates a group of ACs within a building"""
@@ -317,3 +335,16 @@ class ComparisonEntry(BaseModel):
 class StatsComparisonResponse(BaseModel):
     comparisons: List[ComparisonEntry]
 
+<<<<<<< HEAD
+=======
+class FloorCreate(BaseModel):
+    building_id: int
+    floor_name: str = Field(min_length=1, max_length=50)
+
+
+class ACCreate(BaseModel):
+    floor_id: int
+    device_name: str = Field(min_length=1, max_length=100)
+    brand: str = Field(min_length=1, max_length=50)
+    model: Optional[str] = Field(default=None, max_length=50)
+>>>>>>> master

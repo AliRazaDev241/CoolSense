@@ -98,3 +98,14 @@ def resolve_building_id_from_ac_ids_query(
 def resolve_building_id_from_invite_create(invite_data: schema.InviteCreate) -> int:
     """Given an InviteCreate body, resolve building_id directly from the payload"""
     return invite_data.building_id
+
+def resolve_building_id_from_floor_create(floor_data: schema.FloorCreate) -> int:
+    """Given a FloorCreate body, resolve building_id directly from the payload"""
+    return floor_data.building_id
+
+def resolve_building_id_from_ac_create(ac_data: schema.ACCreate, db: DbSession) -> int:
+    """Given an ACCreate body, resolve building_id via the floor_id in the payload"""
+    floor = db.query(models.Floor).filter(models.Floor.id == ac_data.floor_id).first()
+    if not floor:
+        raise HTTPException(status_code=404, detail="Floor not found")
+    return floor.building_id

@@ -74,3 +74,13 @@ def get_ac_settings_aggregate(ac_ids: list[int], db: Session) -> dict:
         "eco_mode": agg("eco_mode"),
         "temperature_anchor": anchor,
     }
+
+def get_ac_settings_single(ac_id: int, db: Session) -> ACSettings:
+    """Fetch the current settings row for a single AC."""
+    settings_row = db.query(ACSettings).filter(ACSettings.ac_id == ac_id).first()
+    if not settings_row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="This AC has no settings yet (setup not completed)",
+        )
+    return settings_row
