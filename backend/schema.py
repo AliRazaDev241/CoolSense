@@ -335,8 +335,6 @@ class ComparisonEntry(BaseModel):
 class StatsComparisonResponse(BaseModel):
     comparisons: List[ComparisonEntry]
 
-<<<<<<< HEAD
-=======
 class FloorCreate(BaseModel):
     building_id: int
     floor_name: str = Field(min_length=1, max_length=50)
@@ -347,4 +345,3 @@ class ACCreate(BaseModel):
     device_name: str = Field(min_length=1, max_length=100)
     brand: str = Field(min_length=1, max_length=50)
     model: Optional[str] = Field(default=None, max_length=50)
->>>>>>> master

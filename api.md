@@ -253,7 +253,32 @@ Join an existing building using an invite code.
   ]
 }
 ```
+### Get My Role
 
+#### **Endpoint:** `GET /building/{building_id}/my-role`
+*Requires authentication (Bearer token). Any active member of the building can call this.*
+
+##### Usage
+Fetch the current user's role tier and specific role name for a building. This is how the frontend discovers what a user is allowed to do — there is no role embedded in the JWT.
+
+##### Parameter
+building_id *
+integer
+(path)
+
+##### Response — `200 OK`
+```json
+{
+  "tier": "manager",
+  "role_name": "homeowner"
+}
+```
+
+##### Errors
+403 Not a member of this building
+422 Validation error
+
+---
 ---
 
 ## Dashboard
