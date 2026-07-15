@@ -109,3 +109,39 @@ def resolve_building_id_from_ac_create(ac_data: schema.ACCreate, db: DbSession) 
     if not floor:
         raise HTTPException(status_code=404, detail="Floor not found")
     return floor.building_id
+
+def resolve_building_id_from_schedule_create(schedule_data: schema.ScheduleCreate, db: DbSession) -> int:
+    """Given a ScheduleCreate body (ac_id or group_id), resolve the building_id"""
+    if schedule_data.group_id is not None:
+        group = db.query(models.Group).filter(models.Group.id == schedule_data.group_id).first()
+        if not group:
+            raise HTTPException(status_code=404, detail="Group not found")
+        return group.building_id
+
+    result = (
+        db.query(models.Floor.building_id)
+        .join(models.AC, models.AC.floor_id == models.Floor.id)
+        .filter(models.AC.id == schedule_data.ac_id)
+        .first()
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="AC not found")
+    return result.building_id
+
+def resolve_building_id_from_schedule(schedule_id: int, db: DbSession) -> int:
+    """Given a schedule_id path param, resolve building_id via its ac_id or group_id"""
+    schedule = db.query(models.Schedule).filter(models.Schedule.id == schedule_id).first()
+    if not schedule:
+        raise HTTPException(status_code=404, detail="Schedule not found")
+
+    if schedule.group_id is not None:
+        group = db.query(models.Group).filter(models.Group.id == schedule.group_id).first()
+        return group.building_id
+
+    floor = (
+        db.query(models.Floor)
+        .join(models.AC, models.AC.floor_id == models.Floor.id)
+        .filter(models.AC.id == schedule.ac_id)
+        .first()
+    )
+    return floor.building_id

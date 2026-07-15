@@ -264,7 +264,7 @@ class Schedule(Base):
     __tablename__ = "schedules"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=True)
     group_id=Column(Integer, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
