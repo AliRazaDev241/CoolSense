@@ -265,6 +265,7 @@ class Schedule(Base):
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
     ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
+    group_id=Column(Integer, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
@@ -290,10 +291,14 @@ class Schedule(Base):
             name="chk_mode",
         ),
         CheckConstraint("start_time < end_time", name="chk_time_order"),
+        CheckConstraint(
+            "(ac_id IS NOT NULL AND group_id IS NULL) OR (ac_id IS NULL AND group_id IS NOT NULL)",
+            name="chk_schedule_target",
+        ),
     )
-
     def __repr__(self):
-        return f"<Schedule {self.schedule_name} ac={self.ac_id} {self.start_time}-{self.end_time}>"
+        target = f"ac={self.ac_id}" if self.ac_id else f"group={self.group_id}"
+        return f"<Schedule {self.schedule_name} {target} {self.start_time}-{self.end_time}>"
 
 
 class IRCode(Base):
