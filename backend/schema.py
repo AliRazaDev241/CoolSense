@@ -1,7 +1,7 @@
 """Pydantic schemas for API request and response validation"""
 
 from typing import Literal, Optional, List, Any
-from datetime import datetime
+from datetime import datetime, time
 from pydantic import BaseModel, ConfigDict, Field, EmailStr, field_validator
 import re
 
