@@ -31,17 +31,34 @@ RequireScheduleWriteByID: TypeAlias = Annotated[
     Depends(require_permission("schedules", "write", resolve_building_id_from_schedule)),
 ]
 
+def _to_response(result: dict) -> schema.ScheduleResponse:
+    s = result["schedule"]
+    return schema.ScheduleResponse(
+        id=s.id,
+        user_id=s.user_id,
+        ac_ids=result["ac_ids"],
+        schedule_name=s.schedule_name,
+        days_of_week=s.days_of_week,
+        start_time=s.start_time,
+        end_time=s.end_time,
+        is_power_on=s.is_power_on,
+        temperature=float(s.temperature),
+        fan_speed=s.fan_speed,
+        mode=s.mode,
+        eco_mode=s.eco_mode,
+        is_active=s.is_active,
+        created_at=s.created_at,
+    )
+
+
 @router.get("/{building_id}", response_model=list[schema.ScheduleResponse])
 def list_schedules(
-    building_id: int,
-    current_user: RequireScheduleRead,
-    db: DbSession,
-    search: Optional[str] = None,
+    building_id: int, current_user: RequireScheduleRead, db: DbSession, search: Optional[str] = None
 ):
-    """List all schedules in a building."""
-    schedules = schedule_service.list_schedules_by_building(building_id, db, search=search)
-    logger.info("User %s listed %s schedules for building %s", current_user.id, len(schedules), building_id)
-    return [schema.ScheduleResponse.model_validate(s) for s in schedules]
+    """List all schedules applying to any AC in this building. Optional search by name."""
+    results = schedule_service.list_schedules_by_building(building_id, db, search=search)
+    logger.info("User %s listed %s schedules for building %s", current_user.id, len(results), building_id)
+    return [_to_response(r) for r in results]
 
 
 @router.post(
@@ -49,26 +66,25 @@ def list_schedules(
     response_model=schema.ScheduleResponse,
     status_code=status.HTTP_201_CREATED,
     responses={
+        400: {"description": "All ac_ids must belong to the same building"},
         403: {"description": "Insufficient permissions"},
-        404: {"description": "AC or Group not found"},
+        404: {"description": "One or more AC ids not found"},
         422: {"description": "Validation error"},
     },
 )
-def create_schedule(
-    schedule_data: schema.ScheduleCreate, current_user: RequireScheduleWriteCreate, db: DbSession
-):
-    """Create a schedule for a single AC or a group. Manager only."""
-    new_schedule = schedule_service.create_schedule(schedule_data, current_user, db)
-    logger.info("User %s created schedule %s", current_user.id, new_schedule.id)
-    return schema.ScheduleResponse.model_validate(new_schedule)
-
+def create_schedule(schedule_data: schema.ScheduleCreate, current_user: RequireScheduleWriteCreate, db: DbSession):
+    """Create a schedule targeting one or more ACs. Manager only."""
+    result = schedule_service.create_schedule(schedule_data, current_user, db)
+    logger.info("User %s created schedule %s for ACs %s", current_user.id, result["schedule"].id, result["ac_ids"])
+    return _to_response(result)
 
 @router.patch(
     "/{schedule_id}",
     response_model=schema.ScheduleResponse,
     responses={
+        400: {"description": "All ac_ids must belong to the same building"},
         403: {"description": "Insufficient permissions"},
-        404: {"description": "Schedule not found"},
+        404: {"description": "Schedule or AC not found"},
         422: {"description": "Validation error"},
     },
 )
@@ -76,10 +92,9 @@ def update_schedule(
     schedule_id: int, schedule_data: schema.ScheduleUpdate, current_user: RequireScheduleWriteByID, db: DbSession
 ):
     """Edit an existing schedule. Manager only."""
-    updated = schedule_service.update_schedule(schedule_id, schedule_data, db)
+    result = schedule_service.update_schedule(schedule_id, schedule_data, db)
     logger.info("User %s updated schedule %s", current_user.id, schedule_id)
-    return schema.ScheduleResponse.model_validate(updated)
-
+    return _to_response(result)
 
 @router.delete(
     "/{schedule_id}",

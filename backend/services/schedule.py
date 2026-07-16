@@ -2,107 +2,79 @@
 from typing import List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
-from models import Schedule, AC, Group, Floor, User
+from models import Schedule, ScheduledAC, AC, Floor, User
 from schema import ScheduleCreate, ScheduleUpdate
 
+def _get_ac_ids_for_schedule(schedule_id: int, db: Session) -> List[int]:
+    return [
+        row.ac_id
+        for row in db.query(ScheduledAC.ac_id).filter(ScheduledAC.schedule_id == schedule_id).all()
+    ]
 
-def list_schedules_by_building(building_id: int, db: Session, search: Optional[str] = None) -> List[Schedule]:
-    """
-    Return all schedules (both AC-targeted and group-targeted) belonging to a building.
-    Optional search by schedule_name.
-    """
-    ac_schedules = (
+def list_schedules_by_building(building_id: int, db: Session, search: Optional[str] = None) -> List[dict]:
+    """Return all schedules that apply to at least one AC in this building"""
+    query = (
         db.query(Schedule)
-        .join(AC, Schedule.ac_id == AC.id)
-        .join(Floor, AC.floor_id == Floor.id)
-        .filter(Floor.building_id == building_id, Schedule.ac_id.isnot(None))
+        .join(ScheduledAC, ScheduledAC.schedule_id == Schedule.id)
+        .join(AC, AC.id == ScheduledAC.ac_id)
+        .join(Floor, Floor.id == AC.floor_id)
+        .filter(Floor.building_id == building_id)
+        .distinct()
     )
-    group_schedules = (
-        db.query(Schedule)
-        .join(Group, Schedule.group_id == Group.id)
-        .filter(Group.building_id == building_id, Schedule.group_id.isnot(None))
-    )
-
     if search:
-        ac_schedules = ac_schedules.filter(Schedule.schedule_name.ilike(f"%{search}%"))
-        group_schedules = group_schedules.filter(Schedule.schedule_name.ilike(f"%{search}%"))
+        query = query.filter(Schedule.schedule_name.ilike(f"%{search}%"))
 
-    return ac_schedules.all() + group_schedules.all()
+    schedules = query.all()
+    return [
+        {"schedule": s, "ac_ids": _get_ac_ids_for_schedule(s.id, db)}
+        for s in schedules
+    ]
 
 
-def create_schedule(schedule_data: ScheduleCreate, current_user: User, db: Session) -> Schedule:
-    """Create a schedule targeting either a single AC or a group"""
-    if schedule_data.group_id is not None:
-        group = db.query(Group).filter(Group.id == schedule_data.group_id).first()
-        if not group:
-            raise HTTPException(status_code=404, detail="Group not found")
-    else:
-        ac = db.query(AC).filter(AC.id == schedule_data.ac_id).first()
-        if not ac:
-            raise HTTPException(status_code=404, detail="AC not found")
+def create_schedule(schedule_data: ScheduleCreate, current_user: User, db: Session) -> dict:
+    """Create a schedule and link it to one or more ACs"""
+    acs = db.query(AC).filter(AC.id.in_(schedule_data.ac_ids)).all()
+    found_ids = {ac.id for ac in acs}
+    missing_ids = set(schedule_data.ac_ids) - found_ids
+    if missing_ids:
+        raise HTTPException(status_code=404, detail=f"AC id(s) {sorted(missing_ids)} not found")
 
-    new_schedule = Schedule(
-        ac_id=schedule_data.ac_id,
-        group_id=schedule_data.group_id,
-        user_id=current_user.id,
-        schedule_name=schedule_data.schedule_name,
-        days_of_week=schedule_data.days_of_week,
-        start_time=schedule_data.start_time,
-        end_time=schedule_data.end_time,
-        is_power_on=schedule_data.is_power_on,
-        temperature=schedule_data.temperature,
-        fan_speed=schedule_data.fan_speed,
-        mode=schedule_data.mode,
-        eco_mode=schedule_data.eco_mode,
-        is_active=True,
-    )
-    db.add(new_schedule)
-    db.commit()
-    db.refresh(new_schedule)
-    return new_schedule
+    try:
+        new_schedule = Schedule(
+            user_id=current_user.id,
+            schedule_name=schedule_data.schedule_name,
+            days_of_week=schedule_data.days_of_week,
+            start_time=schedule_data.start_time,
+            end_time=schedule_data.end_time,
+            is_power_on=schedule_data.is_power_on,
+            temperature=schedule_data.temperature,
+            fan_speed=schedule_data.fan_speed,
+            mode=schedule_data.mode,
+            eco_mode=schedule_data.eco_mode,
+            is_active=True,
+        )
+        db.add(new_schedule)
+        db.flush()
 
-def update_schedule(schedule_id: int, schedule_data: ScheduleUpdate, db: Session) -> Schedule:
-    """Edit an existing schedule (partial update)."""
+        for ac_id in schedule_data.ac_ids:
+            db.add(ScheduledAC(schedule_id=new_schedule.id, ac_id=ac_id))
+
+        db.commit()
+        db.refresh(new_schedule)
+    except Exception:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Failed to create schedule")
+
+    return {"schedule": new_schedule, "ac_ids": schedule_data.ac_ids}
+
+
+def update_schedule(schedule_id: int, schedule_data: ScheduleUpdate, db: Session) -> dict:
+    """Edit an existing schedule. If ac_ids is provided, replaces the AC linkage entirely"""
     schedule = db.query(Schedule).filter(Schedule.id == schedule_id).first()
     if not schedule:
         raise HTTPException(status_code=404, detail="Schedule not found")
 
-    # Resolve the schedule's current building, before any changes
-    current_building_id = _get_schedule_building_id(schedule, db)
-
-    update_fields = schedule_data.model_dump(exclude_unset=True)
-
-    # If retargeting ac_id or group_id, validate the new target
-    retargeting_ac = "ac_id" in update_fields and update_fields["ac_id"] is not None
-    retargeting_group = "group_id" in update_fields and update_fields["group_id"] is not None
-
-    if retargeting_ac and retargeting_group:
-        raise HTTPException(status_code=422, detail="Cannot set both ac_id and group_id")
-
-    if retargeting_ac:
-        new_ac = db.query(AC).filter(AC.id == update_fields["ac_id"]).first()
-        if not new_ac:
-            raise HTTPException(status_code=404, detail="AC not found")
-        new_building_id = (
-            db.query(Floor.building_id).filter(Floor.id == new_ac.floor_id).scalar()
-        )
-        if new_building_id != current_building_id:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot retarget schedule to an AC in a different building",
-            )
-        update_fields["group_id"] = None  # clear the other target
-
-    elif retargeting_group:
-        new_group = db.query(Group).filter(Group.id == update_fields["group_id"]).first()
-        if not new_group:
-            raise HTTPException(status_code=404, detail="Group not found")
-        if new_group.building_id != current_building_id:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Cannot retarget schedule to a group in a different building",
-            )
-        update_fields["ac_id"] = None  # clear the other target
+    update_fields = schedule_data.model_dump(exclude_unset=True, exclude={"ac_ids"})
 
     new_start = update_fields.get("start_time", schedule.start_time)
     new_end = update_fields.get("end_time", schedule.end_time)
@@ -112,24 +84,45 @@ def update_schedule(schedule_id: int, schedule_data: ScheduleUpdate, db: Session
     for field, value in update_fields.items():
         setattr(schedule, field, value)
 
+    if schedule_data.ac_ids is not None:
+        current_building_id = (
+            db.query(Floor.building_id)
+            .join(AC, AC.floor_id == Floor.id)
+            .join(ScheduledAC, ScheduledAC.ac_id == AC.id)
+            .filter(ScheduledAC.schedule_id == schedule_id)
+            .first()
+        )
+        current_building_id = current_building_id[0] if current_building_id else None
+
+        new_rows = (
+            db.query(AC.id, Floor.building_id)
+            .join(Floor, AC.floor_id == Floor.id)
+            .filter(AC.id.in_(schedule_data.ac_ids))
+            .all()
+        )
+        found_ids = {row.id for row in new_rows}
+        missing_ids = set(schedule_data.ac_ids) - found_ids
+        if missing_ids:
+            raise HTTPException(status_code=404, detail=f"AC id(s) {sorted(missing_ids)} not found")
+
+        new_building_ids = {row.building_id for row in new_rows}
+        if len(new_building_ids) > 1 or (current_building_id and new_building_ids != {current_building_id}):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="All ac_ids must belong to the same building the schedule currently belongs to",
+            )
+
+        db.query(ScheduledAC).filter(ScheduledAC.schedule_id == schedule_id).delete()
+        for ac_id in schedule_data.ac_ids:
+            db.add(ScheduledAC(schedule_id=schedule_id, ac_id=ac_id))
+
     db.commit()
     db.refresh(schedule)
-    return schedule
 
-
-def _get_schedule_building_id(schedule: Schedule, db: Session) -> int:
-    """Resolve which building a schedule currently belongs to, via its ac_id or group_id"""
-    if schedule.group_id is not None:
-        return db.query(Group.building_id).filter(Group.id == schedule.group_id).scalar()
-    return (
-        db.query(Floor.building_id)
-        .join(AC, AC.floor_id == Floor.id)
-        .filter(AC.id == schedule.ac_id)
-        .scalar()
-    )
+    return {"schedule": schedule, "ac_ids": _get_ac_ids_for_schedule(schedule_id, db)}
 
 def delete_schedule(schedule_id: int, db: Session) -> None:
-    """Delete a schedule"""
+    """Delete a schedule (cascades to scheduled_acs rows)"""
     schedule = db.query(Schedule).filter(Schedule.id == schedule_id).first()
     if not schedule:
         raise HTTPException(status_code=404, detail="Schedule not found")
