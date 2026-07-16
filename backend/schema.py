@@ -58,6 +58,7 @@ class UserResponse(BaseModel):
     id: int
     username: str
     onboarding_completed: bool
+    building_id: int | None = None
 
     model_config = ConfigDict(from_attributes=True)
 

@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from core.auth import get_password_hash, verify_password
 from core.logger import get_logger
-from models import User
+from models import User, Member
 from schema import UserRegister
 
 logger = get_logger(__name__)
@@ -42,3 +42,12 @@ def authenticate_user(email: str, password: str, db: Session) -> Optional[User]:
     if not verify_password(password, user.password_hash):
         return None
     return user
+
+def get_active_building_id(user_id: int, db: Session) -> Optional[int]:
+    """Get the building a user is currently an active member of (1 user : 1 building)."""
+    member = (
+        db.query(Member)
+        .filter(Member.user_id == user_id, Member.is_active == True)
+        .first()
+    )
+    return member.building_id if member else None
