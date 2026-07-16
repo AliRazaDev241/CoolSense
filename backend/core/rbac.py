@@ -54,27 +54,25 @@ PERMISSIONS = {
     },
     "sensor_readings": {"read": {Tier.MANAGER, Tier.MEMBER}},
     "invite": {"read": {Tier.MANAGER}, "write": {Tier.MANAGER}},
-}
+    "technician_accounts": {"read": {Tier.ADMIN}, "write": {Tier.ADMIN}},
+    }
 
 
 def has_permission(tier: Tier, resource: str, action: str) -> bool:
     return tier in PERMISSIONS.get(resource, {}).get(action, set())
 
-
 def require_permission(resource: str, action: str, building_id_resolver: Callable):
-    """
-    Returns a FastAPI dependency that:
-    1. Resolves the building_id relevant to this request via building_id_resolver
-       (which pulls whatever path param it needs, e.g. ac_id)
-    2. Looks up the current user's Member row for that building
-    3. Checks the member's role tier has permission for resource/action
-    """
-
     def checker(
         current_user: models.User = Depends(get_current_user),
         db: Session = Depends(get_db),
         building_id: int = Depends(building_id_resolver),
     ):
+        # Global-role short-circuit: admin/technician bypass building membership entirely
+        if current_user.global_role_id is not None:
+            global_role = db.query(models.Role).filter(models.Role.id == current_user.global_role_id).first()
+            global_tier = ROLE_TIER.get(global_role.role_name) if global_role else None
+            if global_tier and has_permission(global_tier, resource, action):
+                return current_user
         member = (
             db.query(models.Member)
             .filter(

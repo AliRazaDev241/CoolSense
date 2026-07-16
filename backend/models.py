@@ -18,7 +18,6 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB, ARRAY
 from core.db import Base
 
-
 class User(Base):
     __tablename__ = "users"
 
@@ -28,10 +27,10 @@ class User(Base):
     password_hash = Column(Text, nullable=False)
     created_at = Column(DateTime, server_default=func.now())
     onboarding_completed = Column(Boolean, default=False)
+    global_role_id = Column(Integer, ForeignKey("roles.id"), nullable=True)
 
     def __repr__(self):
         return f"<User {self.username}>"
-
 
 class Role(Base):
     __tablename__ = "roles"
@@ -69,8 +68,7 @@ class Member(Base):
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
     building_id = Column(
-        Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False
-    )
+        Integer, ForeignKey("building.id", ondelete="CASCADE"), nullable=False)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
