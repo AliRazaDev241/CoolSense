@@ -264,8 +264,6 @@ class Schedule(Base):
     __tablename__ = "schedules"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=True)
-    group_id=Column(Integer, ForeignKey("groups.id", ondelete="CASCADE"), nullable=True)
     user_id = Column(
         Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
@@ -291,15 +289,23 @@ class Schedule(Base):
             name="chk_mode",
         ),
         CheckConstraint("start_time < end_time", name="chk_time_order"),
-        CheckConstraint(
-            "(ac_id IS NOT NULL AND group_id IS NULL) OR (ac_id IS NULL AND group_id IS NOT NULL)",
-            name="chk_schedule_target",
-        ),
+    )
+
+    def __repr__(self):
+        return f"<Schedule {self.schedule_name} {self.start_time}-{self.end_time}>"
+
+
+class ScheduledAC(Base):
+    __tablename__ = "scheduled_acs"
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    schedule_id = Column(Integer, ForeignKey("schedules.id", ondelete="CASCADE"), nullable=False)
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
+
+    __table_args__ =(
+        UniqueConstraint("schedule_id", "ac_id", name="uq_schedule_ac"),
     )
     def __repr__(self):
-        target = f"ac={self.ac_id}" if self.ac_id else f"group={self.group_id}"
-        return f"<Schedule {self.schedule_name} {target} {self.start_time}-{self.end_time}>"
-
+        return f"<ScheduledAC schedule={self.schedule_id} ac={self.ac_id}>"
 
 class IRCode(Base):
     __tablename__ = "ir_codes"

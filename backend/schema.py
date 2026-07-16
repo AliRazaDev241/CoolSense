@@ -346,13 +346,10 @@ class ACCreate(BaseModel):
     brand: str = Field(min_length=1, max_length=50)
     model: Optional[str] = Field(default=None, max_length=50)
 
-
 class ScheduleCreate(BaseModel):
-    """Validates input when a manager creates a schedule for one AC or a group"""
+    """Validates input when a manager creates a schedule targeting one or more ACs"""
 
-    ac_id: Optional[int] = None
-    group_id: Optional[int] = None
-
+    ac_ids: List[int] = Field(min_length=1)
     schedule_name: str = Field(min_length=1, max_length=100)
     days_of_week: Optional[List[int]] = None
     start_time: time
@@ -362,15 +359,6 @@ class ScheduleCreate(BaseModel):
     fan_speed: Literal["auto", "low", "medium", "high"] = "auto"
     mode: Literal["cool", "heat", "fan", "dry", "auto"] = "cool"
     eco_mode: bool = False
-
-    @field_validator("group_id")
-    @classmethod
-    def exactly_one_target(cls, v, info):
-        ac_id = info.data.get("ac_id")
-        if (v is None) == (ac_id is None):
-            raise ValueError("Provide exactly one of ac_id or group_id")
-        return v
-
     @field_validator("end_time")
     @classmethod
     def end_after_start(cls, v, info):
@@ -380,11 +368,9 @@ class ScheduleCreate(BaseModel):
         return v
 
 class ScheduleUpdate(BaseModel):
-    """Validates input when a manager edits an existing schedule (partial update)"""
+    """Validates input when a manager edits an existing schedule"""
 
-    ac_id: Optional[int] = None
-    group_id: Optional[int] = None
-
+    ac_ids: Optional[List[int]] = Field(default=None, min_length=1)
     schedule_name: Optional[str] = Field(default=None, min_length=1, max_length=100)
     days_of_week: Optional[List[int]] = None
     start_time: Optional[time] = None
@@ -396,22 +382,12 @@ class ScheduleUpdate(BaseModel):
     eco_mode: Optional[bool] = None
     is_active: Optional[bool] = None
 
-    @field_validator("group_id")
-    @classmethod
-    def not_both_target_fields(cls, v, info):
-        ac_id = info.data.get("ac_id")
-        if v is not None and ac_id is not None:
-            raise ValueError("Provide at most one of ac_id or group_id, not both")
-        return v
-
 
 class ScheduleResponse(BaseModel):
-    """Reads data from Schedule table"""
-
+    """Reads data from Schedule table, plus the list of ACs it applies to"""
     id: int
-    ac_id: Optional[int] = None
-    group_id: Optional[int] = None
     user_id: int
+    ac_ids: List[int]
     schedule_name: str
     days_of_week: Optional[List[int]] = None
     start_time: time
@@ -423,5 +399,3 @@ class ScheduleResponse(BaseModel):
     eco_mode: bool
     is_active: bool
     created_at: datetime
-
-    model_config = ConfigDict(from_attributes=True)
