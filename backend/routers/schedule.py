@@ -52,11 +52,9 @@ def _to_response(result: dict) -> schema.ScheduleResponse:
 
 
 @router.get("/{building_id}", response_model=list[schema.ScheduleResponse])
-def list_schedules(
-    building_id: int, current_user: RequireScheduleRead, db: DbSession, search: Optional[str] = None
-):
-    """List all schedules applying to any AC in this building. Optional search by name."""
-    results = schedule_service.list_schedules_by_building(building_id, db, search=search)
+def list_schedules(building_id: int, current_user: RequireScheduleRead, db: DbSession):
+    """List all schedules applying to any AC in this building."""
+    results = schedule_service.list_schedules_by_building(building_id, db)
     logger.info("User %s listed %s schedules for building %s", current_user.id, len(results), building_id)
     return [_to_response(r) for r in results]
 

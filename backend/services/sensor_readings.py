@@ -55,7 +55,7 @@ def get_sensor_readings_aggregate(ac_ids: List[int], db: Session) -> dict:
 
     return {
         "surrounding_temperature": avg("surrounding_temperature"),
-        "outside_temperature": avg("outside_temperature"),
+    
         "room_humidity": avg("room_humidity"),
         "power_usage": total("power_usage"),
         "current_consumption": total("current_consumption"),

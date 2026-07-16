@@ -283,7 +283,6 @@ class SensorReadingResponse(BaseModel):
 
 class SensorReadingAggregateResponse(BaseModel):
     surrounding_temperature: Optional[float] = None  # averaged
-    outside_temperature: Optional[float] = None      # averaged
     room_humidity: Optional[float] = None             # averaged
     power_usage: Optional[float] = None                # summed
     current_consumption: Optional[float] = None        # summed

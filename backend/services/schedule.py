@@ -11,20 +11,17 @@ def _get_ac_ids_for_schedule(schedule_id: int, db: Session) -> List[int]:
         for row in db.query(ScheduledAC.ac_id).filter(ScheduledAC.schedule_id == schedule_id).all()
     ]
 
-def list_schedules_by_building(building_id: int, db: Session, search: Optional[str] = None) -> List[dict]:
-    """Return all schedules that apply to at least one AC in this building"""
-    query = (
+def list_schedules_by_building(building_id: int, db: Session) -> List[dict]:
+    """Return all schedules that apply to at least one AC in this building, with their ac_ids"""
+    schedules = (
         db.query(Schedule)
         .join(ScheduledAC, ScheduledAC.schedule_id == Schedule.id)
         .join(AC, AC.id == ScheduledAC.ac_id)
         .join(Floor, Floor.id == AC.floor_id)
         .filter(Floor.building_id == building_id)
         .distinct()
+        .all()
     )
-    if search:
-        query = query.filter(Schedule.schedule_name.ilike(f"%{search}%"))
-
-    schedules = query.all()
     return [
         {"schedule": s, "ac_ids": _get_ac_ids_for_schedule(s.id, db)}
         for s in schedules
