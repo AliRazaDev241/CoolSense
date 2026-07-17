@@ -3,7 +3,7 @@ from typing import List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from models import AC, User
-from schema import ACCreate
+from schema import ACCreate, ACUpdate
 
 def create_ac(ac_data: ACCreate, current_user: User, db: Session) -> AC:
     """Register a new AC on a floor"""

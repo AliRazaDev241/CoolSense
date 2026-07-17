@@ -34,7 +34,8 @@ Create a new user account.
   "user": {
     "id": 0,
     "username": "string",
-    "onboarding_completed": true
+    "onboarding_completed": true,
+    "building_id": 1
   }
 }
 ```
@@ -116,7 +117,8 @@ Authenticate an existing user and receive an access token.
   "user": {
     "id": 0,
     "username": "string",
-    "onboarding_completed": true
+    "onboarding_completed": true,
+    "building_id": 1
   }
 }
 ```
