@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from core.auth import get_password_hash, verify_password
 from core.logger import get_logger
-from models import User, Member
+from models import User, Member, Role
 from schema import UserRegister
 
 logger = get_logger(__name__)
@@ -51,3 +51,36 @@ def get_active_building_id(user_id: int, db: Session) -> Optional[int]:
         .first()
     )
     return member.building_id if member else None
+
+from core.rbac import ROLE_TIER
+
+def resolve_user_context(user: User, db: Session) -> dict:
+    """
+    Resolve tier/role/building for any account type:
+    - admin/technician: via User.global_role_id, no building
+    - regular members: via active Member row
+    """
+    if user.global_role_id is not None:
+        role = db.query(Role).filter(Role.id == user.global_role_id).first()
+        tier = ROLE_TIER.get(role.role_name) if role else None
+        return {
+            "tier": tier.value if tier else None,
+            "role_name": role.role_name if role else None,
+            "building_id": None,
+        }
+
+    member = (
+        db.query(Member)
+        .filter(Member.user_id == user.id, Member.is_active == True)
+        .first()
+    )
+    if not member:
+        return {"tier": None, "role_name": None, "building_id": None}
+
+    role = db.query(Role).filter(Role.id == member.role_id).first()
+    tier = ROLE_TIER.get(role.role_name) if role else None
+    return {
+        "tier": tier.value if tier else None,
+        "role_name": role.role_name if role else None,
+        "building_id": member.building_id,
+    }
