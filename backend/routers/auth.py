@@ -1,17 +1,19 @@
-"""API endpoints for authentication (register/login)"""
+"""API endpoints for authentication (register/login/me)"""
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from core.db import get_db
-import schema
-from services import auth as auth_service
-from core.auth import create_access_token
+from core.auth import create_access_token, get_current_user
 from core.logger import get_logger
 from typing import Annotated, TypeAlias
+import schema
+import models
+from services import auth as auth_service
 
 logger = get_logger("auth")
 router = APIRouter(prefix="/auth", tags=["Auth"])
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
+CurrentUser: TypeAlias = Annotated[models.User, Depends(get_current_user)]
 
 
 @router.post(
@@ -66,6 +68,7 @@ def login(credentials: schema.UserLogin, db: DbSession):
         token=schema.Token(access_token=token),
         user=user_response,
     )
+
 
 @router.get("/me", response_model=schema.MeResponse)
 def get_me(current_user: CurrentUser, db: DbSession):

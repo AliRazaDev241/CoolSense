@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from core.auth import get_password_hash, verify_password
 from core.logger import get_logger
-from models import User, Member
+from models import User, Member, Role
 from schema import UserRegister
 
 logger = get_logger(__name__)

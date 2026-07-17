@@ -879,3 +879,4 @@ string (`1D` | `7D` | `30D`)
 ##### Errors
 403 Not a member of this building, or insufficient role
 422 Validation error
+
