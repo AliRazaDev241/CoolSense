@@ -398,3 +398,40 @@ class ScheduleResponse(BaseModel):
     eco_mode: bool
     is_active: bool
     created_at: datetime
+
+class TechnicianCreate(BaseModel):
+    """Validates input when an admin creates a technician account"""
+
+    username: str = Field(max_length=50, min_length=3, pattern=r"^[a-zA-Z0-9_]+$")
+    email: EmailStr = Field(max_length=100)
+    password: str = Field(min_length=8, max_length=100)
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_strength(cls, v):
+        errors = []
+        if len(v) < 8:
+            errors.append("at least 8 characters")
+        if not re.search(r"[A-Z]", v):
+            errors.append("at least one uppercase letter")
+        if not re.search(r"[a-z]", v):
+            errors.append("at least one lowercase letter")
+        if not re.search(r"\d", v):
+            errors.append("at least one number")
+        if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", v):
+            errors.append("at least one special character")
+        if errors:
+            raise ValueError(f"Password must contain: {', '.join(errors)}")
+        return v
+
+
+class TechnicianUpdate(BaseModel):
+    username: Optional[str] = Field(default=None, max_length=50, min_length=3, pattern=r"^[a-zA-Z0-9_]+$")
+    email: Optional[EmailStr] = Field(default=None, max_length=100)
+
+class TechnicianResponse(BaseModel):
+    id: int
+    username: str
+    email: str
+    created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
