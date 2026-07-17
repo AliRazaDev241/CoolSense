@@ -436,3 +436,14 @@ class TechnicianResponse(BaseModel):
     email: str
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
+
+class MeResponse(BaseModel):
+    """Unified identity + role info for the logged-in user, works for all account types"""
+
+    id: int
+    username: str
+    email: str
+    onboarding_completed: bool
+    tier: Optional[str] = None
+    role_name: Optional[str] = None
+    building_id: Optional[int] = None

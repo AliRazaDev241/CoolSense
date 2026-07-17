@@ -66,3 +66,15 @@ def login(credentials: schema.UserLogin, db: DbSession):
         token=schema.Token(access_token=token),
         user=user_response,
     )
+
+@router.get("/me", response_model=schema.MeResponse)
+def get_me(current_user: CurrentUser, db: DbSession):
+    """Return the logged-in user's identity, role tier, and building (if any). Works for all account types."""
+    context = auth_service.resolve_user_context(current_user, db)
+    return schema.MeResponse(
+        id=current_user.id,
+        username=current_user.username,
+        email=current_user.email,
+        onboarding_completed=current_user.onboarding_completed,
+        **context,
+    )
