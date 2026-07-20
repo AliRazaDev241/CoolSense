@@ -880,3 +880,175 @@ string (`1D` | `7D` | `30D`)
 403 Not a member of this building, or insufficient role
 422 Validation error
 
+## Schedule Page
+
+### List Schedules
+
+#### **Endpoint:** `GET /schedule/{building_id}`
+*Requires authentication (Bearer token). Available to both Manager and Member.*
+
+##### Usage
+List all schedules applying to any AC in this building.
+
+##### Parameter
+building_id *
+integer
+(path)
+
+##### Response — `200 OK`
+```json
+[
+  {
+    "id": 0,
+    "user_id": 0,
+    "ac_ids": [0],
+    "schedule_name": "string",
+    "days_of_week": [0],
+    "start_time": "09:19:11.365Z",
+    "end_time": "09:19:11.365Z",
+    "is_power_on": true,
+    "temperature": 0,
+    "fan_speed": "string",
+    "mode": "string",
+    "eco_mode": true,
+    "is_active": true,
+    "created_at": "2026-07-20T09:19:11.365Z"
+  }
+]
+```
+
+##### Errors
+422 Validation error
+
+---
+
+### Create Schedule
+
+#### **Endpoint:** `POST /schedule`
+*Requires authentication (Bearer token). Manager only.*
+
+##### Usage
+Create a schedule targeting one or more ACs.
+
+##### Request
+```json
+{
+  "ac_ids": [0],
+  "schedule_name": "string",
+  "days_of_week": [0],
+  "start_time": "09:22:42.933Z",
+  "end_time": "09:22:42.933Z",
+  "is_power_on": false,
+  "temperature": 24,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": false
+}
+```
+
+##### Response — `200 OK`
+```json
+{
+  "id": 0,
+  "user_id": 0,
+  "ac_ids": [0],
+  "schedule_name": "string",
+  "days_of_week": [0],
+  "start_time": "09:24:35.158Z",
+  "end_time": "09:24:35.158Z",
+  "is_power_on": true,
+  "temperature": 0,
+  "fan_speed": "string",
+  "mode": "string",
+  "eco_mode": true,
+  "is_active": true,
+  "created_at": "2026-07-20T09:24:35.158Z"
+}
+```
+
+##### Errors
+400 All ac_ids must belong to the same building
+403 Insufficient permissions
+404 One or more AC ids not found
+422 Validation error
+
+---
+
+### Update Schedule
+
+#### **Endpoint:** `PATCH /schedule/{schedule_id}`
+*Requires authentication (Bearer token). Manager only.*
+
+##### Usage
+Edit an existing schedule.
+
+##### Parameter
+schedule_id *
+integer
+(path)
+
+##### Request
+```json
+{
+  "ac_ids": [0],
+  "schedule_name": "string",
+  "days_of_week": [0],
+  "start_time": "09:24:35.168Z",
+  "end_time": "09:24:35.168Z",
+  "is_power_on": true,
+  "temperature": 16,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": true,
+  "is_active": true
+}
+```
+
+##### Response — `200 OK`
+```json
+{
+  "id": 0,
+  "user_id": 0,
+  "ac_ids": [0],
+  "schedule_name": "string",
+  "days_of_week": [0],
+  "start_time": "09:24:35.172Z",
+  "end_time": "09:24:35.172Z",
+  "is_power_on": true,
+  "temperature": 0,
+  "fan_speed": "string",
+  "mode": "string",
+  "eco_mode": true,
+  "is_active": true,
+  "created_at": "2026-07-20T09:24:35.172Z"
+}
+```
+
+##### Errors
+400 All ac_ids must belong to the same building
+403 Insufficient permissions
+404 Schedule or AC not found
+422 Validation error
+
+---
+
+### Delete Schedule
+
+#### **Endpoint:** `DELETE /schedule/{schedule_id}`
+*Requires authentication (Bearer token). Manager only.*
+
+##### Usage
+Delete a schedule.
+
+##### Parameter
+schedule_id *
+integer
+(path)
+
+##### Response — `204 No Content`
+*No response body.*
+
+##### Errors
+403 Insufficient permissions
+404 Schedule not found
+422 Validation error

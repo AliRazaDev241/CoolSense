@@ -6,7 +6,14 @@ import {
   Leaf,
   Clock,
 } from "lucide-react";
+//newly added 
 
+// ScheduleManagerScreen.tsx — top of file
+import AssignPicker from "../components/AssignPicker";
+import { initFloors } from "../data/floors";
+import { initGroups } from "../data/groups";
+
+// remove ASSIGN_OPTIONS — no longer needed
 import TopBar from "../components/TopBar";
 import Card from "../components/Card";
 import WireInput from "../components/WireInput";
@@ -14,7 +21,8 @@ import DropdownInput from "../components/DropdownInput";
 import DayChip from "../components/DayChip";
 import StatusToggleBtn from "../components/StatusToggleBtn";
 import PrimaryBtn from "../components/PrimaryButton";
-
+// in ScheduleScreen.tsx, instead of importing initGroups:
+// const initGroups = ['G1', 'G2', 'G3'];
 // ─── Screen 10 — Schedule Manager ────────────────────────────────────────────
 type ScheduleEntry = {
   id: number;
@@ -370,7 +378,7 @@ function AddScheduleScreen({
           )}
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        {/* <div className="flex flex-col gap-1.5">
           <DropdownInput
             label="Assign AC / Group"
             placeholder="Select AC or Group"
@@ -383,7 +391,23 @@ function AddScheduleScreen({
               Choose what this schedule controls.
             </p>
           )}
-        </div>
+        </div> */}
+
+
+<div className="flex flex-col gap-1.5">
+  <AssignPicker
+    label="Assign AC / Group"
+    value={assignTo}
+    onChange={setAssignTo}
+    groups={initGroups}
+    floors={initFloors}
+  />
+  {touched && !assignTo.trim() && (
+    <p className="text-[12px] text-muted-foreground">
+      Choose what this schedule controls.
+    </p>
+  )}
+</div>
 
         <DropdownInput
           label="Operation Mode"
