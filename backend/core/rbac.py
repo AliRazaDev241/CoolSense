@@ -121,3 +121,23 @@ def require_membership(building_id_resolver: Callable):
         return member
 
     return checker
+
+
+def require_admin():
+    """FastAPI dependency: allows only users with the global admin role"""
+
+    def checker(
+        current_user: models.User = Depends(get_current_user),
+        db: Session = Depends(get_db),
+    ):
+        if current_user.global_role_id is None:
+            raise HTTPException(403, "Admin access required")
+
+        role = db.query(models.Role).filter(models.Role.id == current_user.global_role_id).first()
+        tier = ROLE_TIER.get(role.role_name) if role else None
+        if tier != Tier.ADMIN:
+            raise HTTPException(403, "Admin access required")
+
+        return current_user
+
+    return checker
