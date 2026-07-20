@@ -129,6 +129,66 @@ Authenticate an existing user and receive an access token.
 
 ---
 
+## Get Current User
+
+**Page:** App-wide (called once after login/app-start)
+
+**Endpoint:** `GET /auth/me`
+
+*Requires authentication (Bearer token). Returns the logged-in user's identity plus their role tier and building, resolved dynamically. Works for all account types — regular members (homeowner/officemanager/employee/familymember), and admin/technician (who have no building).*
+
+### Request
+
+No parameters.
+
+### Response — `200 OK`
+
+**Regular member, active in a building:**
+```json
+{
+  "id": 3,
+  "username": "officemgr1",
+  "email": "officemgr1@coolsense.io",
+  "onboarding_completed": true,
+  "tier": "manager",
+  "role_name": "officemanager",
+  "building_id": 1
+}
+```
+
+**Admin or technician (no building):**
+```json
+{
+  "id": 1,
+  "username": "admin1",
+  "email": "admin1@coolsense.com",
+  "onboarding_completed": true,
+  "tier": "admin",
+  "role_name": "admin",
+  "building_id": null
+}
+```
+
+**New user, not yet in any building:**
+```json
+{
+  "id": 20,
+  "username": "newuser",
+  "email": "newuser@example.com",
+  "onboarding_completed": false,
+  "tier": null,
+  "role_name": null,
+  "building_id": null
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 401 | Not authenticated / invalid or expired token |
+
+
 ## New Account Onboarding
 
 ### Create Building
@@ -880,3 +940,186 @@ string (`1D` | `7D` | `30D`)
 403 Not a member of this building, or insufficient role
 422 Validation error
 
+---
+
+## Create Schedule
+
+**Page:** Schedule Management
+
+**Endpoint:** `POST /schedule`
+
+*Requires authentication (Bearer token). Only the building's manager (homeowner/officemanager) can create schedules. Targets one or more ACs directly — pass a single AC's id, every AC on a floor, or every AC in a group as a flat `ac_ids` list (the frontend resolves floor/group selection into this list before submitting). All ac_ids must belong to the same building.*
+
+### Request
+
+```json
+{
+  "ac_ids": [4, 5, 6],
+  "schedule_name": "Office cooldown",
+  "days_of_week": [1, 2, 3, 4, 5],
+  "start_time": "09:00:00",
+  "end_time": "12:00:00",
+  "is_power_on": true,
+  "temperature": 26,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": false
+}
+```
+
+**Constraints:**
+- `ac_ids`: required, at least 1 id
+- `schedule_name`: 1–100 chars
+- `days_of_week`: optional, array of ints (0–6)
+- `start_time` / `end_time`: plain time (`HH:MM:SS`, no timezone), `end_time` must be after `start_time`
+- `temperature`: 16.0–32.0, step 0.5
+- `fan_speed`: `"auto"` | `"low"` | `"medium"` | `"high"`
+- `mode`: `"cool"` | `"heat"` | `"fan"` | `"dry"` | `"auto"`
+
+### Response — `201 Created`
+
+```json
+{
+  "id": 7,
+  "user_id": 2,
+  "ac_ids": [4, 5, 6],
+  "schedule_name": "Office cooldown",
+  "days_of_week": [1, 2, 3, 4, 5],
+  "start_time": "09:00:00",
+  "end_time": "12:00:00",
+  "is_power_on": true,
+  "temperature": 26.0,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": false,
+  "is_active": true,
+  "created_at": "2026-07-16T10:15:00"
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | All ac_ids must belong to the same building |
+| 403 | Insufficient permissions |
+| 404 | One or more AC ids not found |
+| 422 | Validation error |
+
+
+## List Schedules
+
+**Page:** Schedule Management
+
+**Endpoint:** `GET /schedule/{building_id}`
+
+*Requires authentication (Bearer token). Any active member of the building can view. Returns every schedule that applies to at least one AC in this building.*
+
+### Request
+
+**Path parameters:**
+- `building_id` (integer, required)
+
+### Response — `200 OK`
+
+```json
+[
+  {
+    "id": 7,
+    "user_id": 2,
+    "ac_ids": [4, 5, 6],
+    "schedule_name": "Office cooldown",
+    "days_of_week": [1, 2, 3, 4, 5],
+    "start_time": "09:00:00",
+    "end_time": "12:00:00",
+    "is_power_on": true,
+    "temperature": 26.0,
+    "fan_speed": "auto",
+    "mode": "cool",
+    "eco_mode": false,
+    "is_active": true,
+    "created_at": "2026-07-16T10:15:00"
+  }
+]
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Not a member of this building |
+
+
+## Update Schedule
+
+**Page:** Schedule Management
+
+**Endpoint:** `PATCH /schedule/{schedule_id}`
+
+*Requires authentication (Bearer token). Only the building's manager can edit. Partial update — only send fields being changed. `ac_ids` can be changed too, but the new set must belong to the same building the schedule currently belongs to.*
+
+### Request
+
+```json
+{
+  "temperature": 24,
+  "is_power_on": false
+}
+```
+
+**Constraints:** same field constraints as Create. All fields optional except when provided.
+
+### Response — `200 OK`
+
+```json
+{
+  "id": 7,
+  "user_id": 2,
+  "ac_ids": [4, 5, 6],
+  "schedule_name": "Office cooldown",
+  "days_of_week": [1, 2, 3, 4, 5],
+  "start_time": "09:00:00",
+  "end_time": "12:00:00",
+  "is_power_on": false,
+  "temperature": 24.0,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": false,
+  "is_active": true,
+  "created_at": "2026-07-16T10:15:00"
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | All ac_ids must belong to the same building the schedule currently belongs to |
+| 403 | Insufficient permissions |
+| 404 | Schedule or AC not found |
+| 422 | Validation error |
+
+
+## Delete Schedule
+
+**Page:** Schedule Management
+
+**Endpoint:** `DELETE /schedule/{schedule_id}`
+
+*Requires authentication (Bearer token). Only the building's manager can delete.*
+
+### Request
+
+**Path parameters:**
+- `schedule_id` (integer, required)
+
+### Response — `204 No Content`
+
+*No response body.*
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Insufficient permissions |
+| 404 | Schedule not found |
