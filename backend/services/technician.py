@@ -11,22 +11,16 @@ def _get_technician_role(db: Session) -> Role:
         raise HTTPException(status_code=500, detail="Technician role not found in database")
     return role
 
-def list_technicians(db: Session) -> list[User]:
-    """List all users with the technician global role"""
+def list_technicians(db: Session, search: Optional[str] = None) -> list[User]:
+    """List all users with the technician global role. Optional search by username or email."""
     role = _get_technician_role(db)
-    return db.query(User).filter(User.global_role_id == role.id).all()
-
-def get_technician(technician_id: int, db: Session) -> User:
-    """Get a single technician by id"""
-    role = _get_technician_role(db)
-    user = (
-        db.query(User)
-        .filter(User.id == technician_id, User.global_role_id == role.id)
-        .first()
-    )
-    if not user:
-        raise HTTPException(status_code=404, detail="Technician not found")
-    return user
+    query = db.query(User).filter(User.global_role_id == role.id)
+    if search:
+        search_pattern = f"%{search}%"
+        query = query.filter(
+            (User.username.ilike(search_pattern)) | (User.email.ilike(search_pattern))
+        )
+    return query.all()
 
 def create_technician(data: TechnicianCreate, db: Session) -> User:
     """Create a new technician account. No building membership is created."""

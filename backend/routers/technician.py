@@ -1,7 +1,7 @@
 """API endpoints for admin management of technician accounts"""
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
-from typing import Annotated, TypeAlias
+from typing import Annotated, TypeAlias, Optional
 from core.db import get_db
 from core.rbac import require_admin
 from core.logger import get_logger
@@ -15,21 +15,12 @@ router = APIRouter(prefix="/technician", tags=["Technician"])
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
 RequireAdmin: TypeAlias = Annotated[models.User, Depends(require_admin())]
 
-
 @router.get("", response_model=list[schema.TechnicianResponse])
-def list_technicians(current_user: RequireAdmin, db: DbSession):
-    """List all technician accounts. Admin only."""
-    technicians = technician_service.list_technicians(db)
+def list_technicians(current_user: RequireAdmin, db: DbSession, search: Optional[str] = None):
+    """List all technician accounts. Optional search by username or email. Admin only."""
+    technicians = technician_service.list_technicians(db, search=search)
     logger.info("Admin %s listed %s technicians", current_user.id, len(technicians))
     return [schema.TechnicianResponse.model_validate(t) for t in technicians]
-
-
-@router.get("/{technician_id}", response_model=schema.TechnicianResponse)
-def get_technician(technician_id: int, current_user: RequireAdmin, db: DbSession):
-    """View a single technician account. Admin only."""
-    technician = technician_service.get_technician(technician_id, db)
-    return schema.TechnicianResponse.model_validate(technician)
-
 
 @router.post(
     "",

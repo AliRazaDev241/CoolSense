@@ -406,6 +406,7 @@ class TechnicianCreate(BaseModel):
     username: str = Field(max_length=50, min_length=3, pattern=r"^[a-zA-Z0-9_]+$")
     email: EmailStr = Field(max_length=100)
     password: str = Field(min_length=8, max_length=100)
+    confirm_password: str = Field(min_length=8, max_length=100)
 
     @field_validator("password")
     @classmethod
@@ -423,6 +424,13 @@ class TechnicianCreate(BaseModel):
             errors.append("at least one special character")
         if errors:
             raise ValueError(f"Password must contain: {', '.join(errors)}")
+        return v
+    @field_validator("confirm_password")
+    @classmethod
+    def passwords_match(cls, v, info):
+        password = info.data.get("password")
+        if password is not None and v != password:
+            raise ValueError("passwords do not match")
         return v
 
 
