@@ -940,105 +940,38 @@ string (`1D` | `7D` | `30D`)
 403 Not a member of this building, or insufficient role
 422 Validation error
 
----
 
-## Create Schedule
+## List Floors
 
-**Page:** Schedule Management
+**Page:** Floor Management
 
-**Endpoint:** `POST /schedule`
+**Endpoint:** `GET /floor/{building_id}`
 
-*Requires authentication (Bearer token). Only the building's manager (homeowner/officemanager) can create schedules. Targets one or more ACs directly — pass a single AC's id, every AC on a floor, or every AC in a group as a flat `ac_ids` list (the frontend resolves floor/group selection into this list before submitting). All ac_ids must belong to the same building.*
-
-### Request
-
-```json
-{
-  "ac_ids": [4, 5, 6],
-  "schedule_name": "Office cooldown",
-  "days_of_week": [1, 2, 3, 4, 5],
-  "start_time": "09:00:00",
-  "end_time": "12:00:00",
-  "is_power_on": true,
-  "temperature": 26,
-  "fan_speed": "auto",
-  "mode": "cool",
-  "eco_mode": false
-}
-```
-
-**Constraints:**
-- `ac_ids`: required, at least 1 id
-- `schedule_name`: 1–100 chars
-- `days_of_week`: optional, array of ints (0–6)
-- `start_time` / `end_time`: plain time (`HH:MM:SS`, no timezone), `end_time` must be after `start_time`
-- `temperature`: 16.0–32.0, step 0.5
-- `fan_speed`: `"auto"` | `"low"` | `"medium"` | `"high"`
-- `mode`: `"cool"` | `"heat"` | `"fan"` | `"dry"` | `"auto"`
-
-### Response — `201 Created`
-
-```json
-{
-  "id": 7,
-  "user_id": 2,
-  "ac_ids": [4, 5, 6],
-  "schedule_name": "Office cooldown",
-  "days_of_week": [1, 2, 3, 4, 5],
-  "start_time": "09:00:00",
-  "end_time": "12:00:00",
-  "is_power_on": true,
-  "temperature": 26.0,
-  "fan_speed": "auto",
-  "mode": "cool",
-  "eco_mode": false,
-  "is_active": true,
-  "created_at": "2026-07-16T10:15:00"
-}
-```
-
-### Errors
-
-| Status | Meaning |
-|--------|---------|
-| 400 | All ac_ids must belong to the same building |
-| 403 | Insufficient permissions |
-| 404 | One or more AC ids not found |
-| 422 | Validation error |
-
-
-## List Schedules
-
-**Page:** Schedule Management
-
-**Endpoint:** `GET /schedule/{building_id}`
-
-*Requires authentication (Bearer token). Any active member of the building can view. Returns every schedule that applies to at least one AC in this building.*
+*Requires authentication (Bearer token). Any active member of the building can view (technician, manager, or member). Returns all floors in a building, each with its AC count. Optional search by floor name.*
 
 ### Request
 
 **Path parameters:**
 - `building_id` (integer, required)
 
+**Query parameters:**
+- `search` (string, optional)
+
 ### Response — `200 OK`
 
 ```json
 [
   {
-    "id": 7,
-    "user_id": 2,
-    "ac_ids": [4, 5, 6],
-    "schedule_name": "Office cooldown",
-    "days_of_week": [1, 2, 3, 4, 5],
-    "start_time": "09:00:00",
-    "end_time": "12:00:00",
-    "is_power_on": true,
-    "temperature": 26.0,
-    "fan_speed": "auto",
-    "mode": "cool",
-    "eco_mode": false,
-    "is_active": true,
-    "created_at": "2026-07-16T10:15:00"
+    "id": 1,
+    "floor_name": "Ground Floor",
+    "building_id": 1,
+    "total_acs": 2
+  },
+  {
+    "id": 2,
+    "floor_name": "1st Floor",
+    "building_id": 1,
+    "total_acs": 1
   }
 ]
 ```
@@ -1047,46 +980,30 @@ string (`1D` | `7D` | `30D`)
 
 | Status | Meaning |
 |--------|---------|
-| 403 | Not a member of this building |
+| 403 | Insufficient permissions |
 
 
-## Update Schedule
+## Floor Metrics
 
-**Page:** Schedule Management
+**Page:** Floor Management
 
-**Endpoint:** `PATCH /schedule/{schedule_id}`
+**Endpoint:** `GET /floor/{floor_id}/metrics`
 
-*Requires authentication (Bearer token). Only the building's manager can edit. Partial update — only send fields being changed. `ac_ids` can be changed too, but the new set must belong to the same building the schedule currently belongs to.*
+*Requires authentication (Bearer token). Any active member of the building can view. Returns AC counts (total/active/idle) and average temperature for a single floor. `active` means the AC's settings show `is_power_on: true`; everything else (including ACs with no settings yet) counts as idle. `avg_temperature` is `null` if the floor has no ACs with settings.*
 
 ### Request
 
-```json
-{
-  "temperature": 24,
-  "is_power_on": false
-}
-```
-
-**Constraints:** same field constraints as Create. All fields optional except when provided.
+**Path parameters:**
+- `floor_id` (integer, required)
 
 ### Response — `200 OK`
 
 ```json
 {
-  "id": 7,
-  "user_id": 2,
-  "ac_ids": [4, 5, 6],
-  "schedule_name": "Office cooldown",
-  "days_of_week": [1, 2, 3, 4, 5],
-  "start_time": "09:00:00",
-  "end_time": "12:00:00",
-  "is_power_on": false,
-  "temperature": 24.0,
-  "fan_speed": "auto",
-  "mode": "cool",
-  "eco_mode": false,
-  "is_active": true,
-  "created_at": "2026-07-16T10:15:00"
+  "total_acs": 2,
+  "active_acs": 0,
+  "idle_acs": 2,
+  "avg_temperature": 16
 }
 ```
 
@@ -1094,24 +1011,62 @@ string (`1D` | `7D` | `30D`)
 
 | Status | Meaning |
 |--------|---------|
-| 400 | All ac_ids must belong to the same building the schedule currently belongs to |
 | 403 | Insufficient permissions |
-| 404 | Schedule or AC not found |
+| 404 | Floor not found |
+
+
+## Create Floor
+
+**Page:** Floor Management
+
+**Endpoint:** `POST /floor`
+
+*Requires authentication (Bearer token). Only the building's manager (homeowner/officemanager) can create floors. Floor names must be unique within a building.*
+
+### Request
+
+```json
+{
+  "building_id": 1,
+  "floor_name": "Executive floor"
+}
+```
+
+**Constraints:**
+- `building_id`: must reference an existing building
+- `floor_name`: 1–50 chars, must be unique within the building
+
+### Response — `201 Created`
+
+```json
+{
+  "id": 8,
+  "floor_name": "Executive floor",
+  "building_id": 1
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | A floor with this name already exists in this building |
+| 403 | Insufficient permissions |
 | 422 | Validation error |
 
 
-## Delete Schedule
+## Delete Floor
 
-**Page:** Schedule Management
+**Page:** Floor Management
 
-**Endpoint:** `DELETE /schedule/{schedule_id}`
+**Endpoint:** `DELETE /floor/{floor_id}`
 
-*Requires authentication (Bearer token). Only the building's manager can delete.*
+*Requires authentication (Bearer token). Only the building's manager can delete. Deleting a floor also deletes every AC registered on it (cascade) — this is irreversible and not blocked, since ACs cannot exist without a floor.*
 
 ### Request
 
 **Path parameters:**
-- `schedule_id` (integer, required)
+- `floor_id` (integer, required)
 
 ### Response — `204 No Content`
 
@@ -1122,4 +1077,4 @@ string (`1D` | `7D` | `30D`)
 | Status | Meaning |
 |--------|---------|
 | 403 | Insufficient permissions |
-| 404 | Schedule not found |
+| 404 | Floor not found |
