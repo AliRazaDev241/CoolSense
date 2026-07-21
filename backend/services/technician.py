@@ -11,15 +11,24 @@ def _get_technician_role(db: Session) -> Role:
         raise HTTPException(status_code=500, detail="Technician role not found in database")
     return role
 
+def _get_technician(technician_id: int, db: Session) -> User:
+    """Internal helper: fetch a technician by id, or raise 404"""
+    role = _get_technician_role(db)
+    user = (
+        db.query(User)
+        .filter(User.id == technician_id, User.global_role_id == role.id)
+        .first()
+    )
+    if not user:
+        raise HTTPException(status_code=404, detail="Technician not found")
+    return user
+
 def list_technicians(db: Session, search: Optional[str] = None) -> list[User]:
-    """List all users with the technician global role. Optional search by username or email."""
+    """List all users with the technician global role. Optional search by username."""
     role = _get_technician_role(db)
     query = db.query(User).filter(User.global_role_id == role.id)
     if search:
-        search_pattern = f"%{search}%"
-        query = query.filter(
-            (User.username.ilike(search_pattern)) | (User.email.ilike(search_pattern))
-        )
+        query = query.filter(User.username.ilike(f"%{search}%"))
     return query.all()
 
 def create_technician(data: TechnicianCreate, db: Session) -> User:
@@ -42,18 +51,23 @@ def create_technician(data: TechnicianCreate, db: Session) -> User:
     db.refresh(new_user)
     return new_user
 def update_technician(technician_id: int, data: TechnicianUpdate, db: Session) -> User:
-    """Edit a technician's username/email"""
-    technician = get_technician(technician_id, db)
-    update_fields = data.model_dump(exclude_unset=True)
+    """Edit a technician's username/email/password"""
+    technician = _get_technician(technician_id, db)
+
+    update_fields = data.model_dump(exclude_unset=True, exclude={"confirm_password"})
 
     if "email" in update_fields:
         existing = db.query(User).filter(User.email == update_fields["email"], User.id != technician_id).first()
         if existing:
             raise HTTPException(status_code=400, detail="Email already registered")
+
     if "username" in update_fields:
         existing = db.query(User).filter(User.username == update_fields["username"], User.id != technician_id).first()
         if existing:
             raise HTTPException(status_code=400, detail="Username already taken")
+
+    if "password" in update_fields:
+        update_fields["password_hash"] = get_password_hash(update_fields.pop("password"))
 
     for field, value in update_fields.items():
         setattr(technician, field, value)
@@ -64,6 +78,6 @@ def update_technician(technician_id: int, data: TechnicianUpdate, db: Session) -
 
 def delete_technician(technician_id: int, db: Session) -> None:
     """Delete a technician account"""
-    technician = get_technician(technician_id, db)
+    technician = _get_technician(technician_id, db)
     db.delete(technician)
     db.commit()

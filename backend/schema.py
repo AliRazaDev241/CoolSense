@@ -432,11 +432,43 @@ class TechnicianCreate(BaseModel):
         if password is not None and v != password:
             raise ValueError("passwords do not match")
         return v
-
-
 class TechnicianUpdate(BaseModel):
+    """Validates input when an admin edits a technician's account"""
+
     username: Optional[str] = Field(default=None, max_length=50, min_length=3, pattern=r"^[a-zA-Z0-9_]+$")
     email: Optional[EmailStr] = Field(default=None, max_length=100)
+    password: Optional[str] = Field(default=None, min_length=8, max_length=100)
+    confirm_password: Optional[str] = Field(default=None, min_length=8, max_length=100)
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_strength(cls, v):
+        if v is None:
+            return v
+        errors = []
+        if len(v) < 8:
+            errors.append("at least 8 characters")
+        if not re.search(r"[A-Z]", v):
+            errors.append("at least one uppercase letter")
+        if not re.search(r"[a-z]", v):
+            errors.append("at least one lowercase letter")
+        if not re.search(r"\d", v):
+            errors.append("at least one number")
+        if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", v):
+            errors.append("at least one special character")
+        if errors:
+            raise ValueError(f"Password must contain: {', '.join(errors)}")
+        return v
+
+    @field_validator("confirm_password")
+    @classmethod
+    def passwords_match(cls, v, info):
+        password = info.data.get("password")
+        if (v is None) != (password is None):
+            raise ValueError("Both password and confirm_password must be provided together")
+        if v is not None and password is not None and v != password:
+            raise ValueError("passwords do not match")
+        return v
 
 class TechnicianResponse(BaseModel):
     id: int
