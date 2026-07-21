@@ -971,7 +971,24 @@ string (`1D` | `7D` | `30D`)
     "id": 2,
     "floor_name": "1st Floor",
     "building_id": 1,
-    "total_acs": 1
+    "total_acs": 
+
+[
+  {
+    "id": 0,
+    "user_id": 0,
+    "ac_ids": [0],
+    "schedule_name": "string",
+    "days_of_week": [0],
+    "start_time": "09:19:11.365Z",
+    "end_time": "09:19:11.365Z",
+    "is_power_on": true,
+    "temperature": 0,
+    "fan_speed": "string",
+    "mode": "string",
+    "eco_mode": true,
+    "is_active": true,
+    "created_at": "2026-07-20T09:19:11.365Z"
   }
 ]
 ```
@@ -1078,3 +1095,202 @@ string (`1D` | `7D` | `30D`)
 |--------|---------|
 | 403 | Insufficient permissions |
 | 404 | Floor not found |
+##### Errors
+422 Validation error
+
+---
+## List Schedules
+
+**Page:** Schedule Management
+
+**Endpoint:** `GET /schedule/{building_id}`
+
+*Requires authentication (Bearer token). Available to both Manager and Member. Returns every schedule that applies to at least one AC in this building.*
+
+### Request
+
+**Path parameters:**
+- `building_id` (integer, required)
+
+### Response — `200 OK`
+
+```json
+[
+  {
+    "id": 7,
+    "user_id": 2,
+    "ac_ids": [4, 5, 6],
+    "schedule_name": "Office cooldown",
+    "days_of_week": [1, 2, 3, 4, 5],
+    "start_time": "09:00:00",
+    "end_time": "12:00:00",
+    "is_power_on": true,
+    "temperature": 26.0,
+    "fan_speed": "auto",
+    "mode": "cool",
+    "eco_mode": false,
+    "is_active": true,
+    "created_at": "2026-07-20T09:19:11.365"
+  }
+]
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 422 | Validation error |
+
+
+## Create Schedule
+
+**Page:** Schedule Management
+
+**Endpoint:** `POST /schedule`
+
+*Requires authentication (Bearer token). Manager only. Targets one or more ACs — pass a single AC's id, every AC on a floor, or every AC in a group as a flat `ac_ids` list. All ac_ids must belong to the same building.*
+
+### Request
+
+```json
+{
+  "ac_ids": [4, 5, 6],
+  "schedule_name": "Office cooldown",
+  "days_of_week": [1, 2, 3, 4, 5],
+  "start_time": "09:00:00",
+  "end_time": "12:00:00",
+  "is_power_on": false,
+  "temperature": 24,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": false
+}
+```
+
+**Constraints:**
+- `ac_ids`: required, at least 1 id
+- `schedule_name`: 1–100 chars
+- `days_of_week`: optional, array of ints (0–6)
+- `start_time` / `end_time`: plain time (`HH:MM:SS`, no timezone), `end_time` must be after `start_time`
+- `temperature`: 16.0–32.0, step 0.5
+- `fan_speed`: `"auto"` | `"low"` | `"medium"` | `"high"`
+- `mode`: `"cool"` | `"heat"` | `"fan"` | `"dry"` | `"auto"`
+
+### Response — `200 OK`
+
+```json
+{
+  "id": 7,
+  "user_id": 2,
+  "ac_ids": [4, 5, 6],
+  "schedule_name": "Office cooldown",
+  "days_of_week": [1, 2, 3, 4, 5],
+  "start_time": "09:00:00",
+  "end_time": "12:00:00",
+  "is_power_on": true,
+  "temperature": 24.0,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": false,
+  "is_active": true,
+  "created_at": "2026-07-20T09:24:35.158"
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | All ac_ids must belong to the same building |
+| 403 | Insufficient permissions |
+| 404 | One or more AC ids not found |
+| 422 | Validation error |
+
+
+## Update Schedule
+
+**Page:** Schedule Management
+
+**Endpoint:** `PATCH /schedule/{schedule_id}`
+
+*Requires authentication (Bearer token). Manager only. Partial update — only send fields being changed. `ac_ids` can be changed too, but the new set must still belong to the same building the schedule currently belongs to.*
+
+### Request
+
+**Path parameters:**
+- `schedule_id` (integer, required)
+
+**Body:**
+```json
+{
+  "ac_ids": [4, 5],
+  "schedule_name": "string",
+  "days_of_week": [1, 2, 3],
+  "start_time": "09:00:00",
+  "end_time": "12:00:00",
+  "is_power_on": true,
+  "temperature": 16,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": true,
+  "is_active": true
+}
+```
+
+**Constraints:** same field constraints as Create. All fields optional — only send what's changing.
+
+### Response — `200 OK`
+
+```json
+{
+  "id": 7,
+  "user_id": 2,
+  "ac_ids": [4, 5],
+  "schedule_name": "Office cooldown",
+  "days_of_week": [1, 2, 3],
+  "start_time": "09:00:00",
+  "end_time": "12:00:00",
+  "is_power_on": true,
+  "temperature": 16.0,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": true,
+  "is_active": true,
+  "created_at": "2026-07-20T09:24:35.172"
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | All ac_ids must belong to the same building |
+| 403 | Insufficient permissions |
+| 404 | Schedule or AC not found |
+| 422 | Validation error |
+
+
+## Delete Schedule
+
+**Page:** Schedule Management
+
+**Endpoint:** `DELETE /schedule/{schedule_id}`
+
+*Requires authentication (Bearer token). Manager only.*
+
+### Request
+
+**Path parameters:**
+- `schedule_id` (integer, required)
+
+### Response — `204 No Content`
+
+*No response body.*
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Insufficient permissions |
+| 404 | Schedule not found |
+| 422 | Validation error |

@@ -21,9 +21,16 @@ stream_handler.setFormatter(formatter)
 app_handler = logging.FileHandler(log_dir / "app.log")
 app_handler.setFormatter(formatter)
 
+# force=True clears any handlers already attached to the root logger
+# (e.g. by uvicorn, which configures its own logging before importing
+# the app) and applies this config instead. Without force=True,
+# basicConfig() silently no-ops if the root logger already has a
+# handler — that's why this worked when running reset_db.py directly
+# (nothing had configured logging yet) but not under uvicorn.
 logging.basicConfig(
     level=logging.INFO,
     handlers=[app_handler, error_handler, stream_handler],
+    force=True,
 )
 
 # Silence noisy third-party libs that would otherwise flood app.log via root propagation

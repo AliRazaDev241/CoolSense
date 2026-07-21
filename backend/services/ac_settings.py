@@ -37,7 +37,10 @@ def upsert_ac_settings_bulk(
                 db.add(settings_row)
                 db.flush()
             for field, value in changes.items():
-                setattr(settings_row, field, value)
+                if field == "is_power_on":
+                    setattr(settings_row, field, not settings_row.is_power_on)
+                else:
+                    setattr(settings_row, field, value)
             updated_rows.append(settings_row)
         db.commit()
         for row in updated_rows:
@@ -50,7 +53,7 @@ def upsert_ac_settings_bulk(
         )
     return updated_rows
 
-TEMP_STEP = 0.5  # or whatever your UI step size is
+TEMP_STEP = 1.0  # or whatever your UI step size is
 
 def get_ac_settings_aggregate(ac_ids: list[int], db: Session) -> dict:
     rows = db.query(ACSettings).filter(ACSettings.ac_id.in_(ac_ids)).all()

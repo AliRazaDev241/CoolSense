@@ -16,7 +16,7 @@ from core.db import get_db
 from core.logger import get_logger
 from models import User
 
-load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
+load_dotenv(dotenv_path=Path(__file__).parent.parent.parent / ".env")
 
 logger = get_logger("auth")
 
