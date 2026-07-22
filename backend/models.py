@@ -333,6 +333,7 @@ class Device(Base):
     invite_code = Column(String(20), unique=True, nullable=True, index=True)
     ac_id = Column(Integer, ForeignKey("ac.id", ondelete="SET NULL"), nullable=True, unique=True)
     status = Column(String(20), default="unclaimed")
+    is_online = Column(Boolean, default=False)
     last_seen_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 

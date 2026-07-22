@@ -488,11 +488,20 @@ class MeResponse(BaseModel):
     role_name: Optional[str] = None
     building_id: Optional[int] = None
 
+class UsageDay(BaseModel):
+    """Single day's energy consumption"""
+    date: str
+    consumption: float
+
 class DeviceAnalyticsResponse(BaseModel):
     """Device-wide analytics for the admin device monitor screen"""
     total_devices: int
     online_devices: int
     today_energy_usage: float
+    average_daily_consumption: float
+    peak_usage_day: UsageDay
+    lowest_usage_day: UsageDay
+    days_analyzed: int
 
 class UserGrowthPoint(BaseModel):
     label: str
