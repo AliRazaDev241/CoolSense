@@ -6,182 +6,105 @@ from sqlalchemy.orm import Session
 from models import Device, SensorReading, User
 
 
-def get_device_analytics(db: Session, days: int = 30) -> dict:
+def _get_period_energy_by_device(db: Session, start: datetime, end: datetime) -> float:
     """
-    Total devices, online devices, today's energy usage,
-    average daily consumption, peak day, and lowest day.
+    Sum, across all devices, of (latest cumulative energy reading in [start, end)
+    minus earliest cumulative energy reading in [start, end)) — i.e. actual kWh
+    consumed by all devices during this period.
     """
-    # 1. Total devices (from devices table)
-    total_devices = db.query(Device).count()
+    device_ids = [
+        row.device_id
+        for row in db.query(SensorReading.device_id)
+        .distinct()
+        .filter(SensorReading.timestamp >= start, SensorReading.timestamp < end)
+        .all()
+    ]
 
-    # 2. Online devices (from devices table, check is_online flag)
+    total = 0.0
+    for device_id in device_ids:
+        first = (
+            db.query(SensorReading.energy_usage)
+            .filter(
+                SensorReading.device_id == device_id,
+                SensorReading.timestamp >= start,
+                SensorReading.timestamp < end,
+            )
+            .order_by(SensorReading.timestamp.asc())
+            .first()
+        )
+        last = (
+            db.query(SensorReading.energy_usage)
+            .filter(
+                SensorReading.device_id == device_id,
+                SensorReading.timestamp >= start,
+                SensorReading.timestamp < end,
+            )
+            .order_by(SensorReading.timestamp.desc())
+            .first()
+        )
+        if first and last and first[0] is not None and last[0] is not None:
+            delta = float(last[0]) - float(first[0])
+            if delta > 0:  # guard against a meter reset mid-period producing a negative delta
+                total += delta
+
+    return total
+
+
+def get_device_analytics(db: Session) -> dict:
+    """Total devices, online devices, and today's energy usage across all devices"""
+    total_devices = db.query(Device).count()
     online_devices = db.query(Device).filter(Device.is_online == True).count()
 
-    # 3. Today's energy usage (per device, max - min)
     today_start = datetime.combine(date.today(), datetime.min.time())
-    device_ids = db.query(SensorReading.device_id).distinct().filter(
-        SensorReading.timestamp >= today_start
-    ).all()
-    
-    today_energy = 0.0
-    for (device_id,) in device_ids:
-        first = db.query(SensorReading.energy_usage).filter(
-            SensorReading.device_id == device_id,
-            SensorReading.timestamp >= today_start
-        ).order_by(SensorReading.timestamp.asc()).first()
-        
-        last = db.query(SensorReading.energy_usage).filter(
-            SensorReading.device_id == device_id,
-            SensorReading.timestamp >= today_start
-        ).order_by(SensorReading.timestamp.desc()).first()
-        
-        if first and last and first[0] is not None and last[0] is not None:
-            # Convert Decimal to float before subtraction
-            today_energy += float(last[0]) - float(first[0])
-
-    # 4. Average daily consumption (last 30 days)
-    avg_data = get_average_daily_consumption(db, days)
-    
-    # 5. Peak usage day (last 30 days)
-    peak_day = get_peak_usage_day(db, days)
-    
-    # 6. Lowest usage day (last 30 days)
-    lowest_day = get_lowest_usage_day(db, days)
+    today_end = today_start + timedelta(days=1)
+    today_energy = _get_period_energy_by_device(db, today_start, today_end)
 
     return {
         "total_devices": total_devices,
         "online_devices": online_devices,
         "today_energy_usage": round(today_energy, 2),
-        "average_daily_consumption": avg_data["average_daily"],
-        "peak_usage_day": peak_day,
-        "lowest_usage_day": lowest_day,
-        "days_analyzed": avg_data["days_analyzed"]
     }
 
 
-def get_average_daily_consumption(db: Session, days: int = 30) -> dict:
-    """Calculate average daily energy consumption over the last N days."""
-    end_date = datetime.now()
+def get_daily_consumption_totals(db: Session, days: int) -> list[dict]:
+    """Per-calendar-day energy totals (summed across devices) for the last `days` days"""
+    end_date = datetime.combine(date.today() + timedelta(days=1), datetime.min.time())
     start_date = end_date - timedelta(days=days)
-    
-    # Get all days with readings
-    days_with_readings = db.query(
-        func.date(SensorReading.timestamp).label('day')
-    ).filter(
-        SensorReading.timestamp >= start_date,
-        SensorReading.timestamp <= end_date
-    ).distinct().all()
-    
-    day_consumptions = []
-    
-    for (day,) in days_with_readings:
-        readings = db.query(
-            func.min(SensorReading.energy_usage).label('min_energy'),
-            func.max(SensorReading.energy_usage).label('max_energy'),
-            SensorReading.device_id
-        ).filter(
-            func.date(SensorReading.timestamp) == day
-        ).group_by(SensorReading.device_id).all()
-        
-        total_day_consumption = 0.0
-        for min_energy, max_energy, _ in readings:
-            if min_energy is not None and max_energy is not None:
-                # Convert Decimal to float
-                total_day_consumption += float(max_energy) - float(min_energy)
-        
-        day_consumptions.append(total_day_consumption)
-    
-    if not day_consumptions:
-        return {"average_daily": 0.0, "days_analyzed": 0, "total_consumption": 0.0}
-    
-    total = sum(day_consumptions)
-    avg = total / len(day_consumptions)
-    
+
+    results = []
+    current_day = start_date
+    while current_day < end_date:
+        next_day = current_day + timedelta(days=1)
+        consumption = _get_period_energy_by_device(db, current_day, next_day)
+        results.append({"date": current_day.strftime("%Y-%m-%d"), "consumption": round(consumption, 2)})
+        current_day = next_day
+
+    return results
+
+
+def get_weekly_energy_breakdown(db: Session) -> dict:
+    """Per-day totals for the last 7 days, plus average/peak/lowest for the week"""
+    daily_totals = get_daily_consumption_totals(db, days=7)
+
+    if not daily_totals:
+        return {
+            "daily_breakdown": [],
+            "average_daily_consumption": 0.0,
+            "peak_usage_day": None,
+            "lowest_usage_day": None,
+        }
+
+    total = sum(d["consumption"] for d in daily_totals)
+    average = total / len(daily_totals)
+    peak = max(daily_totals, key=lambda d: d["consumption"])
+    lowest = min(daily_totals, key=lambda d: d["consumption"])
+
     return {
-        "average_daily": round(avg, 2),
-        "days_analyzed": len(day_consumptions),
-        "total_consumption": round(total, 2)
+        "daily_breakdown": daily_totals,
+        "average_daily_consumption": round(average, 2),
+        "peak_usage_day": peak,
+        "lowest_usage_day": lowest,
     }
-
-
-def get_peak_usage_day(db: Session, days: int = 30) -> dict:
-    """Find the day with the highest energy consumption."""
-    end_date = datetime.now()
-    start_date = end_date - timedelta(days=days)
-    
-    days_with_readings = db.query(
-        func.date(SensorReading.timestamp).label('day')
-    ).filter(
-        SensorReading.timestamp >= start_date,
-        SensorReading.timestamp <= end_date
-    ).distinct().all()
-    
-    day_consumptions = []
-    
-    for (day,) in days_with_readings:
-        readings = db.query(
-            func.min(SensorReading.energy_usage).label('min_energy'),
-            func.max(SensorReading.energy_usage).label('max_energy'),
-            SensorReading.device_id
-        ).filter(
-            func.date(SensorReading.timestamp) == day
-        ).group_by(SensorReading.device_id).all()
-        
-        total_day_consumption = 0.0
-        for min_energy, max_energy, _ in readings:
-            if min_energy is not None and max_energy is not None:
-                # Convert Decimal to float
-                total_day_consumption += float(max_energy) - float(min_energy)
-        
-        day_consumptions.append({
-            "date": day.strftime("%Y-%m-%d"),
-            "consumption": round(total_day_consumption, 2)
-        })
-    
-    if not day_consumptions:
-        return {"date": None, "consumption": 0.0}
-    
-    return max(day_consumptions, key=lambda x: x['consumption'])
-
-
-def get_lowest_usage_day(db: Session, days: int = 30) -> dict:
-    """Find the day with the lowest energy consumption."""
-    end_date = datetime.now()
-    start_date = end_date - timedelta(days=days)
-    
-    days_with_readings = db.query(
-        func.date(SensorReading.timestamp).label('day')
-    ).filter(
-        SensorReading.timestamp >= start_date,
-        SensorReading.timestamp <= end_date
-    ).distinct().all()
-    
-    day_consumptions = []
-    
-    for (day,) in days_with_readings:
-        readings = db.query(
-            func.min(SensorReading.energy_usage).label('min_energy'),
-            func.max(SensorReading.energy_usage).label('max_energy'),
-            SensorReading.device_id
-        ).filter(
-            func.date(SensorReading.timestamp) == day
-        ).group_by(SensorReading.device_id).all()
-        
-        total_day_consumption = 0.0
-        for min_energy, max_energy, _ in readings:
-            if min_energy is not None and max_energy is not None:
-                # Convert Decimal to float
-                total_day_consumption += float(max_energy) - float(min_energy)
-        
-        day_consumptions.append({
-            "date": day.strftime("%Y-%m-%d"),
-            "consumption": round(total_day_consumption, 2)
-        })
-    
-    if not day_consumptions:
-        return {"date": None, "consumption": 0.0}
-    
-    return min(day_consumptions, key=lambda x: x['consumption'])
 
 
 def get_user_growth(db: Session, months: int = 7) -> dict:

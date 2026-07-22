@@ -498,10 +498,6 @@ class DeviceAnalyticsResponse(BaseModel):
     total_devices: int
     online_devices: int
     today_energy_usage: float
-    average_daily_consumption: float
-    peak_usage_day: UsageDay
-    lowest_usage_day: UsageDay
-    days_analyzed: int
 
 class UserGrowthPoint(BaseModel):
     label: str
@@ -512,3 +508,15 @@ class UserAnalyticsResponse(BaseModel):
 
     points: List[UserGrowthPoint]
     growth_percentage: Optional[float] = None
+
+class UsageDay(BaseModel):
+    date: str
+    consumption: float
+
+
+class WeeklyEnergyResponse(BaseModel):
+    """Weekly energy breakdown for the bar chart, plus average/peak/lowest"""
+    daily_breakdown: List[UsageDay]
+    average_daily_consumption: float
+    peak_usage_day: Optional[UsageDay] = None
+    lowest_usage_day: Optional[UsageDay] = None

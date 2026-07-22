@@ -15,7 +15,6 @@ router = APIRouter(prefix="/analytics", tags=["Analytics"])
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
 RequireAdmin: TypeAlias = Annotated[models.User, Depends(require_admin())]
 
-
 @router.get("/devices", response_model=schema.DeviceAnalyticsResponse)
 def device_analytics(current_user: RequireAdmin, db: DbSession):
     """Total devices, online devices, and today's energy usage. Admin only."""
@@ -23,6 +22,13 @@ def device_analytics(current_user: RequireAdmin, db: DbSession):
     logger.info("Admin %s viewed device analytics", current_user.id)
     return data
 
+
+@router.get("/devices/weekly", response_model=schema.WeeklyEnergyResponse)
+def weekly_energy(current_user: RequireAdmin, db: DbSession):
+    """Per-day energy totals (last 7 days) plus average/peak/lowest for the week. Admin only."""
+    data = analytics_service.get_weekly_energy_breakdown(db)
+    logger.info("Admin %s viewed weekly energy breakdown", current_user.id)
+    return data
 
 @router.get("/users", response_model=schema.UserAnalyticsResponse)
 def user_analytics(current_user: RequireAdmin, db: DbSession):
