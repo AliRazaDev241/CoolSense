@@ -1,6 +1,7 @@
 """Admin-only services for managing technician accounts"""
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
+from typing import Optional
 from models import User, Role
 from schema import TechnicianCreate, TechnicianUpdate
 from core.auth import get_password_hash
