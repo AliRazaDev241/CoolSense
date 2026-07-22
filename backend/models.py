@@ -322,7 +322,7 @@ class IRCode(Base):
         return f"<IRCode ac={self.ac_id} command={self.command_name} verified={self.is_verified}>"\
         
 
-class Device(Base):
+class device(Base):
     __tablename__ = "devices"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
