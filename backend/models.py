@@ -228,17 +228,17 @@ class GroupMember(Base):
     def __repr__(self):
         return f"<GroupMember group={self.group_id} ac={self.ac_id}>"
     
-    
+
 class SensorReading(Base):
     __tablename__ = "sensor_readings"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    device_id = Column(Integer, ForeignKey("device.id", ondelete="CASCADE"), nullable=False)
+    device_id = Column(Integer, ForeignKey("devices.id", ondelete="CASCADE"), nullable=False)
     surrounding_temperature = Column(Numeric(5, 2), nullable=True)
     room_humidity = Column(Numeric(5, 2), nullable=True)
-    power_usage = Column(Numeric(10, 2), nullable=True)          # instantaneous Watts (PZEM `power`)
-    energy_cumulative = Column(Numeric(10, 2), nullable=True)    # cumulative kWh since reset (PZEM `energy`)
-    current_consumption = Column(Numeric(10, 2), nullable=True)  # Amps (PZEM `current`)
+    power_usage = Column(Numeric(10, 2), nullable=True)
+    energy_usage = Column(Numeric(10, 2), nullable=True)
+    current_consumption = Column(Numeric(10, 2), nullable=True)
     voltage = Column(Numeric(6, 2), nullable=True)
     hardware_power_on = Column(Boolean, nullable=True)
     timestamp = Column(DateTime, server_default=func.now())
@@ -250,6 +250,9 @@ class SensorReading(Base):
         ),
         CheckConstraint("room_humidity BETWEEN 0 AND 100", name="chk_room_humidity"),
     )
+
+    def __repr__(self):
+        return f"<SensorReading device={self.device_id} power={self.power_usage}>"
 
     def __repr__(self):
         return (
@@ -322,7 +325,7 @@ class IRCode(Base):
         return f"<IRCode ac={self.ac_id} command={self.command_name} verified={self.is_verified}>"\
         
 
-class device(Base):
+class Device(Base):
     __tablename__ = "devices"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
