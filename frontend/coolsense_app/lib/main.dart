@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import 'core/network/api_client.dart';
+import 'features/onboarding/data/building_api.dart';
+import 'features/floors/data/floor_api.dart';
+import 'features/floors/data/ac_api.dart';
+import 'features/dashboard/data/ac_settings_api.dart';
+import 'features/dashboard/data/group_api.dart';
+import 'features/dashboard/data/dashboard_service.dart';
+import 'features/dashboard/domain/dashboard_provider.dart';
+import 'features/auth/domain/auth_provider.dart';
+import 'features/auth/data/auth_service.dart';
+import 'features/auth/data/jwt_storage.dart';
+import 'core/theme/theme_controller.dart';
+import 'features/auth/presentation/login_screen.dart';
+import 'features/shell/presentation/building_shell.dart';
+import 'features/shell/presentation/admin_shell.dart';
+import 'features/shell/presentation/technician_shell.dart';
+import 'features/onboarding/presentation/building_selection_screen.dart';
+import 'features/members/data/member_api.dart';
+import 'features/schedule/data/schedule_api.dart';
+import 'features/stats/data/stats_api.dart';
+import 'shared/ui/top_bar_actions.dart';
+
+void main() {
+  runApp(const CoolSenseApp());
+}
+
+class CoolSenseApp extends StatelessWidget {
+  const CoolSenseApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        Provider<JwtStorage>(create: (_) => JwtStorage()),
+        Provider<ApiClient>(
+          create: (context) => ApiClient(jwtStorage: context.read<JwtStorage>()),
+        ),
+        Provider<AuthService>(
+          create: (context) => AuthService(context.read<ApiClient>()),
+        ),
+        Provider<BuildingApi>(
+          create: (context) => BuildingApi(context.read<ApiClient>()),
+        ),
+        Provider<FloorApi>(
+          create: (context) => FloorApi(context.read<ApiClient>()),
+        ),
+        Provider<AcApi>(
+          create: (context) => AcApi(context.read<ApiClient>()),
+        ),
+        Provider<GroupApi>(
+          create: (context) => GroupApi(context.read<ApiClient>()),
+        ),
+        Provider<AcSettingsApi>(
+          create: (context) => AcSettingsApi(context.read<ApiClient>()),
+        ),
+        Provider<DashboardService>(
+          create: (context) => DashboardService(
+            context.read<FloorApi>(),
+            context.read<AcApi>(),
+            context.read<AcSettingsApi>(),
+            context.read<GroupApi>(),
+          ),
+        ),
+        ChangeNotifierProvider<DashboardProvider>(
+          create: (context) => DashboardProvider(context.read<DashboardService>()),
+        ),
+        Provider<MemberApi>(
+          create: (context) => MemberApi(context.read<ApiClient>()),
+        ),
+        Provider<StatsApi>(
+          create: (context) => StatsApi(context.read<ApiClient>()),
+        ),
+        Provider<ScheduleApi>(
+          create: (context) => ScheduleApi(context.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<AuthProvider>(
+          create: (context) {
+            final authProvider = AuthProvider(
+              authService: context.read<AuthService>(),
+              buildingApi: context.read<BuildingApi>(),
+              jwtStorage: context.read<JwtStorage>(),
+            );
+            context.read<ApiClient>().onUnauthorized = authProvider.logout;
+            authProvider.restoreSession();
+            return authProvider;
+          },
+        ),
+        ChangeNotifierProvider<ThemeController>(
+          create: (_) => ThemeController()..restore(),
+        ),
+        ChangeNotifierProvider(create: (_) => TopBarActionsController()),
+      ],
+      child: Builder(
+        builder: (context) {
+          final themeController = context.watch<ThemeController>();
+          return MaterialApp(
+            title: 'CoolSense',
+            debugShowCheckedModeBanner: false,
+            theme: themeController.themeData,
+            home: const AuthGate(),
+          );
+        },
+      ),
+    );
+  }
+}
+
+
+/// Decides which top-level flow to show based on AuthProvider state:
+/// unknown (restoring) -> splash, unauthenticated -> login,
+/// authenticated + needsOnboarding -> onboarding,
+/// authenticated + onboarded -> the dashboard shell (top bar + bottom nav + sidebar).
+///
+/// A user can only belong to one building, so there's no picker step —
+/// once onboarded, activeBuildingId/role should already be known. If
+/// they're not (e.g. fresh login on a new device with nothing cached),
+/// that's a gap: see TODO in AuthProvider.restoreSession/login — the
+/// backend doesn't currently return building_id from /auth/login.
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+
+    switch (auth.status) {
+      case AuthStatus.unknown:
+        return const _SplashScreen();
+      case AuthStatus.unauthenticated:
+        return const LoginScreen();
+      case AuthStatus.authenticated:
+        if (auth.isAdmin) {
+          return const AdminShell();
+        }
+        if (auth.isTechnician) {
+          return const TechnicianShell();
+        }
+        if (auth.needsOnboarding) {
+          return const BuildingSelectionScreen();
+        }
+        return const DashboardShell();
+    }
+  }
+}
+
+class _SplashScreen extends StatelessWidget {
+  const _SplashScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Scaffold(
+      body: Center(child: CircularProgressIndicator()),
+    );
+  }
+}
+
+class _PlaceholderScreen extends StatelessWidget {
+  const _PlaceholderScreen({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(label, textAlign: TextAlign.center),
+        ),
+      ),
+    );
+  }
+}
+
