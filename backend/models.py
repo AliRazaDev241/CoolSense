@@ -233,11 +233,12 @@ class SensorReading(Base):
     __tablename__ = "sensor_readings"
 
     id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
+    device_id = Column(Integer, ForeignKey("device.id", ondelete="CASCADE"), nullable=False)
     surrounding_temperature = Column(Numeric(5, 2), nullable=True)
     room_humidity = Column(Numeric(5, 2), nullable=True)
-    power_usage = Column(Numeric(10, 2), nullable=True)
-    current_consumption = Column(Numeric(10, 2), nullable=True)
+    power_usage = Column(Numeric(10, 2), nullable=True)          # instantaneous Watts (PZEM `power`)
+    energy_cumulative = Column(Numeric(10, 2), nullable=True)    # cumulative kWh since reset (PZEM `energy`)
+    current_consumption = Column(Numeric(10, 2), nullable=True)  # Amps (PZEM `current`)
     voltage = Column(Numeric(6, 2), nullable=True)
     hardware_power_on = Column(Boolean, nullable=True)
     timestamp = Column(DateTime, server_default=func.now())
@@ -256,7 +257,6 @@ class SensorReading(Base):
             f"temp={self.surrounding_temperature}"
             f"power={self.power_usage}>"
         )
-
 
 class Schedule(Base):
     __tablename__ = "schedules"
@@ -319,4 +319,26 @@ class IRCode(Base):
     __table_args__ = (UniqueConstraint("ac_id", "command_name", name="uq_ac_command"),)
 
     def __repr__(self):
-        return f"<IRCode ac={self.ac_id} command={self.command_name} verified={self.is_verified}>"
+        return f"<IRCode ac={self.ac_id} command={self.command_name} verified={self.is_verified}>"\
+        
+
+class Device(Base):
+    __tablename__ = "devices"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    secret_key = Column(String(64), unique=True, nullable=False, index=True)
+    invite_code = Column(String(20), unique=True, nullable=True, index=True)
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="SET NULL"), nullable=True, unique=True)
+    status = Column(String(20), default="unclaimed")
+    last_seen_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('unclaimed', 'claimed', 'revoked')",
+            name="chk_device_status",
+        ),
+    )
+
+    def __repr__(self):
+        return f"<Device secret_key={self.secret_key[:8]}... status={self.status}>"

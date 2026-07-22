@@ -487,3 +487,19 @@ class MeResponse(BaseModel):
     tier: Optional[str] = None
     role_name: Optional[str] = None
     building_id: Optional[int] = None
+
+class DeviceAnalyticsResponse(BaseModel):
+    """Device-wide analytics for the admin device monitor screen"""
+    total_devices: int
+    online_devices: int
+    today_energy_usage: float
+
+class UserGrowthPoint(BaseModel):
+    label: str
+    count: int
+
+class UserAnalyticsResponse(BaseModel):
+    """Monthly new-user signup counts, most recent N months"""
+
+    points: List[UserGrowthPoint]
+    growth_percentage: Optional[float] = None

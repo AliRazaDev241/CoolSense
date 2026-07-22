@@ -15,6 +15,7 @@ from routers import (
     stats,
     schedule,
     technician,
+    analytics,
 )
 
 app = FastAPI(title="CoolSense")
@@ -45,3 +46,4 @@ app.include_router(member.router)
 app.include_router(stats.router)
 app.include_router(schedule.router)
 app.include_router(technician.router)
+app.include_router(analytics.router)
