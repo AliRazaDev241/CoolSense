@@ -7,7 +7,7 @@ from core.rbac import require_admin
 from core.logger import get_logger
 import schema
 import models
-from services import admin_analytics as analytics_service
+from services import analytics as analytics_service
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
