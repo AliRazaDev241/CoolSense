@@ -3,7 +3,7 @@ from datetime import datetime, date, timedelta
 from calendar import month_abbr
 from sqlalchemy import func
 from sqlalchemy.orm import Session
-from models import AC, Device, SensorReading, User  # ← ADD Device
+from models import Device, SensorReading, User
 
 
 def get_device_analytics(db: Session, days: int = 30) -> dict:
@@ -11,7 +11,7 @@ def get_device_analytics(db: Session, days: int = 30) -> dict:
     Total devices, online devices, today's energy usage,
     average daily consumption, peak day, and lowest day.
     """
-    # 1. Total devices (from devices table, NOT AC table)
+    # 1. Total devices (from devices table)
     total_devices = db.query(Device).count()
 
     # 2. Online devices (from devices table, check is_online flag)
@@ -36,7 +36,8 @@ def get_device_analytics(db: Session, days: int = 30) -> dict:
         ).order_by(SensorReading.timestamp.desc()).first()
         
         if first and last and first[0] is not None and last[0] is not None:
-            today_energy += last[0] - first[0]
+            # Convert Decimal to float before subtraction
+            today_energy += float(last[0]) - float(first[0])
 
     # 4. Average daily consumption (last 30 days)
     avg_data = get_average_daily_consumption(db, days)
@@ -85,7 +86,8 @@ def get_average_daily_consumption(db: Session, days: int = 30) -> dict:
         total_day_consumption = 0.0
         for min_energy, max_energy, _ in readings:
             if min_energy is not None and max_energy is not None:
-                total_day_consumption += max_energy - min_energy
+                # Convert Decimal to float
+                total_day_consumption += float(max_energy) - float(min_energy)
         
         day_consumptions.append(total_day_consumption)
     
@@ -128,7 +130,8 @@ def get_peak_usage_day(db: Session, days: int = 30) -> dict:
         total_day_consumption = 0.0
         for min_energy, max_energy, _ in readings:
             if min_energy is not None and max_energy is not None:
-                total_day_consumption += max_energy - min_energy
+                # Convert Decimal to float
+                total_day_consumption += float(max_energy) - float(min_energy)
         
         day_consumptions.append({
             "date": day.strftime("%Y-%m-%d"),
@@ -167,7 +170,8 @@ def get_lowest_usage_day(db: Session, days: int = 30) -> dict:
         total_day_consumption = 0.0
         for min_energy, max_energy, _ in readings:
             if min_energy is not None and max_energy is not None:
-                total_day_consumption += max_energy - min_energy
+                # Convert Decimal to float
+                total_day_consumption += float(max_energy) - float(min_energy)
         
         day_consumptions.append({
             "date": day.strftime("%Y-%m-%d"),

@@ -195,31 +195,31 @@ def populate_db():
             ac_living_room2, ac_kids_room,
         ]
 
-# --- Devices (ONE per AC) ---
-def get_or_create_device(ac, invite_code=None):
-    # Check if device already exists for this AC
-    device = db.query(models.Device).filter(models.Device.ac_id == ac.id).first()
-    if device:
-        return device
+        # --- Devices (ONE per AC) ---
+        def get_or_create_device(ac, invite_code=None):
+            # Check if device already exists for this AC
+            device = db.query(models.Device).filter(models.Device.ac_id == ac.id).first()
+            if device:
+                return device
     
-    # Generate a secret key (64 chars hex)
-    secret_key = secrets.token_hex(32)
+            # Generate a secret key (64 chars hex)
+            secret_key = secrets.token_hex(32)
     
-    # If no invite code provided, generate one
-    if not invite_code:
-        invite_code = secrets.token_hex(8).upper()[:8]
+            # If no invite code provided, generate one
+            if not invite_code:
+                invite_code = secrets.token_hex(8).upper()[:8]
     
-    device = models.Device(
-        secret_key=secret_key,
-        invite_code=invite_code,
-        ac_id=ac.id,
-        status="claimed",
-        is_online=random.choice([True, False]),  # ← ADD THIS - randomly online/offline
-        last_seen_at=datetime.utcnow() - timedelta(minutes=random.randint(0, 60)),
-    )
-    db.add(device)
-    db.flush()
-    return device
+            device = models.Device(
+                secret_key=secret_key,
+                invite_code=invite_code,
+                ac_id=ac.id,
+                status="claimed",
+                is_online=random.choice([True, False]),  # ← ADD THIS - randomly online/offline
+                last_seen_at=datetime.utcnow() - timedelta(minutes=random.randint(0, 60)),
+            )
+            db.add(device)
+            db.flush()
+            return device
 
 
         # Create devices for all ACs
