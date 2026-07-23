@@ -487,3 +487,36 @@ class MeResponse(BaseModel):
     tier: Optional[str] = None
     role_name: Optional[str] = None
     building_id: Optional[int] = None
+
+class UsageDay(BaseModel):
+    """Single day's energy consumption"""
+    date: str
+    consumption: float
+
+class DeviceAnalyticsResponse(BaseModel):
+    """Device-wide analytics for the admin device monitor screen"""
+    total_devices: int
+    online_devices: int
+    today_energy_usage: float
+
+class UserGrowthPoint(BaseModel):
+    label: str
+    count: int
+
+class UserAnalyticsResponse(BaseModel):
+    """Monthly new-user signup counts, most recent N months"""
+
+    points: List[UserGrowthPoint]
+    growth_percentage: Optional[float] = None
+
+class UsageDay(BaseModel):
+    date: str
+    consumption: float
+
+
+class WeeklyEnergyResponse(BaseModel):
+    """Weekly energy breakdown for the bar chart, plus average/peak/lowest"""
+    daily_breakdown: List[UsageDay]
+    average_daily_consumption: float
+    peak_usage_day: Optional[UsageDay] = None
+    lowest_usage_day: Optional[UsageDay] = None

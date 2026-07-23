@@ -10,6 +10,7 @@ Requires: pip install faker --break-system-packages
 
 import math
 import random
+import secrets
 from datetime import datetime, timedelta
 
 from faker import Faker
@@ -51,7 +52,6 @@ EXTRA_MEMBERSHIPS = [
 
 # usernames whose primary membership row should be seeded inactive (removed member)
 INACTIVE_USERNAMES = {"inactive_emp"}
-
 
 def populate_db():
     db = SESSION_LOCAL()
@@ -195,6 +195,42 @@ def populate_db():
             ac_living_room2, ac_kids_room,
         ]
 
+        # --- Devices (ONE per AC) ---
+        def get_or_create_device(ac, invite_code=None):
+            # Check if device already exists for this AC
+            device = db.query(models.Device).filter(models.Device.ac_id == ac.id).first()
+            if device:
+                return device
+    
+            # Generate a secret key (64 chars hex)
+            secret_key = secrets.token_hex(32)
+    
+            # If no invite code provided, generate one
+            if not invite_code:
+                invite_code = secrets.token_hex(8).upper()[:8]
+    
+            device = models.Device(
+                secret_key=secret_key,
+                invite_code=invite_code,
+                ac_id=ac.id,
+                status="claimed",
+                is_online=random.choice([True, False]),  # ← ADD THIS - randomly online/offline
+                last_seen_at=datetime.utcnow() - timedelta(minutes=random.randint(0, 60)),
+            )
+            db.add(device)
+            db.flush()
+            return device
+
+
+        # Create devices for all ACs
+        all_devices = []
+        device_invite_codes = []
+        for ac in all_acs:
+            invite_code = secrets.token_hex(8).upper()[:8]
+            device = get_or_create_device(ac, invite_code)
+            all_devices.append(device)
+            device_invite_codes.append((ac.device_name, invite_code))
+
         # --- ACSettings (one-to-one per AC) ---
         def get_or_create_settings(ac, **kwargs):
             settings = db.query(models.ACSettings).filter(models.ACSettings.ac_id == ac.id).first()
@@ -216,7 +252,7 @@ def populate_db():
 
         db.flush()
 
-        # --- SensorReadings: 31 days, hourly, per AC (daily heat/usage curve) ---
+        # --- SensorReadings: 31 days, hourly, per Device (daily heat/usage curve) ---
         existing_reading_count = db.query(models.SensorReading).count()
         if existing_reading_count == 0:
             now = datetime.utcnow().replace(minute=0, second=0, microsecond=0)
@@ -224,8 +260,10 @@ def populate_db():
             start = now - timedelta(days=days_back)
 
             reading_rows = []
-            for ac in all_acs:
+            for device in all_devices:
                 base_temp = random.uniform(23.0, 27.0)
+                cumulative_energy = random.uniform(500.0, 1000.0)  # starting kWh (like a real meter)
+                
                 for i in range(days_back * 24):
                     ts = start + timedelta(hours=i)
                     hour = ts.hour
@@ -240,18 +278,23 @@ def populate_db():
                         surrounding_temperature = round(
                             base_temp - random.uniform(1.5, 4.0) * day_factor + random.uniform(-0.5, 0.5), 2
                         )
+                        # Increment cumulative energy (convert W to kW, assume 1 hour)
+                        cumulative_energy += power_usage / 1000.0
                     else:
                         power_usage = 0.0
                         current_consumption = 0.0
                         surrounding_temperature = round(
                             base_temp + random.uniform(-1.0, 3.0) * day_factor, 2
                         )
+                        # Standby power: ~5W
+                        cumulative_energy += 0.005
 
                     reading_rows.append({
-                        "ac_id": ac.id,
+                        "device_id": device.id,
                         "surrounding_temperature": surrounding_temperature,
                         "room_humidity": round(random.uniform(45.0, 65.0), 2),
                         "power_usage": power_usage,
+                        "energy_usage": round(cumulative_energy, 3),  # cumulative kWh
                         "current_consumption": current_consumption,
                         "voltage": round(random.uniform(217.0, 222.0), 2),
                         "hardware_power_on": is_on,
@@ -259,11 +302,11 @@ def populate_db():
                     })
 
             db.bulk_insert_mappings(models.SensorReading, reading_rows)
-            logger.info("Inserted %d sensor readings across %d ACs", len(reading_rows), len(all_acs))
+            logger.info("Inserted %d sensor readings across %d devices", len(reading_rows), len(all_devices))
         else:
             logger.info("SensorReadings already populated (%d rows) — skipping", existing_reading_count)
 
-        # --- Groups + GroupMembers ---
+        # --- Groups + GroupMembers (using ac_id) ---
         def get_or_create_group(building, group_name):
             group = db.query(models.Group).filter(
                 models.Group.building_id == building.id, models.Group.group_name == group_name
@@ -348,6 +391,11 @@ def populate_db():
         print("=" * 70)
         print(f"office1.id={office1.id}  office2.id={office2.id}  home1.id={home1.id}  home2.id={home2.id}")
         print("ACs:", {ac.device_name: ac.id for ac in all_acs})
+        print("Devices (Device ID -> AC):")
+        for device in all_devices:
+            ac = db.query(models.AC).filter(models.AC.id == device.ac_id).first()
+            print(f"  Device {device.id} (secret: {device.secret_key[:8]}...) -> AC: {ac.device_name if ac else 'None'}")
+        print(f"Device Invite Codes: {device_invite_codes}")
         print("Groups:", office1_group.id, office2_group.id, home1_group.id, home2_group.id)
         print(
             "Invite codes: OFFICEJOIN1 (valid), HOMEJOIN1 (valid), EXPIRED1 (expired), "

@@ -55,6 +55,7 @@ PERMISSIONS = {
     "sensor_readings": {"read": {Tier.MANAGER, Tier.MEMBER}},
     "invite": {"read": {Tier.MANAGER}, "write": {Tier.MANAGER}},
     "technician_accounts": {"read": {Tier.ADMIN}, "write": {Tier.ADMIN}},
+    "device_monitor": {"read": {Tier.ADMIN}},
     }
 
 
