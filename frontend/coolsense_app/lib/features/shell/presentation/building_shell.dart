@@ -83,6 +83,7 @@ class _DashboardShellState extends State<DashboardShell> {
         active: _activeTab,
         isManager: isManager,
         onNav: (tab) {
+          if (tab == _activeTab) return; // no-op: prevents clearing an action nothing will re-set
           context.read<TopBarActionsController>().clear();
           setState(() => _activeTab = tab);
         },
