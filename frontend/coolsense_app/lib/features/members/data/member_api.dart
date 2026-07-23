@@ -10,7 +10,7 @@ class MemberApi {
       '/building/$buildingId/members',
       queryParameters: (search != null && search.isNotEmpty) ? {'search': search} : null,
     );
-    return MembersResponse.fromJson(json as Map<String, dynamic>);
+    return MembersResponse.fromJson(json);
   }
 
   Future<void> removeMember(int buildingId, int memberId) async {
@@ -31,6 +31,6 @@ class MemberApi {
       'max_uses': maxUses,
       'expires_at': expiresAt?.toUtc().toIso8601String(),
     });
-    return InviteResult.fromJson(json as Map<String, dynamic>);
+    return InviteResult.fromJson(json);
   }
 }

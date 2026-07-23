@@ -26,7 +26,6 @@ class AssignPicker extends StatelessWidget {
   final List<AcGroup> groups;
 
   Future<void> _open(BuildContext context) async {
-    final theme = Theme.of(context);
     final picked = await showModalBottomSheet<Assignment>(
       context: context,
       showDragHandle: true,

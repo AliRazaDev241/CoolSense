@@ -29,9 +29,6 @@ class DashboardProvider extends ChangeNotifier {
 
   Timer? _tempDebounce;
 
-  List<int> get _allAcIds =>
-      floorsWithAcs.expand((f) => f.acs.map((a) => a.id)).toList();
-
   List<int> get effectiveAcIds {
     if (selectedGroupIds.isEmpty && selectedAcIds.isEmpty) return [];
     return _service.resolveSelectedAcIds(

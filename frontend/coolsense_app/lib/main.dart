@@ -156,22 +156,3 @@ class _SplashScreen extends StatelessWidget {
     );
   }
 }
-
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(label, textAlign: TextAlign.center),
-        ),
-      ),
-    );
-  }
-}
-
