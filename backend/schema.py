@@ -520,3 +520,13 @@ class WeeklyEnergyResponse(BaseModel):
     average_daily_consumption: float
     peak_usage_day: Optional[UsageDay] = None
     lowest_usage_day: Optional[UsageDay] = None
+
+class LogEntry(BaseModel):
+    timestamp: Optional[str] = None
+    level: Optional[str] = None
+    name: Optional[str] = None
+    message: str
+
+class LogsResponse(BaseModel):
+    log_type: str
+    entries: List[LogEntry]
