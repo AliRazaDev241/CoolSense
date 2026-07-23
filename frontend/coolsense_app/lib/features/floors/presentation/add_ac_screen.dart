@@ -58,10 +58,13 @@ class _AddAcScreenState extends State<AddAcScreen> {
       );
       if (mounted) Navigator.of(context).pop(true);
     } on ApiException catch (e) {
-      setState(() {
-        _error = e.message;
-        _saving = false;
-      });
+      setState(() => _error = e.message);
+    } catch (e) {
+      // Catches parsing/model errors etc. so the spinner can never hang
+      // forever even if the backend call itself succeeded.
+      setState(() => _error = 'Something went wrong: $e');
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
   }
 

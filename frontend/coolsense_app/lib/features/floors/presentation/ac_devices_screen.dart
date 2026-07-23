@@ -183,6 +183,13 @@ class _AcTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    // A brand-new AC has no ac_settings row yet, so is_power_on/temperature
+    // come back null until it reports its first state. Compute once and
+    // reuse below instead of null-checking ac.isPowerOn at every call site.
+    final hasSettings = ac.isPowerOn != null;
+    final isOn = ac.isPowerOn == true;
+
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -207,18 +214,20 @@ class _AcTile extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   border: Border.all(
-                    color: ac.isPowerOn ? theme.colorScheme.onSurface : theme.dividerColor,
+                    color: !hasSettings
+                        ? theme.colorScheme.outline
+                        : (isOn ? theme.colorScheme.onSurface : theme.dividerColor),
                     width: 2,
                   ),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  ac.isPowerOn ? 'ON' : 'OFF',
+                  !hasSettings ? '—' : (isOn ? 'ON' : 'OFF'),
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0.5,
-                    color: ac.isPowerOn ? null : theme.colorScheme.outline,
+                    color: !hasSettings ? theme.colorScheme.outline : (isOn ? null : theme.colorScheme.outline),
                   ),
                 ),
               ),
@@ -229,7 +238,10 @@ class _AcTile extends StatelessWidget {
             children: [
               Icon(Icons.thermostat, size: 13, color: theme.colorScheme.outline),
               const SizedBox(width: 6),
-              Text('${ac.temperature}°C', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+              Text(
+                ac.temperature != null ? '${ac.temperature}°C' : '—',
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+              ),
             ],
           ),
           const SizedBox(height: 12),
