@@ -41,12 +41,12 @@ class Schedule {
         daysOfWeek: List<int>.from(json['days_of_week'] as List),
         startTime: json['start_time'] as String,
         endTime: json['end_time'] as String,
-        isPowerOn: json['is_power_on'] as bool,
+        isPowerOn: json['is_power_on'] as bool? ?? false,
         temperature: (json['temperature'] as num).toDouble(),
         fanSpeed: json['fan_speed'] as String,
         mode: json['mode'] as String,
-        ecoMode: json['eco_mode'] as bool,
-        isActive: json['is_active'] as bool,
+        ecoMode: json['eco_mode'] as bool? ?? false,
+        isActive: json['is_active'] as bool? ?? true,
         createdAt: DateTime.parse(json['created_at'] as String),
       );
 

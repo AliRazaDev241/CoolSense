@@ -32,9 +32,9 @@ class _DashboardShellState extends State<DashboardShell> {
 
   static const _titles = {
     AppTab.dashboard: 'Dashboard',
-    AppTab.stats: 'Stats',
-    AppTab.floor: 'Floors',
-    AppTab.schedule: 'Schedules',
+    AppTab.stats: 'Building Statistics',
+    AppTab.floor: 'Floor Manager',
+    AppTab.schedule: 'Schedule Manager',
     AppTab.members: 'Members',
   };
 
