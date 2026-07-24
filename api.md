@@ -1789,3 +1789,332 @@ string (`1D` | `7D` | `30D`)
 | 403 | Insufficient permissions |
 | 404 | Schedule not found |
 | 422 | Validation error |
+
+## Create Technician
+
+**Page:** Admin — Technician Management
+
+**Endpoint:** `POST /technician`
+
+*Requires authentication (Bearer token). Admin only. No building membership is created for the new technician account.*
+
+### Request
+
+```json
+{
+  "username": "technician1",
+  "email": "tech1@gmail.com",
+  "password": "TechPass123!",
+  "confirm_password": "TechPass123!"
+}
+```
+
+**Constraints:**
+- `username`: 3–50 chars, letters/numbers/underscores only
+- `email`: valid email format
+- `password`: 8–100 chars, must contain uppercase, lowercase, number, special character
+- `confirm_password`: must match `password`
+
+### Response — `201 Created`
+
+```json
+{
+  "id": 19,
+  "username": "technician1",
+  "email": "tech1@gmail.com",
+  "created_at": "2026-07-23T09:35:09.372625"
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | Email already registered or username already taken |
+| 403 | Admin access required |
+| 422 | Validation error |
+
+
+## List Technicians
+
+**Page:** Admin — Technician Management
+
+**Endpoint:** `GET /technician`
+
+*Requires authentication (Bearer token). Admin only. Optional search by username.*
+
+### Request
+
+**Query parameters:**
+- `search` (string, optional)
+
+**Example — no search:**
+### Response — `200 OK`
+
+```json
+[
+  {
+    "id": 19,
+    "username": "technician1",
+    "email": "tech1@gmail.com",
+    "created_at": "2026-07-23T09:35:09.372625"
+  },
+  {
+    "id": 21,
+    "username": "technician2",
+    "email": "tech2@gmail.com",
+    "created_at": "2026-07-23T09:40:11.001800"
+  }
+]
+```
+
+**Example — with search:**
+### Response — `200 OK`
+
+```json
+[
+  {
+    "id": 19,
+    "username": "technician1",
+    "email": "tech1@gmail.com",
+    "created_at": "2026-07-23T09:35:09.372625"
+  }
+]
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 422 | Validation error |
+
+
+## Update Technician
+
+**Page:** Admin — Technician Management
+
+**Endpoint:** `PATCH /technician/{technician_id}`
+
+*Requires authentication (Bearer token). Admin only. Partial update — only send fields being changed. If either `password` or `confirm_password` is provided, both must be provided together and must match.*
+
+### Request
+
+**Path parameters:**
+- `technician_id` (integer, required)
+
+**Body:**
+```json
+{
+  "username": "tech2",
+  "email": "tech2@gmail.com",
+  "password": "Tech1Pass123!",
+  "confirm_password": "Tech1Pass123!"
+}
+```
+
+**Constraints:** same field constraints as Create. All fields optional.
+
+### Response — `200 OK`
+
+```json
+{
+  "id": 21,
+  "username": "tech2",
+  "email": "tech2@gmail.com",
+  "created_at": "2026-07-23T09:40:11.001800"
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | Email already registered or username already taken |
+| 403 | Admin access required |
+| 404 | Technician not found |
+| 422 | Validation error |
+
+
+## Delete Technician
+
+**Page:** Admin — Technician Management
+
+**Endpoint:** `DELETE /technician/{technician_id}`
+
+*Requires authentication (Bearer token). Admin only.*
+
+### Request
+
+**Path parameters:**
+- `technician_id` (integer, required)
+
+### Response — `204 No Content`
+
+*No response body.*
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Admin access required |
+| 404 | Technician not found |
+| 422 | Validation error |
+
+
+## Device Analytics
+
+**Page:** Admin — Device Monitor
+
+**Endpoint:** `GET /analytics/devices`
+
+*Requires authentication (Bearer token). Admin only. Returns total/online device counts and today's summed energy usage across all devices.*
+
+### Request
+
+No parameters.
+
+### Response — `200 OK`
+
+```json
+{
+  "total_devices": 9,
+  "online_devices": 7,
+  "today_energy_usage": 0
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Admin access required |
+
+
+## Weekly Energy
+
+**Page:** Admin — Device Monitor
+
+**Endpoint:** `GET /analytics/devices/weekly`
+
+*Requires authentication (Bearer token). Admin only. Returns per-day energy totals for the last 7 days (for the bar chart), plus average/peak/lowest for the week.*
+
+### Request
+
+No parameters.
+
+### Response — `200 OK`
+
+```json
+{
+  "daily_breakdown": [
+    { "date": "2026-07-17", "consumption": 0.64 },
+    { "date": "2026-07-18", "consumption": 0.6 },
+    { "date": "2026-07-19", "consumption": 0.6 },
+    { "date": "2026-07-20", "consumption": 0.61 },
+    { "date": "2026-07-21", "consumption": 0.57 },
+    { "date": "2026-07-22", "consumption": 0.22 },
+    { "date": "2026-07-23", "consumption": 0 }
+  ],
+  "average_daily_consumption": 0.46,
+  "peak_usage_day": { "date": "2026-07-17", "consumption": 0.64 },
+  "lowest_usage_day": { "date": "2026-07-23", "consumption": 0 }
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Admin access required |
+
+
+## User Analytics
+
+**Page:** Admin — Device Monitor
+
+**Endpoint:** `GET /analytics/users`
+
+*Requires authentication (Bearer token). Admin only. Returns new-user signup counts per month, for the current calendar year (January through the current month). `growth_percentage` compares the two most recent months; `null` if there's no prior-month data to compare against.*
+
+### Request
+
+No parameters.
+
+### Response — `200 OK`
+
+```json
+{
+  "points": [
+    { "label": "Jan", "count": 0 },
+    { "label": "Feb", "count": 0 },
+    { "label": "Mar", "count": 0 },
+    { "label": "Apr", "count": 0 },
+    { "label": "May", "count": 0 },
+    { "label": "Jun", "count": 0 },
+    { "label": "Jul", "count": 23 }
+  ],
+  "growth_percentage": null
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Admin access required |
+
+
+## Get Logs
+
+**Page:** Admin — Logs
+
+**Endpoint:** `GET /logs/{log_type}`
+
+*Requires authentication (Bearer token). Admin only. `log_type` is one of `app`, `auth`, `device`, `error`, `scheduler`. Returns most-recent-first, optionally filtered by level and/or search text. Multi-line entries (e.g. tracebacks) are grouped under their originating timestamped line, not split into separate entries.*
+
+### Request
+
+**Path parameters:**
+- `log_type` (string, required) — `app` | `auth` | `device` | `error` | `scheduler`
+
+**Query parameters:**
+- `limit` (integer, optional, default 100)
+- `level` (string, optional) — e.g. `INFO`, `WARNING`, `ERROR`
+- `search` (string, optional)
+
+**Example:**
+
+### Response — `200 OK`
+
+```json
+{
+  "log_type": "app",
+  "entries": [
+    {
+      "timestamp": "2026-07-23 15:21:59,125",
+      "level": "INFO",
+      "name": "routers.logs",
+      "message": "Admin 1 viewed app logs (10 entries)"
+    },
+    {
+      "timestamp": "2026-07-23 15:19:17,538",
+      "level": "INFO",
+      "name": "routers.analytics",
+      "message": "Admin 1 viewed user analytics"
+    },
+    {
+      "timestamp": "2026-07-23 15:18:16,907",
+      "level": "INFO",
+      "name": "routers.analytics",
+      "message": "Admin 1 viewed weekly energy breakdown"
+    }
+  ]
+}
+```
+
+### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 404 | Unknown log type |
+| 422 | Validation error |
