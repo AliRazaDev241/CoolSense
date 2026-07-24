@@ -5,7 +5,7 @@ library;
 class ApiConstants {
   ApiConstants._();
 
-  static const String baseUrl = 'https://abcd-1234.ngrok-free.app';
+  static const String baseUrl = 'https://antarctic-debatable-outboard.ngrok-free.dev';
 
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 10);
