@@ -2,6 +2,7 @@
 /// (see api.md). Each enum carries its wire value in `apiValue` and a
 /// `fromApi` factory so json parsing never relies on `.name` matching
 /// the backend's casing/format by accident.
+library;
 
 enum AcMode {
   cool('cool'),
@@ -14,9 +15,9 @@ enum AcMode {
   final String apiValue;
 
   static AcMode fromApi(String value) => AcMode.values.firstWhere(
-        (e) => e.apiValue == value,
-        orElse: () => throw ArgumentError('Unknown AcMode: $value'),
-      );
+    (e) => e.apiValue == value,
+    orElse: () => throw ArgumentError('Unknown AcMode: $value'),
+  );
 }
 
 enum FanSpeed {
@@ -29,9 +30,9 @@ enum FanSpeed {
   final String apiValue;
 
   static FanSpeed fromApi(String value) => FanSpeed.values.firstWhere(
-        (e) => e.apiValue == value,
-        orElse: () => throw ArgumentError('Unknown FanSpeed: $value'),
-      );
+    (e) => e.apiValue == value,
+    orElse: () => throw ArgumentError('Unknown FanSpeed: $value'),
+  );
 }
 
 /// Building type — also doubles as the manager-tier label
@@ -45,9 +46,9 @@ enum BuildingType {
   final String apiValue;
 
   static BuildingType fromApi(String value) => BuildingType.values.firstWhere(
-        (e) => e.apiValue == value,
-        orElse: () => throw ArgumentError('Unknown BuildingType: $value'),
-      );
+    (e) => e.apiValue == value,
+    orElse: () => throw ArgumentError('Unknown BuildingType: $value'),
+  );
 }
 
 enum InviteType {
@@ -58,9 +59,9 @@ enum InviteType {
   final String apiValue;
 
   static InviteType fromApi(String value) => InviteType.values.firstWhere(
-        (e) => e.apiValue == value,
-        orElse: () => throw ArgumentError('Unknown InviteType: $value'),
-      );
+    (e) => e.apiValue == value,
+    orElse: () => throw ArgumentError('Unknown InviteType: $value'),
+  );
 }
 
 /// Stats page time filter — 1D / 7D / 30D as returned by
@@ -74,7 +75,7 @@ enum StatsFilter {
   final String apiValue;
 
   static StatsFilter fromApi(String value) => StatsFilter.values.firstWhere(
-        (e) => e.apiValue == value,
-        orElse: () => throw ArgumentError('Unknown StatsFilter: $value'),
-      );
+    (e) => e.apiValue == value,
+    orElse: () => throw ArgumentError('Unknown StatsFilter: $value'),
+  );
 }
