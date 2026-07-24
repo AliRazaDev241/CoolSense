@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../constants/constants.dart';
@@ -62,19 +64,62 @@ class ApiClient {
   /// Set by auth_provider at app startup: `apiClient.onUnauthorized = () => authProvider.logout();`
   void Function()? onUnauthorized;
 
+  /// In-flight request de-duplication. Keyed by method+path+body, so a
+  /// double/triple tap on any button (delete, create, toggle, whatever)
+  /// that fires the *same* call while it's still pending re-attaches to
+  /// the original Future instead of firing a second real HTTP request.
+  /// This is app-wide by construction — every data-layer call goes
+  /// through get/post/patch/delete below, so no per-screen "am I
+  /// already saving" flag is needed to prevent duplicate calls.
+  ///
+  /// Note: this only collapses calls that are *identical* and still
+  /// in-flight. It does not prevent a second, distinct call after the
+  /// first one has already finished (e.g. two genuinely separate
+  /// deletes) — screens should still disable a button while its own
+  /// action is pending for good UX, but correctness no longer depends on it.
+  final Map<String, Future<Map<String, dynamic>>> _inFlight = {};
+
   Future<Map<String, dynamic>> get(
     String path, {
     Map<String, dynamic>? queryParameters,
-  }) => _request(() => _dio.get(path, queryParameters: queryParameters));
+  }) =>
+      _dedupe('GET', path, queryParameters, () => _dio.get(path, queryParameters: queryParameters));
 
   Future<Map<String, dynamic>> post(String path, {Object? data}) =>
-      _request(() => _dio.post(path, data: data));
+      _dedupe('POST', path, data, () => _dio.post(path, data: data));
 
   Future<Map<String, dynamic>> patch(String path, {Object? data}) =>
-      _request(() => _dio.patch(path, data: data));
+      _dedupe('PATCH', path, data, () => _dio.patch(path, data: data));
 
   Future<Map<String, dynamic>> delete(String path, {Object? data}) =>
-      _request(() => _dio.delete(path, data: data));
+      _dedupe('DELETE', path, data, () => _dio.delete(path, data: data));
+
+  Future<Map<String, dynamic>> _dedupe(
+    String method,
+    String path,
+    Object? body,
+    Future<Response> Function() call,
+  ) {
+    final key = '$method $path #${_safeEncode(body)}';
+
+    final existing = _inFlight[key];
+    if (existing != null) return existing;
+
+    final future = _request(call).whenComplete(() => _inFlight.remove(key));
+    _inFlight[key] = future;
+    return future;
+  }
+
+  String _safeEncode(Object? body) {
+    if (body == null) return '';
+    try {
+      return jsonEncode(body);
+    } catch (_) {
+      // Fallback for anything non-JSON-encodable — still gives a stable
+      // per-call key via toString(), just less precise.
+      return body.toString();
+    }
+  }
 
   Future<Map<String, dynamic>> _request(
     Future<Response> Function() call,

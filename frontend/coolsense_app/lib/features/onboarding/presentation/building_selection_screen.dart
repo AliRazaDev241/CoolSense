@@ -23,9 +23,6 @@ class BuildingSelectionScreen extends StatefulWidget {
 }
 
 class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
-  bool _showJoinForm = false;
-  bool _joining = false;
-  String? _joinError;
   final _inviteCodeController = TextEditingController();
 
   @override
@@ -34,27 +31,17 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
     super.dispose();
   }
 
-  Future<void> _handleJoin() async {
-    setState(() {
-      _joining = true;
-      _joinError = null;
-    });
+  Future<void> _openJoinDialog() async {
+    // Reset any previous input/error each time the dialog is opened.
+    _inviteCodeController.clear();
 
-    final buildingApi = context.read<BuildingApi>();
-    final auth = context.read<AuthProvider>();
-
-    try {
-      final membership =
-          await buildingApi.joinBuilding(_inviteCodeController.text.trim());
-      await auth.markOnboardingComplete();
-      await auth.setActiveBuilding(membership.buildingId);
-      // AuthGate will rebuild to the dashboard shell automatically once
-      // needsOnboarding flips false — nothing else to navigate here.
-    } catch (e) {
-      setState(() => _joinError = e.toString());
-    } finally {
-      if (mounted) setState(() => _joining = false);
-    }
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => _JoinBuildingDialog(
+        controller: _inviteCodeController,
+      ),
+    );
   }
 
   @override
@@ -174,39 +161,139 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
                           const SizedBox(height: AppSpacing.md),
                           PrimaryBtn(
                             label: 'Join Building',
-                            onPressed: () => setState(() => _showJoinForm = true),
+                            onPressed: _openJoinDialog,
                           ),
-                          if (_showJoinForm) ...[
-                            const SizedBox(height: AppSpacing.md),
-                            Divider(color: theme.dividerColor),
-                            const SizedBox(height: AppSpacing.md),
-                            WireInput(
-                              label: 'Invitation Code',
-                              controller: _inviteCodeController,
-                            ),
-                            if (_joinError != null) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              Text(
-                                _joinError!,
-                                style: TextStyle(
-                                  color: theme.colorScheme.error,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                            const SizedBox(height: AppSpacing.md),
-                            PrimaryBtn(
-                              label: 'Continue',
-                              loading: _joining,
-                              onPressed: _handleJoin,
-                            ),
-                          ],
                         ],
                       ),
                     ),
                   ],
                 ),
               ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Modal dialog for joining a building via invite code.
+/// Matches the mockup: white rounded card, title row with a close (X)
+/// button, subtitle, labeled input, and Cancel / Continue buttons.
+class _JoinBuildingDialog extends StatefulWidget {
+  const _JoinBuildingDialog({required this.controller});
+
+  final TextEditingController controller;
+
+  @override
+  State<_JoinBuildingDialog> createState() => _JoinBuildingDialogState();
+}
+
+class _JoinBuildingDialogState extends State<_JoinBuildingDialog> {
+  bool _joining = false;
+  String? _joinError;
+
+  Future<void> _handleJoin() async {
+    setState(() {
+      _joining = true;
+      _joinError = null;
+    });
+
+    final buildingApi = context.read<BuildingApi>();
+    final auth = context.read<AuthProvider>();
+
+    try {
+      final membership =
+          await buildingApi.joinBuilding(widget.controller.text.trim());
+      await auth.markOnboardingComplete();
+      await auth.setActiveBuilding(membership.buildingId);
+      // AuthGate will rebuild to the dashboard shell automatically once
+      // needsOnboarding flips false — just close the dialog here.
+      if (mounted) Navigator.of(context).pop();
+    } catch (e) {
+      setState(() => _joinError = e.toString());
+    } finally {
+      if (mounted) setState(() => _joining = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Dialog(
+      backgroundColor: theme.cardTheme.color ?? theme.colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+      ),
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Join Building',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.close, size: 20),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              'Enter the invitation code you were given.',
+              style: TextStyle(fontSize: 14, color: theme.colorScheme.outline),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            WireInput(
+              label: 'Invitation Code',
+              controller: widget.controller,
+              hintText: 'e.g. headache1',
+            ),
+            if (_joinError != null) ...[
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                _joinError!,
+                style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _joining ? null : () => Navigator.of(context).pop(),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(color: theme.dividerColor),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                      ),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                    child: const Text(
+                      'CANCEL',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: PrimaryBtn(
+                    label: 'CONTINUE',
+                    loading: _joining,
+                    onPressed: _handleJoin,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

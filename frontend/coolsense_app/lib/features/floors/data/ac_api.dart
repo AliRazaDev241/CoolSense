@@ -20,22 +20,14 @@ class AcApi {
     return list.map((e) => Ac.fromJson(e as Map<String, dynamic>)).toList();
   }
 
-  Future<Ac> createAc({
-    required int floorId,
-    required String deviceName,
-    required String brand,
-    required String model,
-  }) async {
-    final json = await _client.post(
-      '/ac',
-      data: {
-        'floor_id': floorId,
-        'device_name': deviceName,
-        'brand': brand,
-        'model': model,
-      },
-    );
-    return Ac.fromJson(json);
+  Future<Ac> createAc({required int floorId, required String deviceName, required String brand, required String model}) async {
+    final response = await _client.post('/ac', data: {
+      'floor_id': floorId,
+      'device_name': deviceName,
+      'brand': brand,
+      'model': model,
+    });
+    return Ac.fromJson(response); // not response['data']
   }
 
   Future<Ac> updateAc(

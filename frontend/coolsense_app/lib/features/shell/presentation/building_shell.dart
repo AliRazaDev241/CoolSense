@@ -32,9 +32,9 @@ class _DashboardShellState extends State<DashboardShell> {
 
   static const _titles = {
     AppTab.dashboard: 'Dashboard',
-    AppTab.stats: 'Stats',
-    AppTab.floor: 'Floors',
-    AppTab.schedule: 'Schedules',
+    AppTab.stats: 'Building Statistics',
+    AppTab.floor: 'Floor Manager',
+    AppTab.schedule: 'Schedule Manager',
     AppTab.members: 'Members',
   };
 
@@ -83,6 +83,7 @@ class _DashboardShellState extends State<DashboardShell> {
         active: _activeTab,
         isManager: isManager,
         onNav: (tab) {
+          if (tab == _activeTab) return; // no-op: prevents clearing an action nothing will re-set
           context.read<TopBarActionsController>().clear();
           setState(() => _activeTab = tab);
         },

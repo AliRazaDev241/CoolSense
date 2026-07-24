@@ -11,12 +11,14 @@ class WireInput extends StatelessWidget {
     this.controller,
     this.obscureText = false,
     this.keyboardType,
+    this.hintText,
   });
 
   final String label;
   final TextEditingController? controller;
   final bool obscureText;
   final TextInputType? keyboardType;
+  final String? hintText;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +42,7 @@ class WireInput extends StatelessWidget {
             controller: controller,
             obscureText: obscureText,
             keyboardType: keyboardType,
+            decoration: InputDecoration(hintText: hintText),
           ),
         ),
       ],
