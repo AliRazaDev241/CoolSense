@@ -3,7 +3,6 @@
 /// Orchestrates StatsApi calls for the screen. Two entry points:
 ///   - loadAvailableFilters: fetched once per screen visit (not per filter switch)
 ///   - loadStats: the 5 filter-scoped endpoints, fetched in parallel
-library;
 
 import '../domain/stats_models.dart';
 import 'stats_api.dart';

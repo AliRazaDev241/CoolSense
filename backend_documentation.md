@@ -137,7 +137,7 @@ a GET). The doc's "Request" block is a leftover artifact, not literal.
 - `POST /auth/register` requires `confirm_password` in the body, validated
   server-side, not just client-side.
 - `PATCH /ACsettings/bulk` accepts partial updates — only send fields being
-  changed. Temperature constraint: 16.0–32.0, step 1.
+  changed. Temperature constraint: 16.0–32.0, step 0.5.
 - A user belongs to exactly **one** building — no multi-building support is
   being built on the frontend, so don't design new endpoints assuming a user
   might need to pick between buildings.
