@@ -33,7 +33,7 @@ class CoolSenseApp extends StatelessWidget {
   const CoolSenseApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         Provider<JwtStorage>(create: (_) => JwtStorage()),
