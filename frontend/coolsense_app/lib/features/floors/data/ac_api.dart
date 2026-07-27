@@ -20,21 +20,13 @@ class AcApi {
     return list.map((e) => Ac.fromJson(e as Map<String, dynamic>)).toList();
   }
 
-  Future<Ac> createAc({
-    required int floorId,
-    required String deviceName,
-    required String brand,
-    required String model,
-  }) async {
-    final response = await _client.post(
-      '/ac',
-      data: {
-        'floor_id': floorId,
-        'device_name': deviceName,
-        'brand': brand,
-        'model': model,
-      },
-    );
+  Future<Ac> createAc({required int floorId, required String deviceName, required String brand, required String model}) async {
+    final response = await _client.post('/ac', data: {
+      'floor_id': floorId,
+      'device_name': deviceName,
+      'brand': brand,
+      'model': model,
+    });
     return Ac.fromJson(response); // not response['data']
   }
 
@@ -46,7 +38,11 @@ class AcApi {
   }) async {
     final json = await _client.patch(
       '/ac/$acId',
-      data: {'device_name': ?deviceName, 'brand': ?brand, 'model': ?model},
+      data: {
+        if (deviceName != null) 'device_name': deviceName,
+        if (brand != null) 'brand': brand,
+        if (model != null) 'model': model,
+      },
     );
     return Ac.fromJson(json);
   }

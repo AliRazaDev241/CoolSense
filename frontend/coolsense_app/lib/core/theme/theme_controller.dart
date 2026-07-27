@@ -28,10 +28,14 @@ class ThemeController extends ChangeNotifier {
   /// Call once at app startup to restore the saved choice before first
   /// paint (or right after — MaterialApp will just rebuild once).
   Future<void> restore() async {
-    final saved = await _storage.read(key: _storageKey);
-    if (saved == AppThemeChoice.deepFrostDark.name) {
-      choice = AppThemeChoice.deepFrostDark;
-      notifyListeners();
+    try {
+      final saved = await _storage.read(key: _storageKey);
+      if (saved == AppThemeChoice.deepFrostDark.name) {
+        choice = AppThemeChoice.deepFrostDark;
+        notifyListeners();
+      }
+    } catch (_) {
+      // Fallback to default theme on storage read failure
     }
   }
 

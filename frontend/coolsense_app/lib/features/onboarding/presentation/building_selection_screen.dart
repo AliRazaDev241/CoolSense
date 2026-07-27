@@ -38,9 +38,8 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
     await showDialog<void>(
       context: context,
       barrierDismissible: true,
-      builder: (dialogContext) => _JoinBuildingDialog(
-        controller: _inviteCodeController,
-      ),
+      builder: (dialogContext) =>
+          _JoinBuildingDialog(controller: _inviteCodeController),
     );
   }
 
@@ -84,14 +83,20 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
                   children: [
                     const Text(
                       'Set Up Your Building',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       'Create a new building or join an existing one to start '
                       'managing your Smart AC devices.',
-                      style: TextStyle(fontSize: 14, color: theme.colorScheme.outline),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: theme.colorScheme.outline,
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: AppSpacing.lg),
@@ -102,7 +107,9 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
                       padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
                         color: theme.cardTheme.color,
-                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.cardRadius,
+                        ),
                         border: Border.all(color: theme.dividerColor),
                       ),
                       child: Column(
@@ -112,13 +119,19 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
                           const SizedBox(height: AppSpacing.sm),
                           const Text(
                             'Create a Building',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             'Create your own home, apartment, office, or commercial '
                             'building and become its administrator.',
-                            style: TextStyle(fontSize: 13, color: theme.colorScheme.outline),
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: theme.colorScheme.outline,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           PrimaryBtn(
@@ -140,7 +153,9 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
                       padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
                         color: theme.cardTheme.color,
-                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.cardRadius,
+                        ),
                         border: Border.all(color: theme.dividerColor),
                       ),
                       child: Column(
@@ -150,13 +165,19 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
                           const SizedBox(height: AppSpacing.sm),
                           const Text(
                             'Join a Building',
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Text(
                             'Already have an invitation? Join an existing building '
                             'using an invite code.',
-                            style: TextStyle(fontSize: 13, color: theme.colorScheme.outline),
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: theme.colorScheme.outline,
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.md),
                           PrimaryBtn(
@@ -203,12 +224,16 @@ class _JoinBuildingDialogState extends State<_JoinBuildingDialog> {
     final auth = context.read<AuthProvider>();
 
     try {
-      final membership =
-          await buildingApi.joinBuilding(widget.controller.text.trim());
-      await auth.markOnboardingComplete();
-      await auth.setActiveBuilding(membership.buildingId);
-      // AuthGate will rebuild to the dashboard shell automatically once
-      // needsOnboarding flips false — just close the dialog here.
+      final membership = await buildingApi.joinBuilding(
+        widget.controller.text.trim(),
+      );
+      final ok = await auth.completeOnboarding(membership.buildingId);
+      if (!ok) {
+        setState(
+          () => _joinError = auth.errorMessage ?? 'Failed to finish setup',
+        );
+        return;
+      }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       setState(() => _joinError = e.toString());
@@ -271,11 +296,15 @@ class _JoinBuildingDialogState extends State<_JoinBuildingDialog> {
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: _joining ? null : () => Navigator.of(context).pop(),
+                    onPressed: _joining
+                        ? null
+                        : () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: theme.dividerColor),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.cardRadius,
+                        ),
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),

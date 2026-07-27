@@ -18,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _rememberMe = false;
+  String? _localError;
 
   @override
   void dispose() {
@@ -27,10 +28,19 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _handleLogin() async {
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    if (email.isEmpty || password.isEmpty) {
+      setState(() => _localError = 'Please enter both email and password');
+      return;
+    }
+    setState(() => _localError = null);
+
     final auth = context.read<AuthProvider>();
     final success = await auth.login(
-      email: _emailController.text.trim(),
-      password: _passwordController.text,
+      email: email,
+      password: password,
     );
     if (success && mounted) {
       // AuthGate (at the Navigator's first route) will rebuild to the
@@ -44,6 +54,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final auth = context.watch<AuthProvider>();
+    final error = _localError ?? auth.errorMessage;
 
     // No CoolSenseTopBar / inline header here on purpose — login/register
     // are pre-auth, so no bar should show until after login or onboarding.
@@ -111,9 +122,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    if (auth.errorMessage != null) ...[
+                    if (error != null) ...[
                       Text(
-                        auth.errorMessage!,
+                        error,
                         style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
                       ),
                       const SizedBox(height: AppSpacing.sm),

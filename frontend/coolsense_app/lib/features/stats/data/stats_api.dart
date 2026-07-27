@@ -9,7 +9,6 @@
 /// returning the already-decoded JSON body. If your ApiClient's method is
 /// named differently (e.g. `dio.get` directly, or returns a `Response`),
 /// adjust the 6 call sites below — the parsing logic itself doesn't change.
-library;
 
 import '../../../core/network/api_client.dart';
 import '../domain/stats_models.dart';
@@ -72,8 +71,8 @@ class StatsApi {
       '/stats/comparison',
       queryParameters: {'building_id': buildingId, 'filter': filter.apiValue},
     );
-    final comparisons = (json['comparisons'] as List)
-        .cast<Map<String, dynamic>>();
+    final comparisons =
+        (json['comparisons'] as List).cast<Map<String, dynamic>>();
     return comparisons.map(ComparisonPoint.fromJson).toList();
   }
 

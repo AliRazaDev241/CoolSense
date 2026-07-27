@@ -9,7 +9,6 @@
 ///   30D -> 4 buckets (Week 1-4), current 30D window vs prior 30D window
 /// The `label` field already reflects this, so the UI should read labels
 /// from the response rather than hardcoding "Mon..Sun" etc.
-library;
 
 enum StatsFilter {
   oneD,
@@ -17,25 +16,25 @@ enum StatsFilter {
   thirtyD;
 
   String get apiValue => switch (this) {
-    StatsFilter.oneD => '1D',
-    StatsFilter.sevenD => '7D',
-    StatsFilter.thirtyD => '30D',
-  };
+        StatsFilter.oneD => '1D',
+        StatsFilter.sevenD => '7D',
+        StatsFilter.thirtyD => '30D',
+      };
 
   /// Display label for the filter tab. "Today" for 1D per the mockup;
   /// 7D/30D reuse the API string as-is.
   String get label => switch (this) {
-    StatsFilter.oneD => 'Today',
-    StatsFilter.sevenD => '7D',
-    StatsFilter.thirtyD => '30D',
-  };
+        StatsFilter.oneD => 'Today',
+        StatsFilter.sevenD => '7D',
+        StatsFilter.thirtyD => '30D',
+      };
 
   static StatsFilter fromApi(String value) => switch (value) {
-    '1D' => StatsFilter.oneD,
-    '7D' => StatsFilter.sevenD,
-    '30D' => StatsFilter.thirtyD,
-    _ => throw ArgumentError('Unknown stats filter from API: $value'),
-  };
+        '1D' => StatsFilter.oneD,
+        '7D' => StatsFilter.sevenD,
+        '30D' => StatsFilter.thirtyD,
+        _ => throw ArgumentError('Unknown stats filter from API: $value'),
+      };
 }
 
 class AvailableFilters {

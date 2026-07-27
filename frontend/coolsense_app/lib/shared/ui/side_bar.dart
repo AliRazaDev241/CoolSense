@@ -26,8 +26,7 @@ class AppSidebar extends StatelessWidget {
     // the /auth/me response instead — flag if that's not wired yet.
     final username = auth.user?.username;
     final email = auth.email; // was auth.user?.email — User has no email field
-    final roleName =
-        auth.role?.roleName ?? auth.tier; // was auth.roleName ?? ...
+    final roleName = auth.role?.roleName ?? auth.tier; // was auth.roleName ?? ...
 
     return Drawer(
       width: _drawerWidth,
@@ -46,9 +45,7 @@ class AppSidebar extends StatelessWidget {
                 AppSpacing.sm,
               ),
               decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(color: theme.dividerColor, width: 1),
-                ),
+                border: Border(bottom: BorderSide(color: theme.dividerColor, width: 1)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,10 +59,7 @@ class AppSidebar extends StatelessWidget {
                   if (username != null)
                     Text(
                       username,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                       overflow: TextOverflow.ellipsis,
                     ),
                   if (email != null)
@@ -77,14 +71,9 @@ class AppSidebar extends StatelessWidget {
                   if (roleName != null) ...[
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(
-                          alpha: 0.12,
-                        ),
+                        color: theme.colorScheme.primary.withOpacity(0.12),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(

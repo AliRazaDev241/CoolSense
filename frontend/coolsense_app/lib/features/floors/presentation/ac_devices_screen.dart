@@ -78,8 +78,7 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
   Future<void> _openAddAc() async {
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) =>
-            AddAcScreen(floorId: widget.floor.id, acApi: widget.acApi),
+        builder: (_) => AddAcScreen(floorId: widget.floor.id, acApi: widget.acApi),
       ),
     );
     if (created == true) _load();
@@ -93,9 +92,7 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
     } on ApiException catch (e) {
       setState(() => _deleteTargetId = null);
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(e.message)));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
       }
     }
   }
@@ -103,16 +100,14 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
   void _onSettings(Ac ac) {
     // TODO: navigate to per-AC settings once dashboard_service.dart's
     // fetchSettings/applyUpdate wiring for a single AC id is confirmed.
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Settings for ${ac.deviceName} — TODO')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Settings for ${ac.deviceName} — TODO')));
   }
 
   void _onRemote(Ac ac) {
     // TODO: navigate to dashboard_screen.dart's remote view scoped to [ac.id].
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Remote for ${ac.deviceName} — TODO')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Remote for ${ac.deviceName} — TODO')));
   }
 
   @override
@@ -120,9 +115,7 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.floor.floorName),
-        actions: [
-          IconButton(icon: const Icon(Icons.add), onPressed: _openAddAc),
-        ],
+        actions: [IconButton(icon: const Icon(Icons.add), onPressed: _openAddAc)],
       ),
       body: Stack(
         children: [
@@ -142,35 +135,29 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
                     : _error != null
-                    ? Center(child: Text(_error!))
-                    : _acs.isEmpty
-                    ? const Center(
-                        child: Text('No AC devices on this floor yet'),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _load,
-                        child: ListView.separated(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          itemCount: _acs.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, i) => _AcTile(
-                            ac: _acs[i],
-                            onDelete: () =>
-                                setState(() => _deleteTargetId = _acs[i].id),
-                            onSettings: () => _onSettings(_acs[i]),
-                            onRemote: () => _onRemote(_acs[i]),
-                          ),
-                        ),
-                      ),
+                        ? Center(child: Text(_error!))
+                        : _acs.isEmpty
+                            ? const Center(child: Text('No AC devices on this floor yet'))
+                            : RefreshIndicator(
+                                onRefresh: _load,
+                                child: ListView.separated(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  itemCount: _acs.length,
+                                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                                  itemBuilder: (context, i) => _AcTile(
+                                    ac: _acs[i],
+                                    onDelete: () => setState(() => _deleteTargetId = _acs[i].id),
+                                    onSettings: () => _onSettings(_acs[i]),
+                                    onRemote: () => _onRemote(_acs[i]),
+                                  ),
+                                ),
+                              ),
               ),
             ],
           ),
           if (_deleteTargetId != null)
             _DeleteAcSheet(
-              deviceName: _acs
-                  .firstWhere((a) => a.id == _deleteTargetId)
-                  .deviceName,
+              deviceName: _acs.firstWhere((a) => a.id == _deleteTargetId).deviceName,
               onCancel: () => setState(() => _deleteTargetId = null),
               onConfirm: () => _doDelete(_deleteTargetId!),
             ),
@@ -214,20 +201,11 @@ class _AcTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      ac.deviceName,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
+                    Text(ac.deviceName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
                     const SizedBox(height: 2),
                     Text(
                       '${ac.brand} · ${ac.model}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: theme.colorScheme.outline,
-                      ),
+                      style: TextStyle(fontSize: 12, color: theme.colorScheme.outline),
                     ),
                   ],
                 ),
@@ -238,9 +216,7 @@ class _AcTile extends StatelessWidget {
                   border: Border.all(
                     color: !hasSettings
                         ? theme.colorScheme.outline
-                        : (isOn
-                              ? theme.colorScheme.onSurface
-                              : theme.dividerColor),
+                        : (isOn ? theme.colorScheme.onSurface : theme.dividerColor),
                     width: 2,
                   ),
                   borderRadius: BorderRadius.circular(8),
@@ -251,9 +227,7 @@ class _AcTile extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0.5,
-                    color: !hasSettings
-                        ? theme.colorScheme.outline
-                        : (isOn ? null : theme.colorScheme.outline),
+                    color: !hasSettings ? theme.colorScheme.outline : (isOn ? null : theme.colorScheme.outline),
                   ),
                 ),
               ),
@@ -262,18 +236,11 @@ class _AcTile extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              Icon(
-                Icons.thermostat,
-                size: 13,
-                color: theme.colorScheme.outline,
-              ),
+              Icon(Icons.thermostat, size: 13, color: theme.colorScheme.outline),
               const SizedBox(width: 6),
               Text(
                 ac.temperature != null ? '${ac.temperature}°C' : '—',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
               ),
             ],
           ),
@@ -285,26 +252,17 @@ class _AcTile extends StatelessWidget {
                 onPressed: onDelete,
                 style: IconButton.styleFrom(
                   side: BorderSide(color: theme.dividerColor, width: 2),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
-                  ),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
                 ),
               ),
               const SizedBox(width: 8),
-              OutlineBtn(
-                label: 'Settings',
-                icon: const Icon(Icons.settings, size: 14),
-                onPressed: onSettings,
-              ),
+              OutlineBtn(label: 'Settings', icon: const Icon(Icons.settings, size: 14), onPressed: onSettings),
               const SizedBox(width: 8),
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: onRemote,
                   icon: const Icon(Icons.podcasts, size: 14),
-                  label: const Text(
-                    'REMOTE',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-                  ),
+                  label: const Text('REMOTE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
                 ),
               ),
             ],
@@ -316,11 +274,7 @@ class _AcTile extends StatelessWidget {
 }
 
 class _DeleteAcSheet extends StatelessWidget {
-  const _DeleteAcSheet({
-    required this.deviceName,
-    required this.onCancel,
-    required this.onConfirm,
-  });
+  const _DeleteAcSheet({required this.deviceName, required this.onCancel, required this.onConfirm});
 
   final String deviceName;
   final VoidCallback onCancel;
@@ -338,35 +292,18 @@ class _DeleteAcSheet extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'Remove "$deviceName"?',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
+                Text('Remove "$deviceName"?',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 8),
-                const Text(
-                  'This AC will be permanently removed from this floor.',
-                  textAlign: TextAlign.center,
-                ),
+                const Text('This AC will be permanently removed from this floor.',
+                    textAlign: TextAlign.center),
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: onCancel,
-                        child: const Text('Cancel'),
-                      ),
-                    ),
+                    Expanded(child: OutlinedButton(onPressed: onCancel, child: const Text('Cancel'))),
                     const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton(
-                        onPressed: onConfirm,
-                        child: const Text('Delete'),
-                      ),
-                    ),
+                    Expanded(child: ElevatedButton(onPressed: onConfirm, child: const Text('Delete'))),
                   ],
                 ),
               ],
