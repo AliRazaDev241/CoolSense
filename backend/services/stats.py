@@ -13,7 +13,8 @@ def get_available_filters(building_id: int, db: Session) -> List[str]:
 
     earliest = (
         db.query(func.min(models.SensorReading.timestamp))
-        .filter(models.SensorReading.ac_id.in_(ac_ids))
+        .join(models.Device, models.SensorReading.device_id == models.Device.id)
+        .filter(models.Device.ac_id.in_(ac_ids))
         .scalar()
     )
     if earliest is None:
@@ -51,8 +52,9 @@ def get_summary(building_id: int, filter: str, db: Session) -> dict:
 
     total_power_usage = (
         db.query(func.sum(models.SensorReading.power_usage))
+        .join(models.Device, models.SensorReading.device_id == models.Device.id)
         .filter(
-            models.SensorReading.ac_id.in_(ac_ids),
+            models.Device.ac_id.in_(ac_ids),
             models.SensorReading.timestamp >= start,
             models.SensorReading.timestamp <= end,
         )
@@ -123,8 +125,9 @@ def get_trend(building_id: int, filter: str, db: Session) -> List[dict]:
 
     readings = (
         db.query(models.SensorReading.timestamp, models.SensorReading.power_usage)
+        .join(models.Device, models.SensorReading.device_id == models.Device.id)
         .filter(
-            models.SensorReading.ac_id.in_(ac_ids),
+            models.Device.ac_id.in_(ac_ids),
             models.SensorReading.timestamp >= overall_start,
             models.SensorReading.timestamp < now,
         )
@@ -148,7 +151,8 @@ def get_by_floor(building_id: int, filter: str, db: Session) -> dict:
     rows = (
         db.query(models.Floor.floor_name, func.sum(models.SensorReading.power_usage).label("total"))
         .join(models.AC, models.AC.floor_id == models.Floor.id)
-        .join(models.SensorReading, models.SensorReading.ac_id == models.AC.id)
+        .join(models.Device, models.Device.ac_id == models.AC.id)
+        .join(models.SensorReading, models.SensorReading.device_id == models.Device.id)
         .filter(
             models.Floor.building_id == building_id,
             models.SensorReading.timestamp >= start,
@@ -177,8 +181,9 @@ def get_by_hour(building_id: int, filter: str, db: Session) -> List[dict]:
 
     readings = (
         db.query(models.SensorReading.timestamp, models.SensorReading.power_usage)
+        .join(models.Device, models.SensorReading.device_id == models.Device.id)
         .filter(
-            models.SensorReading.ac_id.in_(ac_ids),
+            models.Device.ac_id.in_(ac_ids),
             models.SensorReading.timestamp >= start,
             models.SensorReading.timestamp <= end,
         )
@@ -250,8 +255,9 @@ def get_comparison(building_id: int, filter: str, db: Session) -> List[dict]:
 
     readings = (
         db.query(models.SensorReading.timestamp, models.SensorReading.power_usage)
+        .join(models.Device, models.SensorReading.device_id == models.Device.id)
         .filter(
-            models.SensorReading.ac_id.in_(ac_ids),
+            models.Device.ac_id.in_(ac_ids),
             models.SensorReading.timestamp >= overall_start,
             models.SensorReading.timestamp <= now,
         )

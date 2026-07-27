@@ -2,13 +2,6 @@
 ///
 /// Thin wrapper over the 6 /stats/* endpoints. All require the caller to be
 /// a Manager of the building (api.md: "Tier: Manager only").
-///
-/// ASSUMPTION (I don't have api_client.dart's exact signature): this
-/// assumes `ApiClient` exposes
-///   Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? queryParameters})
-/// returning the already-decoded JSON body. If your ApiClient's method is
-/// named differently (e.g. `dio.get` directly, or returns a `Response`),
-/// adjust the 6 call sites below — the parsing logic itself doesn't change.
 
 import '../../../core/network/api_client.dart';
 import '../domain/stats_models.dart';
@@ -71,12 +64,8 @@ class StatsApi {
       '/stats/comparison',
       queryParameters: {'building_id': buildingId, 'filter': filter.apiValue},
     );
-    final comparisons =
-        (json['comparisons'] as List).cast<Map<String, dynamic>>();
+    final comparisons = (json['comparisons'] as List)
+        .cast<Map<String, dynamic>>();
     return comparisons.map(ComparisonPoint.fromJson).toList();
   }
-
-  // TODO(backend): no endpoint exists yet for a "Top Consumers" per-AC
-  // power ranking. The mockup's Top Consumers card has no method here —
-  // stats_screen.dart hides that section entirely until this is added.
 }
