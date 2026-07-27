@@ -212,7 +212,7 @@ Future<void> debugRawLoginTest() async {
       'http://127.0.0.1:8000/auth/login',
       data: {
         'email': 'manager567@gmail.com',
-        'password': 'REPLACE_WITH_ACTUAL_PASSWORD',
+        'password': 'MgRpass123!',
       },
     );
     debugPrint('RAW: got response! ${response.statusCode}');
