@@ -42,10 +42,10 @@ class ApiClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final token = await _jwtStorage.getToken();
-          if (token != null) {
-            options.headers[ApiConstants.authTokenHeader] = token.bearerHeader;
-          }
+          // final token = await _jwtStorage.getToken();
+          // if (token != null) {
+          //   options.headers[ApiConstants.authTokenHeader] = token.bearerHeader;
+          // }
           handler.next(options);
         },
         onError: (error, handler) {
