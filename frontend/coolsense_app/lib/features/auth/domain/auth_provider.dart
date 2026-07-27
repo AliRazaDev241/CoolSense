@@ -109,18 +109,22 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
+      debugPrint('AUTH: calling login...');
       final result = await call();
+      debugPrint('AUTH: login returned, saving token...');
       user = result.user;
       await _jwtStorage.saveToken(result.token);
+      debugPrint('AUTH: token saved, saving user...');
       await _jwtStorage.saveUser(result.user);
+      debugPrint('AUTH: user saved, status=authenticated');
       status = AuthStatus.authenticated;
-
-      // resolveSession replaces the old buildingId-only branch here —
-      // it handles admin/technician/manager/member/no-building in one
-      // place via GET /auth/me, instead of only checking user.buildingId.
+      debugPrint('AUTH: calling resolveSession...');
       await resolveSession();
+      debugPrint('AUTH: resolveSession done');
       return true;
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('AUTH: EXCEPTION: $e');
+      debugPrint('$st');
       errorMessage = e.toString();
       status = AuthStatus.unauthenticated;
       return false;
