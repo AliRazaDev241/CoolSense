@@ -406,6 +406,7 @@ class _TrendCard extends StatelessWidget {
                               FlSpot(i.toDouble(), points[i].value),
                           ],
                           isCurved: true,
+                          preventCurveOvershooting: true,
                           color: theme.colorScheme.primary,
                           barWidth: 2.5,
                           dotData: const FlDotData(show: true),
