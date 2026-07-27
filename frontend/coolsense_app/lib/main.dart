@@ -22,6 +22,8 @@ import 'features/members/data/member_api.dart';
 import 'features/schedule/data/schedule_api.dart';
 import 'features/stats/data/stats_api.dart';
 import 'shared/ui/top_bar_actions.dart';
+import 'features/technician/data/technician_service.dart';
+import 'features/technician/domain/technician_provider.dart';
 
 void main() {
   runApp(const CoolSenseApp());
@@ -75,6 +77,12 @@ class CoolSenseApp extends StatelessWidget {
         ),
         Provider<ScheduleApi>(
           create: (context) => ScheduleApi(context.read<ApiClient>()),
+        ),
+        Provider<TechnicianService>(
+          create: (ctx) => TechnicianService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<TechnicianProvider>(
+          create: (ctx) => TechnicianProvider(technicianService: ctx.read<TechnicianService>()),
         ),
         ChangeNotifierProvider<AuthProvider>(
           create: (context) {
@@ -156,3 +164,4 @@ class _SplashScreen extends StatelessWidget {
     );
   }
 }
+

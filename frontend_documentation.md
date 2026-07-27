@@ -21,6 +21,10 @@ lib/
   shared/
     ui/                         # was shared/widgets — renamed per new structure
       primitives.dart           # WireInput, PrimaryBtn, OutlineBtn, DropdownInput
+      card.dart
+      day_chip.dart
+      top_bar_actions.dart
+      status_toggle_btn.dart
       top_bar.dart              # CoolSenseTopBar: hamburger/back, title, theme toggle, bell
       bottom_nav.dart           # CoolSenseBottomNav: role-filtered tabs
       side_bar.dart             # AppSidebar: logout-only drawer (your current name — keep it)

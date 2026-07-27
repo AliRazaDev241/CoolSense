@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-
+import 'package:provider/provider.dart';
 import '../../../shared/ui/bottom_nav.dart';
 import '../../../shared/ui/side_bar.dart';
 import '../../../shared/ui/top_bar.dart';
-
+import '../../../shared/ui/top_bar_actions.dart';
+import '../../technician/presentation/technician_list_screen.dart';
 /// Admin equivalent of BuildingShell: wraps every admin bottom-nav
 /// destination in the same chrome (top bar, bottom nav, sidebar) and
 /// swaps just the body by active tab.
@@ -12,7 +13,9 @@ import '../../../shared/ui/top_bar.dart';
 /// have no building context (see AuthProvider.skipsBuildingContext), so
 /// unlike BuildingShell there's no isManager guard/role logic needed here.
 ///
-/// All four tabs are placeholders until features/admin/* is built.
+/// Reads TopBarActionsController so a tab body (e.g. TechnicianListScreen)
+/// can register a "+" action on the persistent top bar without owning
+/// its own AppBar — see shared/ui/top_bar_actions.dart.
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key});
 
@@ -33,7 +36,7 @@ class _AdminShellState extends State<AdminShell> {
   Widget _buildBody() {
     switch (_activeTab) {
       case AdminTab.technicians:
-        return const _ComingSoon(label: 'Technicians');
+        return const TechnicianListScreen();
       case AdminTab.devices:
         return const _ComingSoon(label: 'Devices');
       case AdminTab.logs:
@@ -43,15 +46,25 @@ class _AdminShellState extends State<AdminShell> {
     }
   }
 
+  void _onNav(AdminTab tab) {
+    context.read<TopBarActionsController>().clear();
+    setState(() => _activeTab = tab);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final topBarActions = context.watch<TopBarActionsController>();
+
     return Scaffold(
-      appBar: CoolSenseTopBar(title: _titles[_activeTab]!),
+      appBar: CoolSenseTopBar(
+        title: _titles[_activeTab]!,
+        onAddTap: topBarActions.onAddTap,
+      ),
       drawer: const AppSidebar(),
       body: _buildBody(),
       bottomNavigationBar: CoolSenseAdminBottomNav(
         active: _activeTab,
-        onNav: (tab) => setState(() => _activeTab = tab),
+        onNav: _onNav,
       ),
     );
   }
