@@ -49,11 +49,12 @@ class _CreateBuildingScreenState extends State<CreateBuildingScreen> {
         city: _cityController.text.trim(),
         country: _countryController.text.trim(),
       );
-      await auth.markOnboardingComplete();
-      await auth.setActiveBuilding(building.id);
+      final ok = await auth.completeOnboarding(building.id);
+      if (!ok) {
+        setState(() => _error = auth.errorMessage ?? 'Failed to finish setup');
+        return;
+      }
       if (mounted) {
-        // Pop back to AuthGate's root route so it can rebuild to the
-        // dashboard shell now that needsOnboarding is false.
         Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } catch (e) {
@@ -104,13 +105,19 @@ class _CreateBuildingScreenState extends State<CreateBuildingScreen> {
                   children: [
                     const Text(
                       'Create Your Building',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Fill in your building information to start managing '
                       'Smart AC devices.',
-                      style: TextStyle(fontSize: 14, color: theme.colorScheme.outline),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: theme.colorScheme.outline,
+                      ),
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     DropdownInput(
@@ -120,7 +127,10 @@ class _CreateBuildingScreenState extends State<CreateBuildingScreen> {
                       onChanged: (v) => setState(() => _type = v),
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    WireInput(label: 'Building Name', controller: _nameController),
+                    WireInput(
+                      label: 'Building Name',
+                      controller: _nameController,
+                    ),
                     const SizedBox(height: AppSpacing.md),
                     WireInput(label: 'Address', controller: _addressController),
                     const SizedBox(height: AppSpacing.md),
@@ -131,7 +141,10 @@ class _CreateBuildingScreenState extends State<CreateBuildingScreen> {
                       const SizedBox(height: AppSpacing.md),
                       Text(
                         _error!,
-                        style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
+                        style: TextStyle(
+                          color: theme.colorScheme.error,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                     const SizedBox(height: AppSpacing.lg),

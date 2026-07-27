@@ -1,4 +1,4 @@
-# Codebase Audit Report
+w# Codebase Audit Report
 
 ## 1. Missing `outside_temperature` in SensorReading model
 - **Category:** [doc-drift] / [code-bug]

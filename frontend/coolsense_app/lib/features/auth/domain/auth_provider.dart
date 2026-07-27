@@ -22,9 +22,9 @@ class AuthProvider extends ChangeNotifier {
     required AuthService authService,
     required BuildingApi buildingApi,
     required JwtStorage jwtStorage,
-  })  : _authService = authService,
-        _buildingApi = buildingApi,
-        _jwtStorage = jwtStorage;
+  }) : _authService = authService,
+       _buildingApi = buildingApi,
+       _jwtStorage = jwtStorage;
 
   final AuthService _authService;
   final BuildingApi _buildingApi;
@@ -47,7 +47,9 @@ class AuthProvider extends ChangeNotifier {
 
   bool get isAuthenticated => status == AuthStatus.authenticated;
   bool get needsOnboarding =>
-      isAuthenticated && !skipsBuildingContext && (user?.onboardingCompleted != true);
+      isAuthenticated &&
+      !skipsBuildingContext &&
+      (user?.onboardingCompleted != true);
   bool get hasActiveBuilding => activeBuildingId != null && role != null;
   bool get isManager => role?.isManager ?? false;
 
@@ -63,45 +65,45 @@ class AuthProvider extends ChangeNotifier {
   /// restore a previous session from secure storage without hitting the
   /// network.
   Future<void> restoreSession() async {
-    final token = await _jwtStorage.getToken();
-    final storedUser = await _jwtStorage.getUser();
+    try {
+      final token = await _jwtStorage.getToken();
+      final storedUser = await _jwtStorage.getUser();
 
-    if (token == null || storedUser == null) {
+      if (token == null || storedUser == null) {
+        status = AuthStatus.unauthenticated;
+        notifyListeners();
+        return;
+      }
+
+      user = storedUser;
+      activeBuildingId = await _jwtStorage.getActiveBuildingId();
+      role = await _jwtStorage.getRole();
+      status = AuthStatus.authenticated;
+      notifyListeners();
+
+      await resolveSession();
+    } catch (_) {
       status = AuthStatus.unauthenticated;
       notifyListeners();
-      return;
     }
-
-    user = storedUser;
-    activeBuildingId = await _jwtStorage.getActiveBuildingId();
-    role = await _jwtStorage.getRole();
-    status = AuthStatus.authenticated;
-    notifyListeners();
-
-    // Re-resolve tier/building context from the server on every app
-    // launch rather than trusting cached role alone — cheap call, and
-    // catches server-side role changes (e.g. promoted to manager).
-    await resolveSession();
   }
 
   Future<bool> login({required String email, required String password}) =>
-      _runAuthCall(() => _authService.login(
-            email: email,
-            password: password,
-          ));
+      _runAuthCall(() => _authService.login(email: email, password: password));
 
   Future<bool> register({
     required String username,
     required String email,
     required String password,
     required String confirmPassword,
-  }) =>
-      _runAuthCall(() => _authService.register(
-            username: username,
-            email: email,
-            password: password,
-            confirmPassword: confirmPassword,
-          ));
+  }) => _runAuthCall(
+    () => _authService.register(
+      username: username,
+      email: email,
+      password: password,
+      confirmPassword: confirmPassword,
+    ),
+  );
 
   Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
     isLoading = true;
@@ -161,9 +163,10 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  /// Call after onboarding (create/join building) succeeds, or after
-  /// picking a building to make active. Fetches and caches the role for
-  /// that building.
+  /// Call after picking a building to make active when onboarding is
+  /// already complete (e.g. resolveSession restoring an existing
+  /// member/manager). For the create/join-building onboarding flows,
+  /// use completeOnboarding() instead — it avoids a two-notify race.
   Future<bool> setActiveBuilding(int buildingId) async {
     isLoading = true;
     errorMessage = null;
@@ -185,10 +188,55 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Call after onboarding (create/join building) succeeds. Does
+  /// EVERYTHING atomically — marks onboarding complete, fetches/caches
+  /// the role for the new building, and syncs `tier` — behind a single
+  /// notifyListeners(). This replaces calling markOnboardingComplete()
+  /// then setActiveBuilding() as two separate awaited calls: that left
+  /// a real gap (setActiveBuilding does a network call) where AuthGate
+  /// could rebuild with onboardingCompleted=true but
+  /// activeBuildingId/role still null — which falls straight through
+  /// to DashboardShell and crashes on `activeBuildingId!`.
+  Future<bool> completeOnboarding(int buildingId) async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final fetchedRole = await _buildingApi.fetchMyRole(buildingId);
+
+      activeBuildingId = buildingId;
+      role = fetchedRole;
+      // 'manager' | 'member' — same vocabulary /auth/me uses for tier on
+      // building-scoped users, so this keeps tier in sync without a
+      // second round trip to getMe().
+      tier = fetchedRole.tier;
+      if (user != null) {
+        user = user!.copyWith(onboardingCompleted: true);
+      }
+
+      await _jwtStorage.saveActiveBuildingId(buildingId);
+      await _jwtStorage.saveRole(fetchedRole);
+      if (user != null) {
+        await _jwtStorage.saveUser(user!);
+      }
+      return true;
+    } catch (e) {
+      errorMessage = e.toString();
+      return false;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
   /// Call right after building create/join succeeds — the backend flips
   /// onboarding_completed=true as a side effect of that call (see
   /// services/building.py), but our cached User won't reflect it until
   /// next login, so update it locally too.
+  ///
+  /// NOTE: superseded by completeOnboarding() for the create/join-building
+  /// flows. Left in place in case anything else still calls it directly.
   Future<void> markOnboardingComplete() async {
     if (user == null) return;
     user = user!.copyWith(onboardingCompleted: true);
