@@ -31,6 +31,13 @@
     }
 
     Future<void> _handleRegister() async {
+      if (_usernameController.text.trim().isEmpty ||
+          _emailController.text.trim().isEmpty ||
+          _passwordController.text.isEmpty ||
+          _confirmPasswordController.text.isEmpty) {
+        setState(() => _localError = 'Please fill in all fields');
+        return;
+      }
       if (_passwordController.text != _confirmPasswordController.text) {
         setState(() => _localError = "Passwords don't match");
         return;

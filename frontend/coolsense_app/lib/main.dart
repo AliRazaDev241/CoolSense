@@ -38,7 +38,8 @@ Widget build(BuildContext context) {
       providers: [
         Provider<JwtStorage>(create: (_) => JwtStorage()),
         Provider<ApiClient>(
-          create: (context) => ApiClient(jwtStorage: context.read<JwtStorage>()),
+          create: (context) =>
+              ApiClient(jwtStorage: context.read<JwtStorage>()),
         ),
         Provider<AuthService>(
           create: (context) => AuthService(context.read<ApiClient>()),
@@ -49,9 +50,7 @@ Widget build(BuildContext context) {
         Provider<FloorApi>(
           create: (context) => FloorApi(context.read<ApiClient>()),
         ),
-        Provider<AcApi>(
-          create: (context) => AcApi(context.read<ApiClient>()),
-        ),
+        Provider<AcApi>(create: (context) => AcApi(context.read<ApiClient>())),
         Provider<GroupApi>(
           create: (context) => GroupApi(context.read<ApiClient>()),
         ),
@@ -67,7 +66,8 @@ Widget build(BuildContext context) {
           ),
         ),
         ChangeNotifierProvider<DashboardProvider>(
-          create: (context) => DashboardProvider(context.read<DashboardService>()),
+          create: (context) =>
+              DashboardProvider(context.read<DashboardService>()),
         ),
         Provider<MemberApi>(
           create: (context) => MemberApi(context.read<ApiClient>()),
@@ -116,17 +116,13 @@ Widget build(BuildContext context) {
   }
 }
 
-
 /// Decides which top-level flow to show based on AuthProvider state:
 /// unknown (restoring) -> splash, unauthenticated -> login,
 /// authenticated + needsOnboarding -> onboarding,
-/// authenticated + onboarded -> the dashboard shell (top bar + bottom nav + sidebar).
-///
-/// A user can only belong to one building, so there's no picker step —
-/// once onboarded, activeBuildingId/role should already be known. If
-/// they're not (e.g. fresh login on a new device with nothing cached),
-/// that's a gap: see TODO in AuthProvider.restoreSession/login — the
-/// backend doesn't currently return building_id from /auth/login.
+/// authenticated + onboarded but no resolved building -> onboarding
+/// (self-heal — see hasActiveBuilding check below),
+/// authenticated + onboarded + active building -> the dashboard shell
+/// (top bar + bottom nav + sidebar).
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
 
@@ -149,6 +145,14 @@ class AuthGate extends StatelessWidget {
         if (auth.needsOnboarding) {
           return const BuildingSelectionScreen();
         }
+        if (!auth.hasActiveBuilding) {
+          // Onboarded per the backend, but role/activeBuildingId never
+          // resolved (e.g. completeOnboarding's network call failed, or
+          // a stale/corrupt cache on restoreSession). Send back to
+          // onboarding instead of falling through to DashboardShell,
+          // which asserts activeBuildingId! non-null and would crash.
+          return const BuildingSelectionScreen();
+        }
         return const DashboardShell();
     }
   }
@@ -159,9 +163,6 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: CircularProgressIndicator()),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }
-

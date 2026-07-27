@@ -405,8 +405,7 @@ def populate_db():
 
     except Exception as e:
         db.rollback()
-        error_summary = str(e.orig) if hasattr(e, "orig") else str(e)
-        logger.error("Database population failed: %s", error_summary)
+        logger.error("Database population failed: %s", e)
         raise
 
     finally:
