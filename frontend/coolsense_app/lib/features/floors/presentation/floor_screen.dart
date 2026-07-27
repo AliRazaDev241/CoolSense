@@ -79,6 +79,11 @@ class _FloorScreenState extends State<FloorScreen> {
         _error = e.message;
         _loading = false;
       });
+    } catch (e) {
+      setState(() {
+        _error = 'Something went wrong: $e';
+        _loading = false;
+      });
     }
   }
 
@@ -114,9 +119,9 @@ class _FloorScreenState extends State<FloorScreen> {
     } on ApiException catch (e) {
       setState(() => _confirmDeleteFloorName = null);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     }
   }
@@ -126,15 +131,13 @@ class _FloorScreenState extends State<FloorScreen> {
     final totalAcs = _floors.fold<int>(0, (s, f) => s + f.metrics.totalAcs);
     final totalActive = _floors.fold<int>(0, (s, f) => s + f.metrics.activeAcs);
     final totalIdle = _floors.fold<int>(0, (s, f) => s + f.metrics.idleAcs);
-    final tempSamples =
-        _floors.where((f) => f.metrics.avgTemperature != null).toList();
+    final tempSamples = _floors
+        .where((f) => f.metrics.avgTemperature != null)
+        .toList();
     final avgTemp = tempSamples.isEmpty
         ? null
-        : tempSamples.fold<double>(
-              0,
-              (s, f) => s + f.metrics.avgTemperature!,
-            ) /
-            tempSamples.length;
+        : tempSamples.fold<double>(0, (s, f) => s + f.metrics.avgTemperature!) /
+              tempSamples.length;
 
     return Stack(
       children: [
@@ -154,54 +157,54 @@ class _FloorScreenState extends State<FloorScreen> {
               child: _loading
                   ? const Center(child: CircularProgressIndicator())
                   : _error != null
-                      ? Center(child: Text(_error!))
-                      : RefreshIndicator(
-                          onRefresh: _load,
-                          child: ListView(
-                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  ? Center(child: Text(_error!))
+                  : RefreshIndicator(
+                      onRefresh: _load,
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                        children: [
+                          GridView.count(
+                            crossAxisCount: 2,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            mainAxisSpacing: 12,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 1.6,
                             children: [
-                              GridView.count(
-                                crossAxisCount: 2,
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                mainAxisSpacing: 12,
-                                crossAxisSpacing: 12,
-                                childAspectRatio: 1.6,
-                                children: [
-                                  _StatCard(label: 'Total ACs', value: '$totalAcs'),
-                                  _StatCard(label: 'Active', value: '$totalActive'),
-                                  _StatCard(label: 'Idle', value: '$totalIdle'),
-                                  _StatCard(
-                                    label: 'Avg Temp',
-                                    value: avgTemp == null
-                                        ? '—'
-                                        : '${avgTemp.round()}°C',
-                                  ),
-                                ],
+                              _StatCard(label: 'Total ACs', value: '$totalAcs'),
+                              _StatCard(label: 'Active', value: '$totalActive'),
+                              _StatCard(label: 'Idle', value: '$totalIdle'),
+                              _StatCard(
+                                label: 'Avg Temp',
+                                value: avgTemp == null
+                                    ? '—'
+                                    : '${avgTemp.round()}°C',
                               ),
-                              const SizedBox(height: 20),
-                              if (_floors.isEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 32),
-                                  child: Center(child: Text('No floors yet')),
-                                )
-                              else
-                                ..._floors.map(
-                                  (f) => Padding(
-                                    padding: const EdgeInsets.only(bottom: 12),
-                                    child: _FloorTile(
-                                      data: f,
-                                      onTap: () => _openFloor(f.floor),
-                                      onDelete: () => setState(
-                                        () => _confirmDeleteFloorName =
-                                            f.floor.floorName,
-                                      ),
-                                    ),
-                                  ),
-                                ),
                             ],
                           ),
-                        ),
+                          const SizedBox(height: 20),
+                          if (_floors.isEmpty)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 32),
+                              child: Center(child: Text('No floors yet')),
+                            )
+                          else
+                            ..._floors.map(
+                              (f) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: _FloorTile(
+                                  data: f,
+                                  onTap: () => _openFloor(f.floor),
+                                  onDelete: () => setState(
+                                    () => _confirmDeleteFloorName =
+                                        f.floor.floorName,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
             ),
           ],
         ),
@@ -211,7 +214,9 @@ class _FloorScreenState extends State<FloorScreen> {
             onCancel: () => setState(() => _confirmDeleteFloorName = null),
             onConfirm: () => _doDelete(
               _floors
-                  .firstWhere((f) => f.floor.floorName == _confirmDeleteFloorName)
+                  .firstWhere(
+                    (f) => f.floor.floorName == _confirmDeleteFloorName,
+                  )
                   .floor,
             ),
           ),
@@ -244,7 +249,10 @@ class _StatCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(value, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w500)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w500),
+          ),
         ],
       ),
     );
@@ -252,7 +260,11 @@ class _StatCard extends StatelessWidget {
 }
 
 class _FloorTile extends StatelessWidget {
-  const _FloorTile({required this.data, required this.onTap, required this.onDelete});
+  const _FloorTile({
+    required this.data,
+    required this.onTap,
+    required this.onDelete,
+  });
 
   final FloorWithMetrics data;
   final VoidCallback onTap;
@@ -273,7 +285,10 @@ class _FloorTile extends StatelessWidget {
                   onTap: onTap,
                   child: Text(
                     data.floor.floorName,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
@@ -331,7 +346,10 @@ class _Chip extends StatelessWidget {
             Icon(icon, size: 11, color: theme.colorScheme.outline),
             const SizedBox(width: 4),
           ],
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+          ),
         ],
       ),
     );
@@ -361,18 +379,29 @@ class _DeleteFloorDialog extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Delete Floor', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
+              const Text(
+                'Delete Floor',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+              ),
               const SizedBox(height: 8),
-              Text('Remove $floorName and all its data? This also deletes every AC on it.'),
+              Text(
+                'Remove $floorName and all its data? This also deletes every AC on it.',
+              ),
               const SizedBox(height: 16),
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(onPressed: onCancel, child: const Text('CANCEL')),
+                    child: OutlinedButton(
+                      onPressed: onCancel,
+                      child: const Text('CANCEL'),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: ElevatedButton(onPressed: onConfirm, child: const Text('DELETE')),
+                    child: ElevatedButton(
+                      onPressed: onConfirm,
+                      child: const Text('DELETE'),
+                    ),
                   ),
                 ],
               ),

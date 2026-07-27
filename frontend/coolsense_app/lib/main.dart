@@ -111,8 +111,11 @@ class CoolSenseApp extends StatelessWidget {
 /// Decides which top-level flow to show based on AuthProvider state:
 /// unknown (restoring) -> splash, unauthenticated -> login,
 /// authenticated + needsOnboarding -> onboarding,
-/// authenticated + onboarded but no resolved building -> onboarding
-/// (self-heal — see hasActiveBuilding check below),
+/// authenticated + onboarded but resolution still in flight -> splash
+/// (avoids flashing onboarding on every login/register — see isLoading
+/// check below),
+/// authenticated + onboarded + resolution finished + no building ->
+/// onboarding (self-heal),
 /// authenticated + onboarded + active building -> the dashboard shell
 /// (top bar + bottom nav + sidebar).
 class AuthGate extends StatelessWidget {
@@ -138,11 +141,15 @@ class AuthGate extends StatelessWidget {
           return const BuildingSelectionScreen();
         }
         if (!auth.hasActiveBuilding) {
-          // Onboarded per the backend, but role/activeBuildingId never
-          // resolved (e.g. completeOnboarding's network call failed, or
-          // a stale/corrupt cache on restoreSession). Send back to
-          // onboarding instead of falling through to DashboardShell,
-          // which asserts activeBuildingId! non-null and would crash.
+          if (auth.isLoading) {
+            // resolveSession/setActiveBuilding is still resolving the
+            // building/role for this login — don't commit to onboarding
+            // on this transient gap, or every login briefly flashes it.
+            return const _SplashScreen();
+          }
+          // Resolution finished and there's genuinely no building —
+          // self-heal here instead of crashing DashboardShell on
+          // activeBuildingId!.
           return const BuildingSelectionScreen();
         }
         return const DashboardShell();
