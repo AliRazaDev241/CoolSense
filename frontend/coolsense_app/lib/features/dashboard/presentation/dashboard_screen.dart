@@ -61,6 +61,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Manager-only controls (add/delete group) are gated on role here and
+    // passed down as null for Members — FilterSection hides them entirely
+    // rather than just disabling, matching RBAC (Members can't manage groups).
+    final isManager = context.watch<AuthProvider>().isManager;
+
     return Consumer<DashboardProvider>(
       builder: (context, dash, _) {
         if (dash.isLoading && dash.floorsWithAcs.isEmpty) {
@@ -105,7 +110,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     groups: dash.groups,
                     selectedGroupIds: dash.selectedGroupIds,
                     onToggleGroup: (id) => dash.toggleGroup(id),
-                    onDeleteGroup: (id) => setState(() => _deleteGroupId = id),
+                    onDeleteGroup: isManager
+                        ? (id) => setState(() => _deleteGroupId = id)
+                        : null,
                     groupsOpen: _groupsOpen,
                     onGroupsOpenChanged: (v) => setState(() => _groupsOpen = v),
                     floorsWithAcs: dash.floorsWithAcs,
@@ -117,7 +124,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     onToggleAc: (id) => dash.toggleAc(id),
                     onSelectAllInFloor: (acIds) => dash.selectAllAcs(acIds),
                     onClearAll: () => dash.clearSelection(),
-                    onAddGroup: widget.onAddGroup,
+                    onAddGroup: isManager ? widget.onAddGroup : null,
                   ),
                 ],
               ),

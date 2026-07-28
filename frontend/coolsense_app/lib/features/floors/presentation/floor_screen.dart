@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../shared/ui/card.dart';
 import '../../../shared/ui/top_bar_actions.dart';
+import '../../auth/domain/auth_provider.dart';
 import '../data/ac_api.dart';
 import '../data/floor_api.dart';
 import '../data/floor_service.dart';
@@ -17,6 +18,10 @@ import 'add_floor_screen.dart';
 /// Tab body — lives inside dashboard_shell's persistent Scaffold/TopBar.
 /// Registers its own "+" action via TopBarActionsController rather than
 /// building its own AppBar (see top_bar_actions.dart).
+///
+/// Manager-only: the "+" top bar action and the per-floor delete icon are
+/// both gated on AuthProvider.isManager — Members can view floors/metrics
+/// but cannot create or delete floors (per RBAC).
 class FloorScreen extends StatefulWidget {
   const FloorScreen({super.key, required this.buildingId});
 
@@ -47,7 +52,10 @@ class _FloorScreenState extends State<FloorScreen> {
     // Defer until after first frame so context.read<TopBarActionsController>
     // isn't called during build of the parent.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<TopBarActionsController>().setAddAction(_openAddFloor);
+      final isManager = context.read<AuthProvider>().isManager;
+      context.read<TopBarActionsController>().setAddAction(
+        isManager ? _openAddFloor : null,
+      );
     });
 
     _load();
@@ -128,6 +136,8 @@ class _FloorScreenState extends State<FloorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isManager = context.watch<AuthProvider>().isManager;
+
     final totalAcs = _floors.fold<int>(0, (s, f) => s + f.metrics.totalAcs);
     final totalActive = _floors.fold<int>(0, (s, f) => s + f.metrics.activeAcs);
     final totalIdle = _floors.fold<int>(0, (s, f) => s + f.metrics.idleAcs);
@@ -195,10 +205,12 @@ class _FloorScreenState extends State<FloorScreen> {
                                 child: _FloorTile(
                                   data: f,
                                   onTap: () => _openFloor(f.floor),
-                                  onDelete: () => setState(
-                                    () => _confirmDeleteFloorName =
-                                        f.floor.floorName,
-                                  ),
+                                  onDelete: isManager
+                                      ? () => setState(
+                                          () => _confirmDeleteFloorName =
+                                              f.floor.floorName,
+                                        )
+                                      : null,
                                 ),
                               ),
                             ),
@@ -268,7 +280,7 @@ class _FloorTile extends StatelessWidget {
 
   final FloorWithMetrics data;
   final VoidCallback onTap;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete; // null = hide delete icon (Member)
 
   @override
   Widget build(BuildContext context) {
@@ -292,11 +304,12 @@ class _FloorTile extends StatelessWidget {
                   ),
                 ),
               ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline, size: 18),
-                onPressed: onDelete,
-                color: theme.colorScheme.outline,
-              ),
+              if (onDelete != null)
+                IconButton(
+                  icon: const Icon(Icons.delete_outline, size: 18),
+                  onPressed: onDelete,
+                  color: theme.colorScheme.outline,
+                ),
               IconButton(
                 icon: const Icon(Icons.chevron_right, size: 20),
                 onPressed: onTap,

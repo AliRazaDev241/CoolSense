@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../shared/ui/card.dart';
 import '../../../shared/ui/primitives.dart';
+import '../../auth/domain/auth_provider.dart';
 import '../data/ac_api.dart';
 import '../domain/ac.dart';
 import '../domain/floor.dart';
@@ -12,6 +14,10 @@ import 'add_ac_screen.dart';
 
 /// Pushed route — owns its Scaffold/TopBar (showBack: true, onAddTap
 /// wired directly since this isn't a shell tab, unlike FloorScreen).
+///
+/// Manager-only: the "+" AppBar action and the per-AC delete ("✕") button
+/// are both gated on AuthProvider.isManager — Members can view/settings/
+/// remote an AC but cannot register or remove one (per RBAC).
 ///
 /// TODO: `onSettings`/`onRemote` below just show a snackbar placeholder.
 /// Wiring these to the real ac_settings/dashboard remote screens needs
@@ -122,11 +128,14 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isManager = context.watch<AuthProvider>().isManager;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.floor.floorName),
         actions: [
-          IconButton(icon: const Icon(Icons.add), onPressed: _openAddAc),
+          if (isManager)
+            IconButton(icon: const Icon(Icons.add), onPressed: _openAddAc),
         ],
       ),
       body: Stack(
@@ -161,8 +170,11 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
                               const SizedBox(height: 12),
                           itemBuilder: (context, i) => _AcTile(
                             ac: _acs[i],
-                            onDelete: () =>
-                                setState(() => _deleteTargetId = _acs[i].id),
+                            onDelete: isManager
+                                ? () => setState(
+                                    () => _deleteTargetId = _acs[i].id,
+                                  )
+                                : null,
                             onSettings: () => _onSettings(_acs[i]),
                             onRemote: () => _onRemote(_acs[i]),
                           ),
@@ -194,7 +206,7 @@ class _AcTile extends StatelessWidget {
   });
 
   final Ac ac;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete; // null = hide delete button (Member)
   final VoidCallback onSettings;
   final VoidCallback onRemote;
 
@@ -285,17 +297,19 @@ class _AcTile extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              IconButton(
-                icon: const Icon(Icons.close, size: 15),
-                onPressed: onDelete,
-                style: IconButton.styleFrom(
-                  side: BorderSide(color: theme.dividerColor, width: 2),
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
+              if (onDelete != null) ...[
+                IconButton(
+                  icon: const Icon(Icons.close, size: 15),
+                  onPressed: onDelete,
+                  style: IconButton.styleFrom(
+                    side: BorderSide(color: theme.dividerColor, width: 2),
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               OutlineBtn(
                 label: 'Settings',
                 icon: const Icon(Icons.settings, size: 14),

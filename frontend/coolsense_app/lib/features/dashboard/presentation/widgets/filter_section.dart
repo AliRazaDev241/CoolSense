@@ -9,6 +9,10 @@ import '../../domain/group.dart';
 /// a Groups accordion (with delete-per-group), a Floors accordion whose
 /// each floor expands to a checkbox list of its ACs, a select-all/clear-all
 /// row, and the "Add Group" entry point.
+///
+/// onDeleteGroup / onAddGroup are nullable: pass null for non-managers to
+/// hide the delete icon and "+ Add Group" button entirely (Member role
+/// cannot manage groups per RBAC).
 class FilterSection extends StatelessWidget {
   const FilterSection({
     super.key,
@@ -33,7 +37,7 @@ class FilterSection extends StatelessWidget {
   final List<AcGroup> groups;
   final Set<int> selectedGroupIds;
   final ValueChanged<int> onToggleGroup;
-  final ValueChanged<int> onDeleteGroup;
+  final ValueChanged<int>? onDeleteGroup; // null = hide delete icon (Member)
   final bool groupsOpen;
   final ValueChanged<bool> onGroupsOpenChanged;
 
@@ -47,9 +51,10 @@ class FilterSection extends StatelessWidget {
   final ValueChanged<int> onToggleAc;
   final ValueChanged<List<int>> onSelectAllInFloor;
   final VoidCallback onClearAll;
-  final VoidCallback onAddGroup;
+  final VoidCallback? onAddGroup; // null = hide "+ Add Group" (Member)
 
-  bool get _hasSelection => selectedGroupIds.isNotEmpty || selectedAcIds.isNotEmpty;
+  bool get _hasSelection =>
+      selectedGroupIds.isNotEmpty || selectedAcIds.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -70,7 +75,10 @@ class FilterSection extends StatelessWidget {
                 ),
               ),
               if (_hasSelection)
-                TextButton(onPressed: onClearAll, child: const Text('Clear All')),
+                TextButton(
+                  onPressed: onClearAll,
+                  child: const Text('Clear All'),
+                ),
             ],
           ),
           const SizedBox(height: 8),
@@ -88,8 +96,13 @@ class FilterSection extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Groups', style: TextStyle(fontWeight: FontWeight.w600)),
-                        Icon(groupsOpen ? Icons.expand_less : Icons.expand_more),
+                        const Text(
+                          'Groups',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Icon(
+                          groupsOpen ? Icons.expand_less : Icons.expand_more,
+                        ),
                       ],
                     ),
                   ),
@@ -110,7 +123,9 @@ class FilterSection extends StatelessWidget {
                                     child: Row(
                                       children: [
                                         AppCheckbox(
-                                          checked: selectedGroupIds.contains(g.id),
+                                          checked: selectedGroupIds.contains(
+                                            g.id,
+                                          ),
                                           onToggle: () => onToggleGroup(g.id),
                                         ),
                                         const SizedBox(width: 10),
@@ -119,10 +134,14 @@ class FilterSection extends StatelessWidget {
                                     ),
                                   ),
                                 ),
-                                IconButton(
-                                  icon: const Icon(Icons.delete_outline, size: 18),
-                                  onPressed: () => onDeleteGroup(g.id),
-                                ),
+                                if (onDeleteGroup != null)
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      size: 18,
+                                    ),
+                                    onPressed: () => onDeleteGroup!(g.id),
+                                  ),
                               ],
                             ),
                           ),
@@ -131,13 +150,14 @@ class FilterSection extends StatelessWidget {
                             padding: EdgeInsets.symmetric(vertical: 8),
                             child: Text('No groups yet'),
                           ),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton(
-                            onPressed: onAddGroup,
-                            child: const Text('+ Add Group'),
+                        if (onAddGroup != null)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: TextButton(
+                              onPressed: onAddGroup,
+                              child: const Text('+ Add Group'),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -159,8 +179,13 @@ class FilterSection extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Floors', style: TextStyle(fontWeight: FontWeight.w600)),
-                        Icon(floorsOpen ? Icons.expand_less : Icons.expand_more),
+                        const Text(
+                          'Floors',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Icon(
+                          floorsOpen ? Icons.expand_less : Icons.expand_more,
+                        ),
                       ],
                     ),
                   ),
@@ -174,7 +199,8 @@ class FilterSection extends StatelessWidget {
                           _FloorTile(
                             floorWithAcs: fw,
                             expanded: expandedFloorIds.contains(fw.floor.id),
-                            onToggleExpanded: () => onToggleFloorExpanded(fw.floor.id),
+                            onToggleExpanded: () =>
+                                onToggleFloorExpanded(fw.floor.id),
                             selectedAcIds: selectedAcIds,
                             onToggleAc: onToggleAc,
                             onSelectAllInFloor: onSelectAllInFloor,
@@ -229,8 +255,14 @@ class _FloorTile extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(floorWithAcs.floor.floorName, style: const TextStyle(fontSize: 15)),
-                Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 18),
+                Text(
+                  floorWithAcs.floor.floorName,
+                  style: const TextStyle(fontSize: 15),
+                ),
+                Icon(
+                  expanded ? Icons.expand_less : Icons.expand_more,
+                  size: 18,
+                ),
               ],
             ),
           ),
@@ -245,7 +277,10 @@ class _FloorTile extends StatelessWidget {
                   onToggle: () => onSelectAllInFloor(acIds),
                 ),
                 const SizedBox(width: 10),
-                const Text('Select All ACs', style: TextStyle(fontWeight: FontWeight.w500)),
+                const Text(
+                  'Select All ACs',
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                ),
               ],
             ),
           ),

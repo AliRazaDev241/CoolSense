@@ -35,7 +35,11 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
     super.initState();
     _load();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<TopBarActionsController>().setAddAction(_openAdd);
+      if (!mounted) return;
+      final isManager = context.read<AuthProvider>().isManager;
+      context.read<TopBarActionsController>().setAddAction(
+        isManager ? _openAdd : null,
+      );
     });
   }
 
@@ -80,7 +84,8 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
   /// exactly, a single AC's name if there's just one, else a count.
   String _assignLabel(Schedule s) {
     final allAcIds = {
-      for (final f in _floorsWithAcs) for (final ac in f.acs) ac.id,
+      for (final f in _floorsWithAcs)
+        for (final ac in f.acs) ac.id,
     };
     final ids = s.acIds.toSet();
 
@@ -109,7 +114,12 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
     return '${ids.length} AC${ids.length == 1 ? '' : 's'}';
   }
 
-  Future<void> _toggleField(Schedule s, {bool? power, bool? eco, bool? active}) async {
+  Future<void> _toggleField(
+    Schedule s, {
+    bool? power,
+    bool? eco,
+    bool? active,
+  }) async {
     final scheduleApi = context.read<ScheduleApi>();
     final req = ScheduleWriteRequest(
       acIds: s.acIds,
@@ -128,12 +138,15 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
       final updated = await scheduleApi.updateSchedule(s.id, req);
       setState(() {
         _schedules = [
-          for (final x in _schedules) if (x.id == s.id) updated else x,
+          for (final x in _schedules)
+            if (x.id == s.id) updated else x,
         ];
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Update failed: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Update failed: $e')));
       }
     }
   }
@@ -147,7 +160,9 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
       });
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Delete failed: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Delete failed: $e')));
       }
     }
   }
@@ -155,10 +170,8 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
   Future<void> _openAdd() async {
     final changed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => AddScheduleScreen(
-          floorsWithAcs: _floorsWithAcs,
-          groups: _groups,
-        ),
+        builder: (_) =>
+            AddScheduleScreen(floorsWithAcs: _floorsWithAcs, groups: _groups),
       ),
     );
     if (changed == true) _load();
@@ -205,13 +218,18 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('No schedules found', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text(
+              'No schedules found',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             SizedBox(height: 4),
             Text('Add a new one to get started.'),
           ],
         ),
       );
     }
+
+    final isManager = context.watch<AuthProvider>().isManager;
 
     return RefreshIndicator(
       onRefresh: _load,
@@ -223,8 +241,11 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
           schedule: _schedules[i],
           assignLabel: _assignLabel(_schedules[i]),
           confirmingDelete: _confirmingDeleteId == _schedules[i].id,
-          onEdit: () => _openEdit(_schedules[i]),
-          onDeleteRequest: () => setState(() => _confirmingDeleteId = _schedules[i].id),
+          isManager: isManager,
+          onEdit: isManager ? () => _openEdit(_schedules[i]) : null,
+          onDeleteRequest: isManager
+              ? () => setState(() => _confirmingDeleteId = _schedules[i].id)
+              : null,
           onDeleteCancel: () => setState(() => _confirmingDeleteId = null),
           onDeleteConfirm: () => _delete(_schedules[i].id),
           onTogglePower: (v) => _toggleField(_schedules[i], power: v),
@@ -241,6 +262,7 @@ class _ScheduleCard extends StatelessWidget {
     required this.schedule,
     required this.assignLabel,
     required this.confirmingDelete,
+    required this.isManager,
     required this.onEdit,
     required this.onDeleteRequest,
     required this.onDeleteCancel,
@@ -253,8 +275,9 @@ class _ScheduleCard extends StatelessWidget {
   final Schedule schedule;
   final String assignLabel;
   final bool confirmingDelete;
-  final VoidCallback onEdit;
-  final VoidCallback onDeleteRequest;
+  final bool isManager;
+  final VoidCallback? onEdit; // null = hide Edit (Member)
+  final VoidCallback? onDeleteRequest; // null = hide Delete (Member)
   final VoidCallback onDeleteCancel;
   final VoidCallback onDeleteConfirm;
   final ValueChanged<bool> onTogglePower;
@@ -266,7 +289,9 @@ class _ScheduleCard extends StatelessWidget {
     final theme = Theme.of(context);
     final s = schedule;
     final days = s.daysAsBoolList;
-    final start = ScheduleTimeUtils.display(ScheduleTimeUtils.fromApi(s.startTime));
+    final start = ScheduleTimeUtils.display(
+      ScheduleTimeUtils.fromApi(s.startTime),
+    );
     final end = ScheduleTimeUtils.display(ScheduleTimeUtils.fromApi(s.endTime));
 
     return AppCard(
@@ -280,16 +305,30 @@ class _ScheduleCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(s.scheduleName, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                    Text(
+                      s.scheduleName,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(assignLabel, style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant)),
+                    Text(
+                      assignLabel,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: s.isActive ? theme.colorScheme.primary : theme.colorScheme.surfaceContainerHigh,
+                  color: s.isActive
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.surfaceContainerHigh,
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text(
@@ -297,54 +336,127 @@ class _ScheduleCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
-                    color: s.isActive ? theme.colorScheme.onPrimary : theme.colorScheme.onSurfaceVariant,
+                    color: s.isActive
+                        ? theme.colorScheme.onPrimary
+                        : theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(children: [for (var i = 0; i < 7; i++) ...[DayChip(day: _dayLetters[i], active: days[i]), const SizedBox(width: 4)]]),
-          const SizedBox(height: AppSpacing.sm),
-          Row(children: [
-            Expanded(child: _StatBox(label: 'Start', value: start)),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: _StatBox(label: 'End', value: end)),
-          ]),
-          const SizedBox(height: AppSpacing.sm),
-          Row(children: [
-            Expanded(child: _StatBox(label: 'Temp', value: '${s.temperature}°C')),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: _StatBox(label: 'Mode', value: s.mode)),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: _StatBox(label: 'Fan', value: s.fanSpeed)),
-          ]),
-          const SizedBox(height: AppSpacing.sm),
-          Container(
-            decoration: BoxDecoration(border: Border.all(color: theme.dividerColor), borderRadius: BorderRadius.circular(12)),
-            padding: const EdgeInsets.all(4),
-            child: Row(children: [
-              StatusToggleBtn(icon: Icons.power_settings_new, label: 'AC Power', on: s.isPowerOn, onToggle: () => onTogglePower(!s.isPowerOn)),
-              Container(width: 1, height: 36, color: theme.dividerColor),
-              StatusToggleBtn(icon: Icons.eco, label: 'Eco', on: s.ecoMode, onToggle: () => onToggleEco(!s.ecoMode)),
-              Container(width: 1, height: 36, color: theme.dividerColor),
-              StatusToggleBtn(icon: Icons.access_time, label: 'Schedule', on: s.isActive, onToggle: () => onToggleActive(!s.isActive)),
-            ]),
+          Row(
+            children: [
+              for (var i = 0; i < 7; i++) ...[
+                DayChip(day: _dayLetters[i], active: days[i]),
+                const SizedBox(width: 4),
+              ],
+            ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          if (!confirmingDelete)
-            Row(children: [
-              Expanded(child: OutlinedButton(onPressed: onEdit, child: const Text('Edit'))),
+          Row(
+            children: [
+              Expanded(
+                child: _StatBox(label: 'Start', value: start),
+              ),
               const SizedBox(width: AppSpacing.sm),
-              Expanded(child: OutlinedButton(onPressed: onDeleteRequest, child: const Text('Delete'))),
-            ])
-          else
-            Row(children: [
-              Expanded(child: Text('Delete this schedule?', style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurfaceVariant))),
-              TextButton(onPressed: onDeleteCancel, child: const Text('Cancel')),
-              const SizedBox(width: 4),
-              FilledButton(onPressed: onDeleteConfirm, child: const Text('Delete')),
-            ]),
+              Expanded(
+                child: _StatBox(label: 'End', value: end),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            children: [
+              Expanded(
+                child: _StatBox(label: 'Temp', value: '${s.temperature}°C'),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _StatBox(label: 'Mode', value: s.mode),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: _StatBox(label: 'Fan', value: s.fanSpeed),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: theme.dividerColor),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            padding: const EdgeInsets.all(4),
+            child: Row(
+              children: [
+                StatusToggleBtn(
+                  icon: Icons.power_settings_new,
+                  label: 'AC Power',
+                  on: s.isPowerOn,
+                  onToggle: () => onTogglePower(!s.isPowerOn),
+                ),
+                Container(width: 1, height: 36, color: theme.dividerColor),
+                StatusToggleBtn(
+                  icon: Icons.eco,
+                  label: 'Eco',
+                  on: s.ecoMode,
+                  onToggle: () => onToggleEco(!s.ecoMode),
+                ),
+                Container(width: 1, height: 36, color: theme.dividerColor),
+                StatusToggleBtn(
+                  icon: Icons.access_time,
+                  label: 'Schedule',
+                  on: s.isActive,
+                  onToggle: () => onToggleActive(!s.isActive),
+                ),
+              ],
+            ),
+          ),
+          if (isManager) ...[
+            const SizedBox(height: AppSpacing.sm),
+            if (!confirmingDelete)
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onEdit,
+                      child: const Text('Edit'),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: onDeleteRequest,
+                      child: const Text('Delete'),
+                    ),
+                  ),
+                ],
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Delete this schedule?',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: onDeleteCancel,
+                    child: const Text('Cancel'),
+                  ),
+                  const SizedBox(width: 4),
+                  FilledButton(
+                    onPressed: onDeleteConfirm,
+                    child: const Text('Delete'),
+                  ),
+                ],
+              ),
+          ],
         ],
       ),
     );
@@ -361,11 +473,22 @@ class _StatBox extends StatelessWidget {
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      decoration: BoxDecoration(border: Border.all(color: theme.dividerColor), borderRadius: BorderRadius.circular(8)),
-      child: Column(children: [
-        Text(label, style: TextStyle(fontSize: 11, color: theme.colorScheme.onSurfaceVariant)),
-        Text(value, style: const TextStyle(fontWeight: FontWeight.w500)),
-      ]),
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.dividerColor),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w500)),
+        ],
+      ),
     );
   }
-} 
+}

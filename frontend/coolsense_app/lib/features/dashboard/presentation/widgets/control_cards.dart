@@ -152,10 +152,15 @@ class _ToggleTile extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            isMixed ? '$label (Mixed)' : label,
-            style: const TextStyle(fontWeight: FontWeight.w500),
+          Expanded(
+            child: Text(
+              isMixed ? '$label (Mixed)' : label,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
+          const SizedBox(width: 8),
           Switch(value: value, onChanged: onChanged),
         ],
       ),
