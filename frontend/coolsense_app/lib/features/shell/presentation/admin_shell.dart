@@ -4,6 +4,7 @@ import '../../../shared/ui/bottom_nav.dart';
 import '../../../shared/ui/side_bar.dart';
 import '../../../shared/ui/top_bar.dart';
 import '../../../shared/ui/top_bar_actions.dart';
+import '../../analytics/presentation/analytics_screen.dart';
 import '../../technician/presentation/technician_list_screen.dart';
 /// Admin equivalent of BuildingShell: wraps every admin bottom-nav
 /// destination in the same chrome (top bar, bottom nav, sidebar) and
@@ -16,6 +17,7 @@ import '../../technician/presentation/technician_list_screen.dart';
 /// Reads TopBarActionsController so a tab body (e.g. TechnicianListScreen)
 /// can register a "+" action on the persistent top bar without owning
 /// its own AppBar — see shared/ui/top_bar_actions.dart.
+
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key});
 
@@ -28,7 +30,7 @@ class _AdminShellState extends State<AdminShell> {
 
   static const _titles = {
     AdminTab.technicians: 'Technicians',
-    AdminTab.devices: 'Devices',
+    AdminTab.devices: 'Analytics',
     AdminTab.logs: 'Logs',
     AdminTab.firmware: 'Firmware',
   };
@@ -38,7 +40,7 @@ class _AdminShellState extends State<AdminShell> {
       case AdminTab.technicians:
         return const TechnicianListScreen();
       case AdminTab.devices:
-        return const _ComingSoon(label: 'Devices');
+        return const AnalyticsScreen();
       case AdminTab.logs:
         return const _ComingSoon(label: 'Logs');
       case AdminTab.firmware:
