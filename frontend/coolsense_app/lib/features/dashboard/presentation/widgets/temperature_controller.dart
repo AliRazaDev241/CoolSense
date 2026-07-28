@@ -34,9 +34,11 @@ class TemperatureController extends StatelessWidget {
     final theme = Theme.of(context);
     final isMixed = settings.temperature.isMixed;
     final displayTemp =
-        (isMixed ? settings.temperatureAnchor : settings.temperature.value)
+        (isMixed
+                ? settings.temperatureAnchor
+                : (settings.temperature.value ?? settings.temperatureAnchor))
             .clamp(minT, maxT);
-    final powered = settings.isPowerOn.value;
+    final powered = settings.isPowerOn.value ?? false;
     final percentage = ((displayTemp - minT) / (maxT - minT)).clamp(0.0, 1.0);
 
     return Padding(
@@ -142,12 +144,16 @@ class TemperatureController extends StatelessWidget {
             children: [
               _StepBtn(
                 label: '−',
-                onTap: () => onTempChanged((displayTemp - 1).clamp(minT, maxT)),
+                onTap: enabled
+                    ? () => onTempChanged((displayTemp - 1).clamp(minT, maxT))
+                    : null,
               ),
-              _PowerBtn(on: powered, onTap: onTogglePower),
+              _PowerBtn(on: powered, onTap: enabled ? onTogglePower : null),
               _StepBtn(
                 label: '+',
-                onTap: () => onTempChanged((displayTemp + 1).clamp(minT, maxT)),
+                onTap: enabled
+                    ? () => onTempChanged((displayTemp + 1).clamp(minT, maxT))
+                    : null,
               ),
             ],
           ),
@@ -189,7 +195,7 @@ class _StepBtn extends StatelessWidget {
   const _StepBtn({required this.label, required this.onTap});
 
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +228,7 @@ class _PowerBtn extends StatelessWidget {
   const _PowerBtn({required this.on, required this.onTap});
 
   final bool on;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

@@ -29,6 +29,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   // Shown when nothing is selected yet, so the remote is always visible
   // (matches the reference UI, which has no "empty" state at all).
+  // Controls stay enabled even in this state — tapping them now routes
+  // through DashboardProvider's _ensureSelection guard, which surfaces
+  // an error via dash.errorMessage instead of doing nothing.
   static const _placeholderSettings = AcSettings(
     temperature: Aggregate(value: 24.0, isMixed: false),
     temperatureAnchor: 24.0,
@@ -73,13 +76,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (dash.errorMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                      child: Text(
+                        dash.errorMessage!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
                   TemperatureController(
                     settings: displaySettings,
+                    enabled: true,
                     onTempChanged: dash.setTemperature,
                     onTogglePower: dash.togglePower,
                   ),
                   ControlCards(
                     settings: displaySettings,
+                    enabled: true,
                     onModeTap: () => setState(() => _sheet = _Sheet.mode),
                     onFanTap: () => setState(() => _sheet = _Sheet.fan),
                     onToggleSwing: dash.toggleSwing,
