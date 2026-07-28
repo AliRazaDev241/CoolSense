@@ -40,10 +40,16 @@ class AppPalettes {
   static const _liteRing = Color(0xFF444444);
 
   // ---- Dark theme (.dark) ----
-// ---- Dark theme (.dark) ----
-  static const _frostBackground = Color(0xFF15171C); // was 0xFF0A0A0A — lifted out of near-black
-  static const _frostForeground = Color(0xFFF2F3F5); // slightly softer than pure white
-  static const _frostCard = Color(0xFF1D2027);        // now distinct from background, not identical
+  // ---- Dark theme (.dark) ----
+  static const _frostBackground = Color(
+    0xFF15171C,
+  ); // was 0xFF0A0A0A — lifted out of near-black
+  static const _frostForeground = Color(
+    0xFFF2F3F5,
+  ); // slightly softer than pure white
+  static const _frostCard = Color(
+    0xFF1D2027,
+  ); // now distinct from background, not identical
   static const _frostPrimary = Color(0xFFF2F3F5);
   static const _frostPrimaryForeground = Color(0xFF15171C);
   static const _frostSecondary = Color(0xFF2A2E37);
@@ -124,8 +130,10 @@ class AppPalettes {
       surfaceContainerLowest: background,
       surfaceContainerHigh: muted,
       onSurfaceVariant: mutedForeground,
-      outline: border,
-      outlineVariant: border,
+      outline:
+          mutedForeground, // was: border — outline is used as muted-text color app-wide, not as a border color
+      outlineVariant:
+          border, // keep this one as the actual border/divider color
       error: destructive,
       onError: onDestructive,
     );
@@ -138,12 +146,9 @@ class AppPalettes {
       primaryColor: primary,
       canvasColor: background,
       dividerColor: border,
-      textTheme: Typography.material2021(platform: TargetPlatform.android)
-          .black
-          .apply(
-            bodyColor: foreground,
-            displayColor: foreground,
-          ),
+      textTheme: Typography.material2021(
+        platform: TargetPlatform.android,
+      ).black.apply(bodyColor: foreground, displayColor: foreground),
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         foregroundColor: foreground,
@@ -200,7 +205,9 @@ class AppPalettes {
       ),
       switchTheme: SwitchThemeData(
         trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? primary : switchBackground,
+          (states) => states.contains(WidgetState.selected)
+              ? primary
+              : switchBackground,
         ),
       ),
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
