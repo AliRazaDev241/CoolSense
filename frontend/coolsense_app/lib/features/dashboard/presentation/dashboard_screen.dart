@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../auth/domain/auth_provider.dart';
+import '../domain/ac_settings.dart';
 import '../domain/dashboard_provider.dart';
 import 'widgets/temperature_controller.dart';
 import 'widgets/control_cards.dart';
@@ -9,9 +10,6 @@ import 'widgets/filter_section.dart';
 import 'widgets/delete_group_modal.dart';
 import 'widgets/mode_fan_sheet.dart';
 
-/// The AC remote screen. NOTE: does not draw its own top bar — the
-/// dashboard shell already renders CoolSenseTopBar above this widget.
-/// Drawing one here was a recurring bug when other screens were first
 /// generated from the .tsx mockups.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, required this.onAddGroup});
@@ -28,6 +26,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final Set<int> _expandedFloorIds = {};
   int? _deleteGroupId;
   _Sheet? _sheet;
+
+  // Shown when nothing is selected yet, so the remote is always visible
+  // (matches the reference UI, which has no "empty" state at all).
+  static const _placeholderSettings = AcSettings(
+    temperature: Aggregate(value: 24.0, isMixed: false),
+    temperatureAnchor: 24.0,
+    isPowerOn: Aggregate(value: false, isMixed: false),
+    mode: Aggregate(value: 'cool', isMixed: false),
+    fanSpeed: Aggregate(value: 'auto', isMixed: false),
+    swingEnabled: Aggregate(value: false, isMixed: false),
+    ecoMode: Aggregate(value: false, isMixed: false),
+  );
 
   @override
   void initState() {
@@ -54,6 +64,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
           return const Center(child: CircularProgressIndicator());
         }
 
+        final displaySettings = dash.settings ?? _placeholderSettings;
+
         return Stack(
           children: [
             SingleChildScrollView(
@@ -61,22 +73,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (dash.settings == null) ...[
-                    const _EmptySelectionState(),
-                  ] else ...[
-                    TemperatureController(
-                      settings: dash.settings!,
-                      onTempChanged: dash.setTemperature,
-                      onTogglePower: dash.togglePower,
-                    ),
-                    ControlCards(
-                      settings: dash.settings!,
-                      onModeTap: () => setState(() => _sheet = _Sheet.mode),
-                      onFanTap: () => setState(() => _sheet = _Sheet.fan),
-                      onToggleSwing: dash.toggleSwing,
-                      onToggleEco: dash.toggleEco,
-                    ),
-                  ],
+                  TemperatureController(
+                    settings: displaySettings,
+                    onTempChanged: dash.setTemperature,
+                    onTogglePower: dash.togglePower,
+                  ),
+                  ControlCards(
+                    settings: displaySettings,
+                    onModeTap: () => setState(() => _sheet = _Sheet.mode),
+                    onFanTap: () => setState(() => _sheet = _Sheet.fan),
+                    onToggleSwing: dash.toggleSwing,
+                    onToggleEco: dash.toggleEco,
+                  ),
                   FilterSection(
                     groups: dash.groups,
                     selectedGroupIds: dash.selectedGroupIds,
@@ -120,7 +128,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             if (_sheet != null)
               ModeFanSheet(
                 showMode: _sheet == _Sheet.mode,
-                settings: dash.settings!,
+                settings: displaySettings,
                 onClose: () => setState(() => _sheet = null),
                 onModeSelected: (m) {
                   dash.setMode(m);
@@ -139,26 +147,3 @@ class _DashboardScreenState extends State<DashboardScreen> {
 }
 
 enum _Sheet { mode, fan }
-
-class _EmptySelectionState extends StatelessWidget {
-  const _EmptySelectionState();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-      child: Column(
-        children: [
-          Icon(Icons.ac_unit, size: 40, color: theme.colorScheme.outline),
-          const SizedBox(height: 12),
-          Text(
-            'Select an AC or group below to get started',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: theme.colorScheme.outline, fontSize: 14),
-          ),
-        ],
-      ),
-    );
-  }
-}

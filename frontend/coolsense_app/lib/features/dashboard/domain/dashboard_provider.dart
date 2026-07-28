@@ -51,6 +51,17 @@ class DashboardProvider extends ChangeNotifier {
       ]);
       floorsWithAcs = results[0] as List<FloorWithAcs>;
       groups = results[1] as List<AcGroup>;
+
+      // Default to "all ACs in the building" selected so the remote is
+      // visible on first load. Only seed this on a genuinely fresh
+      // load — if there's already a selection (e.g. returning to this
+      // screen), leave the user's choice alone.
+      if (selectedAcIds.isEmpty && selectedGroupIds.isEmpty) {
+        selectedAcIds.addAll(
+          floorsWithAcs.expand((f) => f.acs.map((ac) => ac.id)),
+        );
+      }
+
       await _refreshSettings();
     } catch (e) {
       errorMessage = e.toString();
