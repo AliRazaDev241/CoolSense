@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../core/constants/constants.dart';
 
 /// Building-context tabs (manager/member). Mirrors App.tsx's Screen ids:
@@ -10,7 +9,6 @@ enum AppTab { dashboard, stats, floor, schedule, members }
 /// of AppTab, since admins have no building at all (see
 /// AuthProvider.skipsBuildingContext).
 enum AdminTab { technicians, devices, logs, firmware }
-
 class NavItem<T> {
   const NavItem({
     required this.tab,
@@ -38,8 +36,8 @@ const List<NavItem<AppTab>> kBuildingNavItems = [
 ];
 
 const List<NavItem<AdminTab>> kAdminNavItems = [
-  NavItem(tab: AdminTab.technicians, label: 'Technicians', icon: Icons.engineering_outlined),
-  NavItem(tab: AdminTab.devices, label: 'Devices', icon: Icons.devices_other_outlined),
+  NavItem(tab: AdminTab.technicians, label: 'Technician', icon: Icons.engineering_outlined),
+  NavItem(tab: AdminTab.devices, label: 'Analytics', icon: Icons.bar_chart_outlined),
   NavItem(tab: AdminTab.logs, label: 'Logs', icon: Icons.receipt_long_outlined),
   NavItem(tab: AdminTab.firmware, label: 'Firmware', icon: Icons.memory_outlined),
 ];
@@ -85,7 +83,6 @@ class CoolSenseAdminBottomNav extends StatelessWidget {
     return _NavBar<AdminTab>(active: active, onNav: onNav, items: kAdminNavItems);
   }
 }
-
 /// Shared rendering logic for both nav bars — identical layout/styling,
 /// only the tab type and item list differ.
 class _NavBar<T> extends StatelessWidget {
@@ -103,8 +100,7 @@ class _NavBar<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final activeColor = theme.bottomNavigationBarTheme.selectedItemColor!;
-    final inactiveColor = theme.bottomNavigationBarTheme.unselectedItemColor!;
-
+    final inactiveColor = theme.bottomNavigationBarTheme.unselectedItemColor!;                   
     return SafeArea(
       top: false, // only pad the bottom — keeps icons clear of the gesture bar
       child: Container(

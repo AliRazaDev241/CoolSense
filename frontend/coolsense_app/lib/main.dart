@@ -22,6 +22,10 @@ import 'features/members/data/member_api.dart';
 import 'features/schedule/data/schedule_api.dart';
 import 'features/stats/data/stats_api.dart';
 import 'shared/ui/top_bar_actions.dart';
+import 'features/technician/data/technician_service.dart';
+import 'features/technician/domain/technician_provider.dart';
+import 'features/analytics/data/analytics_service.dart';
+import 'features/analytics/domain/analytics_provider.dart';
 
 void main() {
   runApp(const CoolSenseApp());
@@ -31,7 +35,7 @@ class CoolSenseApp extends StatelessWidget {
   const CoolSenseApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         Provider<JwtStorage>(create: (_) => JwtStorage()),
@@ -75,6 +79,18 @@ class CoolSenseApp extends StatelessWidget {
         ),
         Provider<ScheduleApi>(
           create: (context) => ScheduleApi(context.read<ApiClient>()),
+        ),
+        Provider<TechnicianService>(
+          create: (ctx) => TechnicianService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<TechnicianProvider>(
+          create: (ctx) => TechnicianProvider(technicianService: ctx.read<TechnicianService>()),
+        ),
+        Provider<AnalyticsService>(
+          create: (ctx) => AnalyticsService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<AnalyticsProvider>(
+          create: (ctx) => AnalyticsProvider(analyticsService: ctx.read<AnalyticsService>()),
         ),
         ChangeNotifierProvider<AuthProvider>(
           create: (context) {

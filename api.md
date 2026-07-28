@@ -744,34 +744,309 @@ Get hourly usage intensity data.
 
 ---
 
-### Devices Health
+### Create AC
 
-#### **Endpoint:** `GET /stats/devices/health`
-*Manager only.*
+**Page:** Floor Management
 
-##### Usage
-Compare device health current vs previous period.
+**Endpoint:** `POST /ac`
 
-##### Parameters
-`building_id` (query)
-`filter` (query: 1D | 7D | 30D)
+*Requires authentication (Bearer token). Manager (or technician) only. Register a new AC on a floor.*
+
+#### Request
+
+```json
+{
+  "floor_id": 0,
+  "device_name": "string",
+  "brand": "string",
+  "model": "string"
+}
+```
+
+#### Response — `200 OK`
+
+```json
+{
+  "id": 0,
+  "device_name": "string",
+  "brand": "string",
+  "model": "string",
+  "floor_id": 0,
+  "is_power_on": true,
+  "temperature": 0
+}
+```
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Insufficient permissions |
+| 404 | Floor not found |
+| 422 | Validation error |
 
 ---
 
-## Admin / System Settings Page
+### Update AC
 
-*(These endpoints are for global administrators and technicians only)*
+**Page:** Floor Management
 
-### Technician Accounts
-- `GET /technician/`: List technicians
-- `POST /technician/`: Create technician account
-- `PATCH /technician/{id}`: Edit technician account
-- `DELETE /technician/{id}`: Delete technician account
+**Endpoint:** `PATCH /ac/{ac_id}`
 
-### Global Analytics
-- `GET /analytics/devices`: Global device health overview (total/online devices, daily energy).
-- `GET /analytics/devices/weekly`: Weekly system-wide energy breakdowns (average, peak, lowest).
-- `GET /analytics/users`: Monthly new-user signup counts.
+*Requires authentication (Bearer token). Manager (or technician) only. Update an AC's `device_name`, `brand`, and/or `model`.*
 
-### System Logs
-- `GET /logs/{log_type}`: Fetch system logs by type (app, auth, device, error, scheduler).
+#### Request
+
+**Path parameters:**
+- `ac_id` (integer, required)
+
+**Body:**
+```json
+{
+  "device_name": "string",
+  "brand": "string",
+  "model": "string"
+}
+```
+
+#### Response — `200 OK`
+
+```json
+{
+  "id": 0,
+  "device_name": "string",
+  "brand": "string",
+  "model": "string",
+  "floor_id": 0,
+  "is_power_on": true,
+  "temperature": 0
+}
+```
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | An AC with this name already exists on this floor |
+| 403 | Insufficient permissions |
+| 404 | AC not found |
+| 422 | Validation error |
+
+---
+
+### Delete AC
+
+**Page:** Floor Management
+
+**Endpoint:** `DELETE /ac/{ac_id}`
+
+*Requires authentication (Bearer token). Manager (or technician) only. Delete an AC.*
+
+#### Request
+
+**Path parameters:**
+- `ac_id` (integer, required)
+
+#### Response — `204 No Content`
+
+*No response body.*
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Insufficient permissions |
+| 404 | AC not found |
+| 422 | Validation error |
+
+---
+
+## Schedule Page
+
+### List Schedules
+
+**Page:** Schedule
+
+**Endpoint:** `GET /schedule/{building_id}`
+
+*Requires authentication (Bearer token). Available to both Manager and Member. List all schedules applying to any AC in this building.*
+
+#### Request
+
+**Path parameters:**
+- `building_id` (integer, required)
+
+#### Response — `200 OK`
+
+```json
+[
+  {
+    "id": 0,
+    "user_id": 0,
+    "ac_ids": [0],
+    "schedule_name": "string",
+    "days_of_week": [0],
+    "start_time": "09:19:11.365Z",
+    "end_time": "09:19:11.365Z",
+    "is_power_on": true,
+    "temperature": 0,
+    "fan_speed": "string",
+    "mode": "string",
+    "eco_mode": true,
+    "is_active": true,
+    "created_at": "2026-07-20T09:19:11.365Z"
+  }
+]
+```
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 422 | Validation error |
+
+---
+
+### Create Schedule
+
+**Page:** Schedule
+
+**Endpoint:** `POST /schedule`
+
+*Requires authentication (Bearer token). Manager only. Create a schedule targeting one or more ACs.*
+
+#### Request
+
+```json
+{
+  "ac_ids": [0],
+  "schedule_name": "string",
+  "days_of_week": [0],
+  "start_time": "09:22:42.933Z",
+  "end_time": "09:22:42.933Z",
+  "is_power_on": false,
+  "temperature": 24,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": false
+}
+```
+
+#### Response — `200 OK`
+
+```json
+{
+  "id": 0,
+  "user_id": 0,
+  "ac_ids": [0],
+  "schedule_name": "string",
+  "days_of_week": [0],
+  "start_time": "09:24:35.158Z",
+  "end_time": "09:24:35.158Z",
+  "is_power_on": true,
+  "temperature": 0,
+  "fan_speed": "string",
+  "mode": "string",
+  "eco_mode": true,
+  "is_active": true,
+  "created_at": "2026-07-20T09:24:35.158Z"
+}
+```
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | All ac_ids must belong to the same building |
+| 403 | Insufficient permissions |
+| 404 | One or more AC ids not found |
+| 422 | Validation error |
+
+---
+
+### Update Schedule
+
+**Page:** Schedule
+
+**Endpoint:** `PATCH /schedule/{schedule_id}`
+
+*Requires authentication (Bearer token). Manager only. Edit an existing schedule.*
+
+#### Request
+
+**Path parameters:**
+- `schedule_id` (integer, required)
+
+**Body:**
+```json
+{
+  "ac_ids": [0],
+  "schedule_name": "string",
+  "days_of_week": [0],
+  "start_time": "09:24:35.168Z",
+  "end_time": "09:24:35.168Z",
+  "is_power_on": true,
+  "temperature": 16,
+  "fan_speed": "auto",
+  "mode": "cool",
+  "eco_mode": true,
+  "is_active": true
+}
+```
+
+#### Response — `200 OK`
+
+```json
+{
+  "id": 0,
+  "user_id": 0,
+  "ac_ids": [0],
+  "schedule_name": "string",
+  "days_of_week": [0],
+  "start_time": "09:24:35.172Z",
+  "end_time": "09:24:35.172Z",
+  "is_power_on": true,
+  "temperature": 0,
+  "fan_speed": "string",
+  "mode": "string",
+  "eco_mode": true,
+  "is_active": true,
+  "created_at": "2026-07-20T09:24:35.172Z"
+}
+```
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | All ac_ids must belong to the same building |
+| 403 | Insufficient permissions |
+| 404 | Schedule or AC not found |
+| 422 | Validation error |
+
+---
+
+### Delete Schedule
+
+**Page:** Schedule
+
+**Endpoint:** `DELETE /schedule/{schedule_id}`
+
+*Requires authentication (Bearer token). Manager only. Delete a schedule.*
+
+#### Request
+
+**Path parameters:**
+- `schedule_id` (integer, required)
+
+#### Response — `204 No Content`
+
+*No response body.*
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Insufficient permissions |
+| 404 | Schedule not found |
+| 422 | Validation error |

@@ -2,6 +2,34 @@
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+
+app = FastAPI(title="CoolSense")
+
+
+# ==========================
+# CORS CONFIGURATION
+# ==========================
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# ==========================
+# ROOT TEST API
+# ==========================
+@app.get("/")
+def root():
+    return {"message": "CoolSense API is running"}
+
+
+# ==========================
+# ROUTERS
+# ==========================
 from routers import (
     auth,
     building,
@@ -16,22 +44,8 @@ from routers import (
     schedule,
     technician,
     analytics,
+    logs,
 )
-
-app = FastAPI(title="CoolSense")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:8080"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
-@app.get("/")
-def root():
-    return {"message": "CoolSense API is running"}
 
 
 app.include_router(auth.router)
@@ -47,3 +61,4 @@ app.include_router(stats.router)
 app.include_router(schedule.router)
 app.include_router(technician.router)
 app.include_router(analytics.router)
+app.include_router(logs.router)

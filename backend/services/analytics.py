@@ -11,39 +11,54 @@ def _get_period_energy_by_device(db: Session, start: datetime, end: datetime) ->
     Sum, across all devices, of (latest cumulative energy reading in [start, end)
     minus earliest cumulative energy reading in [start, end)) — i.e. actual kWh
     consumed by all devices during this period.
+
+    Previously this ran 2 queries PER DEVICE (first + last reading) in a Python
+    loop — an N+1 pattern. get_daily_consumption_totals calls this once per day
+    for 7 days, so the weekly endpoint was running `7 * devices * 2` queries,
+    which is what caused the request to time out. This version uses a single
+    windowed query to get every device's first/last reading in the period at
+    once — 2 queries total, regardless of device count.
     """
-    device_ids = [
-        row.device_id
-        for row in db.query(SensorReading.device_id)
-        .distinct()
+    ranked = (
+        db.query(
+            SensorReading.device_id,
+            SensorReading.energy_usage,
+            func.row_number()
+            .over(
+                partition_by=SensorReading.device_id,
+                order_by=SensorReading.timestamp.asc(),
+            )
+            .label("rn_first"),
+            func.row_number()
+            .over(
+                partition_by=SensorReading.device_id,
+                order_by=SensorReading.timestamp.desc(),
+            )
+            .label("rn_last"),
+        )
         .filter(SensorReading.timestamp >= start, SensorReading.timestamp < end)
+        .subquery()
+    )
+
+    first_rows = (
+        db.query(ranked.c.device_id, ranked.c.energy_usage)
+        .filter(ranked.c.rn_first == 1)
         .all()
-    ]
+    )
+    last_rows = (
+        db.query(ranked.c.device_id, ranked.c.energy_usage)
+        .filter(ranked.c.rn_last == 1)
+        .all()
+    )
+
+    first_by_device = {row.device_id: row.energy_usage for row in first_rows}
+    last_by_device = {row.device_id: row.energy_usage for row in last_rows}
 
     total = 0.0
-    for device_id in device_ids:
-        first = (
-            db.query(SensorReading.energy_usage)
-            .filter(
-                SensorReading.device_id == device_id,
-                SensorReading.timestamp >= start,
-                SensorReading.timestamp < end,
-            )
-            .order_by(SensorReading.timestamp.asc())
-            .first()
-        )
-        last = (
-            db.query(SensorReading.energy_usage)
-            .filter(
-                SensorReading.device_id == device_id,
-                SensorReading.timestamp >= start,
-                SensorReading.timestamp < end,
-            )
-            .order_by(SensorReading.timestamp.desc())
-            .first()
-        )
-        if first and last and first[0] is not None and last[0] is not None:
-            delta = float(last[0]) - float(first[0])
+    for device_id, last_val in last_by_device.items():
+        first_val = first_by_device.get(device_id)
+        if first_val is not None and last_val is not None:
+            delta = float(last_val) - float(first_val)
             if delta > 0:  # guard against a meter reset mid-period producing a negative delta
                 total += delta
 
