@@ -103,6 +103,7 @@ from routers import (
     schedule,
     technician,
     analytics,
+    logs,
 )
 
 
@@ -119,3 +120,4 @@ app.include_router(stats.router)
 app.include_router(schedule.router)
 app.include_router(technician.router)
 app.include_router(analytics.router)
+app.include_router(logs.router)

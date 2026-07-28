@@ -66,3 +66,12 @@ def get_logger(name: str):
     """Use 'app', 'device', 'auth', or 'scheduler' for dedicated files;
     anything else falls through to app.log."""
     return logging.getLogger(name)
+
+class TruncatingFormatter(logging.Formatter):
+    MAX_MESSAGE_LENGTH = 2000
+
+    def format(self, record):
+        formatted = super().format(record)
+        if len(formatted) > self.MAX_MESSAGE_LENGTH:
+            formatted = formatted[:self.MAX_MESSAGE_LENGTH] + "... [truncated]"
+        return formatted
