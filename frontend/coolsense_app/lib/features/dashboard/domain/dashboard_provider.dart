@@ -139,7 +139,6 @@ class DashboardProvider extends ChangeNotifier {
   /// instead of silently no-op'ing.
   bool _ensureSelection() {
     if (effectiveAcIds.isEmpty) {
-      errorMessage = 'Select at least one AC to control it.';
       notifyListeners();
       return false;
     }
