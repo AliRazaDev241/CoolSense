@@ -27,7 +27,7 @@ lib/
       status_toggle_btn.dart
       top_bar.dart              # CoolSenseTopBar: hamburger/back, title, theme toggle, bell
       bottom_nav.dart           # CoolSenseBottomNav: role-filtered tabs
-      side_bar.dart             # AppSidebar: logout-only drawer (your current name — keep it)
+      side_bar.dart             # BuildingSideBar: logout-only drawer (your current name — keep it)
   features/
     auth/
       data/

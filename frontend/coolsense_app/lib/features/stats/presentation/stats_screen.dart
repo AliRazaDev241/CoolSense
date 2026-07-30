@@ -336,116 +336,66 @@ class _FilterTabs extends StatelessWidget {
 /// bare "no data" sentence, this layers a message card over dimmed,
 /// non-interactive placeholder charts — so the page still looks like the
 /// stats page (same shapes, same layout) instead of a dead end.
+/// Shown when none of the three filters have enough data. Shows just the
+/// message card — no dimmed placeholder charts underneath.
 class _EmptyStatsState extends StatelessWidget {
   const _EmptyStatsState({required this.theme});
   final ThemeData theme;
 
-  static final _placeholderSummary = const StatsSummary(
-    totalPowerUsage: 0,
-    activeAcCount: 0,
-    totalAcCount: 0,
-  );
-
-  static final _placeholderTrend = List.generate(
-    6,
-    (i) => const TrendPoint(label: '--', value: 0),
-  );
-
-  static const _placeholderFloors = [
-    FloorStat(floorName: 'Floor 1', value: 0, percentage: 0),
-    FloorStat(floorName: 'Floor 2', value: 0, percentage: 0),
-  ];
-
-  static final _placeholderHours = List.generate(
-    24,
-    (i) => const HourStat(hour: 0, value: 0, intensity: 0.06),
-  );
-
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        IgnorePointer(
-          child: Opacity(
-            opacity: 0.35,
-            child: ListView(
-              physics: const NeverScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-              children: [
-                _KpiRow(summary: _placeholderSummary, theme: theme),
-                const SizedBox(height: 16),
-                _TrendCard(
-                  points: _placeholderTrend,
-                  filter: StatsFilter.oneD,
-                  theme: theme,
-                ),
-                const SizedBox(height: 16),
-                _ByFloorPieCard(floors: _placeholderFloors, theme: theme),
-                const SizedBox(height: 16),
-                _ByHourCard(hours: _placeholderHours, theme: theme),
-              ],
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 320),
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: 24,
+              offset: const Offset(0, 6),
             ),
-          ),
+          ],
         ),
-        Positioned(
-          top: 32,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: Container(
-              constraints: const BoxConstraints(maxWidth: 320),
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
-                color: theme.colorScheme.surface,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.10),
-                    blurRadius: 24,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
+                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.insights_outlined,
-                      color: theme.colorScheme.primary,
-                      size: 26,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'No stats yet',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Add an AC to a floor in this building to start '
-                    'tracking power usage, trends, and reports here.',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
+              child: Icon(
+                Icons.insights_outlined,
+                color: theme.colorScheme.primary,
+                size: 26,
               ),
             ),
-          ),
+            const SizedBox(height: 14),
+            Text(
+              'No stats yet',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Add an AC to a floor in this building to start '
+              'tracking power usage, trends, and reports here.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
