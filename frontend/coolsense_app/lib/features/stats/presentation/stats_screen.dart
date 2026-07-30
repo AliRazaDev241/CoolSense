@@ -45,7 +45,10 @@ class _StatsScreenState extends State<StatsScreen> {
   _LoadState _state = _LoadState.loading;
   String? _error;
 
-  List<StatsFilter> _availableFilters = const [];
+  // Holds the whole AvailableFilters object (not just the list) so both
+  // the tab bar (which needs to know what's disabled) and the empty
+  // state can query it.
+  AvailableFilters? _availableFilters;
   StatsFilter? _selectedFilter;
   StatsBundle? _bundle;
   bool _filterSwitchLoading = false;
@@ -74,15 +77,24 @@ class _StatsScreenState extends State<StatsScreen> {
     }
     try {
       final available = await _service.loadAvailableFilters(buildingId);
+      if (!mounted) return;
+
       if (!available.hasData) {
-        setState(() => _state = _LoadState.noData);
+        // No filter has enough data yet — store it anyway so the tab
+        // bar can render all three tabs disabled, then show the empty
+        // state instead of erroring out.
+        setState(() {
+          _availableFilters = available;
+          _state = _LoadState.noData;
+        });
         return;
       }
+
       final defaultFilter = available.defaultFilter!;
       final bundle = await _service.loadStats(buildingId, defaultFilter);
       if (!mounted) return;
       setState(() {
-        _availableFilters = available.filters;
+        _availableFilters = available;
         _selectedFilter = defaultFilter;
         _bundle = bundle;
         _state = _LoadState.ready;
@@ -98,6 +110,9 @@ class _StatsScreenState extends State<StatsScreen> {
 
   Future<void> _onFilterSelected(StatsFilter filter) async {
     if (filter == _selectedFilter) return;
+    // Defense in depth — the tab bar already disables taps on
+    // unavailable filters, but don't trust the UI alone.
+    if (_availableFilters?.isAvailable(filter) != true) return;
     final buildingId = _buildingId;
     if (buildingId == null) return;
     setState(() {
@@ -124,6 +139,13 @@ class _StatsScreenState extends State<StatsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final availableFilters = _availableFilters;
+    // Show the tab bar in both the ready and noData states, so the user
+    // can see at a glance which windows are locked rather than the bar
+    // just vanishing when there's nothing to show yet.
+    final showTabs =
+        availableFilters != null &&
+        (_state == _LoadState.ready || _state == _LoadState.noData);
 
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLowest,
@@ -133,10 +155,10 @@ class _StatsScreenState extends State<StatsScreen> {
             const SizedBox(
               height: 12,
             ), // <-- gap between top bar and filter tabs
-            if (_state == _LoadState.ready)
+            if (showTabs)
               _FilterTabs(
-                filters: _availableFilters,
-                selected: _selectedFilter!,
+                availableFilters: availableFilters,
+                selected: _selectedFilter,
                 onSelected: _onFilterSelected,
                 theme: theme,
               ),
@@ -175,16 +197,7 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
         );
       case _LoadState.noData:
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'No sensor data yet for this building.',
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        );
+        return _EmptyStatsState(theme: theme);
       case _LoadState.ready:
         final bundle = _bundle!;
         return Stack(
@@ -224,14 +237,14 @@ class _StatsScreenState extends State<StatsScreen> {
 
 class _FilterTabs extends StatelessWidget {
   const _FilterTabs({
-    required this.filters,
+    required this.availableFilters,
     required this.selected,
     required this.onSelected,
     required this.theme,
   });
 
-  final List<StatsFilter> filters;
-  final StatsFilter selected;
+  final AvailableFilters availableFilters;
+  final StatsFilter? selected;
   final ValueChanged<StatsFilter> onSelected;
   final ThemeData theme;
 
@@ -246,44 +259,193 @@ class _FilterTabs extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
-          children: filters.map((f) {
+          // Always render all three filters, in canonical order, so the
+          // user can see what's locked rather than only seeing what's
+          // unlocked.
+          children: StatsFilter.values.map((f) {
+            final isAvailable = availableFilters.isAvailable(f);
             final isSelected = f == selected;
-            return Expanded(
-              child: GestureDetector(
-                onTap: () => onSelected(f),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: isSelected
-                        ? theme.colorScheme.surface
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: isSelected
-                        ? [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 6,
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Text(
+
+            final tab = AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? theme.colorScheme.surface
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 6,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
                     f.label,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: isSelected
+                      color: !isAvailable
+                          ? theme.colorScheme.onSurfaceVariant.withValues(
+                              alpha: 0.38,
+                            )
+                          : isSelected
                           ? theme.colorScheme.primary
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ),
+                  if (!isAvailable) ...[
+                    const SizedBox(height: 2),
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 11,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.38,
+                      ),
+                    ),
+                  ],
+                ],
               ),
+            );
+
+            return Expanded(
+              child: isAvailable
+                  ? GestureDetector(onTap: () => onSelected(f), child: tab)
+                  : Tooltip(
+                      message: 'Not enough data yet for ${f.label}',
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.forbidden,
+                        child: tab,
+                      ),
+                    ),
             );
           }).toList(),
         ),
       ),
+    );
+  }
+}
+
+/// Shown when none of the three filters have enough data. Rather than a
+/// bare "no data" sentence, this layers a message card over dimmed,
+/// non-interactive placeholder charts — so the page still looks like the
+/// stats page (same shapes, same layout) instead of a dead end.
+class _EmptyStatsState extends StatelessWidget {
+  const _EmptyStatsState({required this.theme});
+  final ThemeData theme;
+
+  static final _placeholderSummary = const StatsSummary(
+    totalPowerUsage: 0,
+    activeAcCount: 0,
+    totalAcCount: 0,
+  );
+
+  static final _placeholderTrend = List.generate(
+    6,
+    (i) => const TrendPoint(label: '--', value: 0),
+  );
+
+  static const _placeholderFloors = [
+    FloorStat(floorName: 'Floor 1', value: 0, percentage: 0),
+    FloorStat(floorName: 'Floor 2', value: 0, percentage: 0),
+  ];
+
+  static final _placeholderHours = List.generate(
+    24,
+    (i) => const HourStat(hour: 0, value: 0, intensity: 0.06),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        IgnorePointer(
+          child: Opacity(
+            opacity: 0.35,
+            child: ListView(
+              physics: const NeverScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+              children: [
+                _KpiRow(summary: _placeholderSummary, theme: theme),
+                const SizedBox(height: 16),
+                _TrendCard(
+                  points: _placeholderTrend,
+                  filter: StatsFilter.oneD,
+                  theme: theme,
+                ),
+                const SizedBox(height: 16),
+                _ByFloorPieCard(floors: _placeholderFloors, theme: theme),
+                const SizedBox(height: 16),
+                _ByHourCard(hours: _placeholderHours, theme: theme),
+              ],
+            ),
+          ),
+        ),
+        Positioned(
+          top: 32,
+          left: 0,
+          right: 0,
+          child: Center(
+            child: Container(
+              constraints: const BoxConstraints(maxWidth: 320),
+              margin: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.10),
+                    blurRadius: 24,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.insights_outlined,
+                      color: theme.colorScheme.primary,
+                      size: 26,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Text(
+                    'No stats yet',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Add an AC to a floor in this building to start '
+                    'tracking power usage, trends, and reports here.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

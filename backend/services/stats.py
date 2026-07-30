@@ -11,23 +11,23 @@ def get_available_filters(building_id: int, db: Session) -> List[str]:
     if not ac_ids:
         return []
 
-    earliest = (
-        db.query(func.min(models.SensorReading.timestamp))
-        .join(models.Device, models.SensorReading.device_id == models.Device.id)
-        .filter(models.Device.ac_id.in_(ac_ids))
-        .scalar()
-    )
-    if earliest is None:
-        return []
-
     now = datetime.utcnow()
-    age = now - earliest
-
-    filters = ["1D"]
-    if age >= timedelta(days=7):
-        filters.append("7D")
-    if age >= timedelta(days=30):
-        filters.append("30D")
+    filters = []
+    for label in ("1D", "7D", "30D"):
+        start, end = _get_window(label, now)
+        has_data = (
+            db.query(models.SensorReading.id)
+            .join(models.Device, models.SensorReading.device_id == models.Device.id)
+            .filter(
+                models.Device.ac_id.in_(ac_ids),
+                models.SensorReading.timestamp >= start,
+                models.SensorReading.timestamp <= end,
+            )
+            .first()
+            is not None
+        )
+        if has_data:
+            filters.append(label)
     return filters
 
 def _get_building_ac_ids(building_id: int, db: Session) -> List[int]:
