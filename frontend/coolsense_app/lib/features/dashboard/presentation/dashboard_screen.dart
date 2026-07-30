@@ -73,6 +73,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
 
         final displaySettings = dash.settings ?? _placeholderSettings;
+        final hasAcs = dash.floorsWithAcs.any((f) => f.acs.isNotEmpty);
 
         return Stack(
           children: [
@@ -124,7 +125,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     onToggleAc: (id) => dash.toggleAc(id),
                     onSelectAllInFloor: (acIds) => dash.selectAllAcs(acIds),
                     onClearAll: () => dash.clearSelection(),
-                    onAddGroup: isManager ? widget.onAddGroup : null,
+                    onAddGroup: (isManager && hasAcs)
+                        ? widget.onAddGroup
+                        : null,
                   ),
                 ],
               ),
