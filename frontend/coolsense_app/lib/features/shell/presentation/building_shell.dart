@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../auth/domain/auth_provider.dart';
 import '../../../shared/ui/bottom_nav.dart';
 import '../../../shared/ui/building_side_bar.dart';
-import '../../../shared/ui/menu_screen_scaffold.dart';
 import '../../../shared/ui/top_bar.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../dashboard/presentation/add_group_screen.dart';
