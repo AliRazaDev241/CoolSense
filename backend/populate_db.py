@@ -161,7 +161,7 @@ def populate_db():
         home2_floor_2 = get_or_create_floor(home2, "Upper Floor")
 
         # --- ACs ---
-        # is_setup_complete now defaults based on UNPAIRED_AC_NAMES instead of
+        # is_setup_complete defaults based on UNPAIRED_AC_NAMES instead of
         # always True, since a real AC isn't "set up" until a device links to it.
         def get_or_create_ac(owner_id, floor, device_name, brand, model):
             ac = db.query(models.AC).filter(
@@ -232,7 +232,6 @@ def populate_db():
         # per AC in acs_pending_setup — the printed invite_code + that AC's id
         # is exactly what you'd POST to /device/link to finish pairing it. ---
         def get_or_create_pending_device(tag):
-            # Keyed by a tag stored nowhere in the DB — just re-run-safe via secret_key lookup below.
             existing = (
                 db.query(models.Device)
                 .filter(models.Device.status == "unclaimed", models.Device.ac_id.is_(None))
@@ -412,29 +411,23 @@ def populate_db():
         db.commit()
         logger.info("Database population complete.")
 
+        # --- Summary (truncated: just the essentials, no step-by-step walkthrough) ---
         print("=" * 70)
         print(f"office1.id={office1.id}  office2.id={office2.id}  home1.id={home1.id}  home2.id={home2.id}")
         print("ACs:", {ac.device_name: ac.id for ac in all_acs})
-        print()
+
         print("Claimed devices (Device ID -> AC):")
         for device in claimed_devices:
             ac = db.query(models.AC).filter(models.AC.id == device.ac_id).first()
             print(f"  Device {device.id} (secret: {device.secret_key[:8]}...) -> AC: {ac.device_name if ac else 'None'}")
-        print()
-        print("-" * 70)
-        print("PAIRING TEST DATA — no ESP32 needed, hit these manually:")
-        print("-" * 70)
+
+        print("Pending/unclaimed devices (invite_code -> target AC id):")
+        pending_invite_codes = []
         for ac, device in pending_devices:
-            print(f"  Target AC: '{ac.device_name}' (ac_id={ac.id}, building={ac.floor.building_id if hasattr(ac, 'floor') else '—'})")
-            print(f"    secret_key : {device.secret_key}")
-            print(f"    invite_code: {device.invite_code}")
-            print(f"    1) POST /device/initialize  {{\"secret_key\": \"{device.secret_key}\", \"invite_code\": \"{device.invite_code}\"}}")
-            print(f"       -> expect 404 'Device not linked to any AC' (that's correct, it's unclaimed)")
-            print(f"    2) POST /device/link  {{\"ac_id\": {ac.id}, \"invite_code\": \"{device.invite_code}\"}}  (as officemgr/homeowner)")
-            print(f"    3) POST /device/initialize again with the SAME secret_key, invite_code=null")
-            print(f"       -> expect 200 with ac_id={ac.id}, status=claimed")
-            print()
-        print("-" * 70)
+            print(f"  {device.invite_code} -> AC '{ac.device_name}' (ac_id={ac.id})")
+            pending_invite_codes.append((ac.device_name, device.invite_code))
+        print(f"Pending device invite codes: {pending_invite_codes}")
+
         print("Groups:", office1_group.id, office2_group.id, home1_group.id, home2_group.id)
         print(
             "Invite codes: OFFICEJOIN1 (valid), HOMEJOIN1 (valid), EXPIRED1 (expired), "
