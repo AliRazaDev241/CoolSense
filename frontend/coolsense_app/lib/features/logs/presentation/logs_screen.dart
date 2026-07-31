@@ -33,25 +33,25 @@ class _LogsScreenState extends State<LogsScreen> {
     return Column(
       children: [
         SizedBox(
-          height: 52,  // increased from 44 — enough room for chip content + padding
+          height: 50,  // increased from 44 — enough room for chip content + padding
           child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-      // removed vertical padding here — let the chip's own padding define its height instead
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm
+            ),
+            itemCount: LogType.values.length,
+            separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
+            itemBuilder: (context, i) {
+              final type = LogType.values[i];
+              return _FilterChip(
+                label: type.label,
+                active: provider.selectedType == type,
+                onTap: () => context.read<LogsProvider>().selectType(type),
+              );
+            },
           ),
-          itemCount: LogType.values.length,
-          separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
-          itemBuilder: (context, i) {
-            final type = LogType.values[i];
-          return _FilterChip(
-          label: type.label,
-          active: provider.selectedType == type,
-          onTap: () => context.read<LogsProvider>().selectType(type),
-          );
-        },
-      ),
-      ),
+        ),
         const Divider(height: 1),
         Expanded(child: _LogBody(provider: provider)),
       ],
