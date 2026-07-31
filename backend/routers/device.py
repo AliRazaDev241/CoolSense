@@ -10,7 +10,7 @@ from core.rbac import require_permission
 from core.resource_resolver import resolve_building_id_from_device_link  # adjust import path to wherever you put it
 import models
 import schema
-from services import devices as device_service
+from services import device as device_service
 
 router = APIRouter(prefix="/device", tags=["Device"])
 logger = get_logger("device")
@@ -48,4 +48,20 @@ def link_device(
         ac_id=ac.id,
         status=device.status,
         ac_setup_complete=ac.is_setup_complete,
+    )
+
+@router.post("/sensor-reading", response_model=schema.SensorReadingIngestResponse)
+def submit_sensor_reading(payload: schema.SensorReadingCreate, db: Session = Depends(get_db)):
+    try:
+        reading = device_service.record_sensor_reading(db, payload)
+    except HTTPException as e:
+        logger.warning(f"Sensor reading rejected for secret_key={payload.secret_key[:8]}...: {e.detail}")
+        raise
+
+    logger.info(f"Sensor reading recorded device_id={reading.device_id} reading_id={reading.id}")
+    return schema.SensorReadingIngestResponse(
+        id=reading.id,
+        device_id=reading.device_id,
+        ac_id=reading.device.ac_id,  # requires SensorReading.device relationship — see note below
+        timestamp=reading.timestamp,
     )

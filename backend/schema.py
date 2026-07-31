@@ -557,3 +557,26 @@ class DeviceLinkResponse(BaseModel):
     ac_id: int
     status: str
     ac_setup_complete: bool
+
+
+
+class SensorReadingCreate(BaseModel):
+    """Validates input when an ESP32 posts a sensor reading. Doubles as the
+    post-claim heartbeat — secret_key identifies the device the same way it
+    does in DeviceInitializationRequest."""
+
+    secret_key: str = Field(min_length=1, max_length=64)
+    surrounding_temperature: Optional[float] = Field(default=None, ge=-20.0, le=60.0)
+    room_humidity: Optional[float] = Field(default=None, ge=0.0, le=100.0)
+    power_usage: Optional[float] = None
+    energy_usage: Optional[float] = None
+    current_consumption: Optional[float] = None
+    voltage: Optional[float] = None
+    hardware_power_on: Optional[bool] = None
+
+
+class SensorReadingIngestResponse(BaseModel):
+    id: int
+    device_id: int
+    ac_id: int
+    timestamp: datetime

@@ -15,8 +15,7 @@ def initialize_device(db: Session, secret_key: str, invite_code: Optional[str]) 
     now = datetime.now(timezone.utc)
 
     if device is None:
-        # First-ever call from this secret_key — invite_code establishes
-        # the device's identity going forward, so it's mandatory here.
+        # First-ever call from this secret_key.
         if not invite_code:
             raise HTTPException(
                 status_code=400,
@@ -32,19 +31,21 @@ def initialize_device(db: Session, secret_key: str, invite_code: Optional[str]) 
         db.add(device)
 
     elif device.status == "unclaimed":
-        # (secret_key, invite_code) together verify identity while unclaimed —
-        # the ESP resends the same invite_code every call until claimed.
-        if invite_code != device.invite_code:
+        # Still pairing — accept and store whatever invite_code the ESP sends
+        # this time. It's expected to change call-to-call; secret_key alone
+        # is the device's identity here, invite_code is just the current OTP.
+        if not invite_code:
             raise HTTPException(
-                status_code=401,
-                detail="invite_code does not match this device's records",
+                status_code=400,
+                detail="invite_code is required while device is unclaimed",
             )
+        device.invite_code = invite_code
         device.is_online = True
         device.last_seen_at = now
 
     else:
         # Already claimed — ESP has stopped sending invite_code, nothing to
-        # verify against it. Just record the check-in.
+        # verify or update on it. Just record the check-in.
         device.is_online = True
         device.last_seen_at = now
 
@@ -56,7 +57,6 @@ def initialize_device(db: Session, secret_key: str, invite_code: Optional[str]) 
         raise HTTPException(status_code=500, detail="Failed to initialize device")
 
     if device.ac_id is None:
-        # Not linked yet — ESP should stay in pairing mode and keep sending invite_code.
         raise HTTPException(status_code=404, detail="Device not linked to any AC")
 
     return device
@@ -100,3 +100,41 @@ def link_device_to_ac(db: Session, link_data: schema.DeviceLinkRequest) -> tuple
         raise HTTPException(status_code=500, detail="Failed to link device to AC")
 
     return device, ac
+
+
+def record_sensor_reading(db: Session, payload: schema.SensorReadingCreate) -> models.SensorReading:
+    device = db.query(models.Device).filter(models.Device.secret_key == payload.secret_key).first()
+    if device is None:
+        raise HTTPException(status_code=404, detail="Device not found")
+
+    if device.status != "claimed" or device.ac_id is None:
+        raise HTTPException(status_code=403, detail="Device is not claimed to an AC")
+
+    now = datetime.now(timezone.utc)
+
+    reading = models.SensorReading(
+        device_id=device.id,
+        surrounding_temperature=payload.surrounding_temperature,
+        room_humidity=payload.room_humidity,
+        power_usage=payload.power_usage,
+        energy_usage=payload.energy_usage,
+        current_consumption=payload.current_consumption,
+        voltage=payload.voltage,
+        hardware_power_on=payload.hardware_power_on,
+    )
+    db.add(reading)
+
+    # Sensor-reading calls are the post-claim heartbeat — /device/initialize
+    # is only used pre-claim, so this is the only place last_seen_at/is_online
+    # get refreshed once a device is linked to an AC.
+    device.last_seen_at = now
+    device.is_online = True
+
+    try:
+        db.commit()
+        db.refresh(reading)
+    except Exception:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="Failed to record sensor reading")
+
+    return reading
