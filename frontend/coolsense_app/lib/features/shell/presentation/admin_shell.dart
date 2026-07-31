@@ -6,6 +6,8 @@ import '../../../shared/ui/top_bar.dart';
 import '../../../shared/ui/top_bar_actions.dart';
 import '../../analytics/presentation/analytics_screen.dart';
 import '../../technician/presentation/technician_list_screen.dart';
+import '../../logs/presentation/logs_screen.dart';
+
 /// Admin equivalent of BuildingShell: wraps every admin bottom-nav
 /// destination in the same chrome (top bar, bottom nav, sidebar) and
 /// swaps just the body by active tab.
@@ -42,7 +44,7 @@ class _AdminShellState extends State<AdminShell> {
       case AdminTab.devices:
         return const AnalyticsScreen();
       case AdminTab.logs:
-        return const _ComingSoon(label: 'Logs');
+        return const LogsScreen();
       case AdminTab.firmware:
         return const _ComingSoon(label: 'Firmware');
     }
