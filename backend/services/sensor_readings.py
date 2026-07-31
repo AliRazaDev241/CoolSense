@@ -2,7 +2,7 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 from typing import List
-from models import SensorReading
+from models import SensorReading, Device
 
 
 def get_latest_reading(ac_id: int, db: Session) -> SensorReading:
@@ -10,7 +10,8 @@ def get_latest_reading(ac_id: int, db: Session) -> SensorReading:
     Raises 404 if the AC has never reported a reading yet."""
     reading = (
         db.query(SensorReading)
-        .filter(SensorReading.ac_id == ac_id)
+        .join(Device, SensorReading.device_id == Device.id)
+        .filter(Device.ac_id == ac_id)
         .order_by(SensorReading.timestamp.desc())
         .first()
     )
@@ -28,7 +29,8 @@ def get_sensor_readings_aggregate(ac_ids: List[int], db: Session) -> dict:
     for ac_id in ac_ids:
         reading = (
             db.query(SensorReading)
-            .filter(SensorReading.ac_id == ac_id)
+            .join(Device, SensorReading.device_id == Device.id)
+            .filter(Device.ac_id == ac_id)
             .order_by(SensorReading.timestamp.desc())
             .first()
         )

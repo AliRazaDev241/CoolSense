@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../shared/ui/bottom_nav.dart';
-import '../../../shared/ui/side_bar.dart';
+import '../../../shared/ui/admin_side_bar.dart';
+import '../../../shared/ui/menu_screen_scaffold.dart';
 import '../../../shared/ui/top_bar.dart';
 import '../../../shared/ui/top_bar_actions.dart';
 import '../../analytics/presentation/analytics_screen.dart';
@@ -63,8 +64,9 @@ class _AdminShellState extends State<AdminShell> {
       appBar: CoolSenseTopBar(
         title: _titles[_activeTab]!,
         onAddTap: topBarActions.onAddTap,
+        onMenuTap: () =>
+            Navigator.of(context).push(menuFadeRoute(const AdminSideBar())),
       ),
-      drawer: const AppSidebar(),
       body: _buildBody(),
       bottomNavigationBar: CoolSenseAdminBottomNav(
         active: _activeTab,

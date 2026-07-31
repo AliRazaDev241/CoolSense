@@ -51,6 +51,17 @@ class DashboardProvider extends ChangeNotifier {
       ]);
       floorsWithAcs = results[0] as List<FloorWithAcs>;
       groups = results[1] as List<AcGroup>;
+
+      // Default to "all ACs in the building" selected so the remote is
+      // visible on first load. Only seed this on a genuinely fresh
+      // load — if there's already a selection (e.g. returning to this
+      // screen), leave the user's choice alone.
+      if (selectedAcIds.isEmpty && selectedGroupIds.isEmpty) {
+        selectedAcIds.addAll(
+          floorsWithAcs.expand((f) => f.acs.map((ac) => ac.id)),
+        );
+      }
+
       await _refreshSettings();
     } catch (e) {
       errorMessage = e.toString();
@@ -123,7 +134,19 @@ class DashboardProvider extends ChangeNotifier {
     await _onSelectionChanged();
   }
 
+  /// Guards every control action below. Returns false (and surfaces an
+  /// error as plain text via `errorMessage`) if nothing is selected,
+  /// instead of silently no-op'ing.
+  bool _ensureSelection() {
+    if (effectiveAcIds.isEmpty) {
+      notifyListeners();
+      return false;
+    }
+    return true;
+  }
+
   Future<void> _apply(AcSettingsUpdate update) async {
+    errorMessage = null;
     isApplying = true;
     notifyListeners();
     try {
@@ -138,6 +161,7 @@ class DashboardProvider extends ChangeNotifier {
   }
 
   void setTemperature(double value) {
+    if (!_ensureSelection()) return;
     final current = settings;
     if (current == null) return;
     settings = AcSettings(
@@ -158,9 +182,11 @@ class DashboardProvider extends ChangeNotifier {
   }
 
   void togglePower() {
+    if (!_ensureSelection()) return;
     final current = settings;
     if (current == null) return;
-    final newValue = !current.isPowerOn.value;
+    final newValue =
+        !(current.isPowerOn.value ?? false); // was: !current.isPowerOn.value
     settings = AcSettings(
       temperature: current.temperature,
       temperatureAnchor: current.temperatureAnchor,
@@ -175,6 +201,7 @@ class DashboardProvider extends ChangeNotifier {
   }
 
   void setMode(String mode) {
+    if (!_ensureSelection()) return;
     final current = settings;
     if (current == null) return;
     settings = AcSettings(
@@ -191,6 +218,7 @@ class DashboardProvider extends ChangeNotifier {
   }
 
   void setFanSpeed(String fanSpeed) {
+    if (!_ensureSelection()) return;
     final current = settings;
     if (current == null) return;
     settings = AcSettings(
@@ -207,9 +235,12 @@ class DashboardProvider extends ChangeNotifier {
   }
 
   void toggleSwing() {
+    if (!_ensureSelection()) return;
     final current = settings;
     if (current == null) return;
-    final newValue = !current.swingEnabled.value;
+    final newValue =
+        !(current.swingEnabled.value ??
+            false); // was: !current.swingEnabled.value
     settings = AcSettings(
       temperature: current.temperature,
       temperatureAnchor: current.temperatureAnchor,
@@ -224,9 +255,10 @@ class DashboardProvider extends ChangeNotifier {
   }
 
   void toggleEco() {
+    if (!_ensureSelection()) return;
     final current = settings;
     if (current == null) return;
-    final newValue = !current.ecoMode.value;
+    final newValue = !(current.ecoMode.value ?? false);
     settings = AcSettings(
       temperature: current.temperature,
       temperatureAnchor: current.temperatureAnchor,

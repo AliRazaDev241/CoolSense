@@ -45,7 +45,10 @@ class _StatsScreenState extends State<StatsScreen> {
   _LoadState _state = _LoadState.loading;
   String? _error;
 
-  List<StatsFilter> _availableFilters = const [];
+  // Holds the whole AvailableFilters object (not just the list) so both
+  // the tab bar (which needs to know what's disabled) and the empty
+  // state can query it.
+  AvailableFilters? _availableFilters;
   StatsFilter? _selectedFilter;
   StatsBundle? _bundle;
   bool _filterSwitchLoading = false;
@@ -74,15 +77,24 @@ class _StatsScreenState extends State<StatsScreen> {
     }
     try {
       final available = await _service.loadAvailableFilters(buildingId);
+      if (!mounted) return;
+
       if (!available.hasData) {
-        setState(() => _state = _LoadState.noData);
+        // No filter has enough data yet — store it anyway so the tab
+        // bar can render all three tabs disabled, then show the empty
+        // state instead of erroring out.
+        setState(() {
+          _availableFilters = available;
+          _state = _LoadState.noData;
+        });
         return;
       }
+
       final defaultFilter = available.defaultFilter!;
       final bundle = await _service.loadStats(buildingId, defaultFilter);
       if (!mounted) return;
       setState(() {
-        _availableFilters = available.filters;
+        _availableFilters = available;
         _selectedFilter = defaultFilter;
         _bundle = bundle;
         _state = _LoadState.ready;
@@ -98,6 +110,9 @@ class _StatsScreenState extends State<StatsScreen> {
 
   Future<void> _onFilterSelected(StatsFilter filter) async {
     if (filter == _selectedFilter) return;
+    // Defense in depth — the tab bar already disables taps on
+    // unavailable filters, but don't trust the UI alone.
+    if (_availableFilters?.isAvailable(filter) != true) return;
     final buildingId = _buildingId;
     if (buildingId == null) return;
     setState(() {
@@ -124,17 +139,26 @@ class _StatsScreenState extends State<StatsScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final availableFilters = _availableFilters;
+    // Show the tab bar in both the ready and noData states, so the user
+    // can see at a glance which windows are locked rather than the bar
+    // just vanishing when there's nothing to show yet.
+    final showTabs =
+        availableFilters != null &&
+        (_state == _LoadState.ready || _state == _LoadState.noData);
 
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerLowest,
       child: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 12), // <-- gap between top bar and filter tabs
-            if (_state == _LoadState.ready)
+            const SizedBox(
+              height: 12,
+            ), // <-- gap between top bar and filter tabs
+            if (showTabs)
               _FilterTabs(
-                filters: _availableFilters,
-                selected: _selectedFilter!,
+                availableFilters: availableFilters,
+                selected: _selectedFilter,
                 onSelected: _onFilterSelected,
                 theme: theme,
               ),
@@ -156,9 +180,16 @@ class _StatsScreenState extends State<StatsScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('Couldn\'t load stats', style: theme.textTheme.titleMedium),
+                Text(
+                  'Couldn\'t load stats',
+                  style: theme.textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
-                Text(_error ?? '', style: theme.textTheme.bodySmall, textAlign: TextAlign.center),
+                Text(
+                  _error ?? '',
+                  style: theme.textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
                 const SizedBox(height: 16),
                 FilledButton(onPressed: _init, child: const Text('Retry')),
               ],
@@ -166,16 +197,7 @@ class _StatsScreenState extends State<StatsScreen> {
           ),
         );
       case _LoadState.noData:
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'No sensor data yet for this building.',
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        );
+        return _EmptyStatsState(theme: theme);
       case _LoadState.ready:
         final bundle = _bundle!;
         return Stack(
@@ -185,7 +207,11 @@ class _StatsScreenState extends State<StatsScreen> {
               children: [
                 _KpiRow(summary: bundle.summary, theme: theme),
                 const SizedBox(height: 16),
-                _TrendCard(points: bundle.trend, filter: _selectedFilter!, theme: theme),
+                _TrendCard(
+                  points: bundle.trend,
+                  filter: _selectedFilter!,
+                  theme: theme,
+                ),
                 const SizedBox(height: 16),
                 _ByFloorPieCard(floors: bundle.byFloor, theme: theme),
                 const SizedBox(height: 16),
@@ -211,14 +237,14 @@ class _StatsScreenState extends State<StatsScreen> {
 
 class _FilterTabs extends StatelessWidget {
   const _FilterTabs({
-    required this.filters,
+    required this.availableFilters,
     required this.selected,
     required this.onSelected,
     required this.theme,
   });
 
-  final List<StatsFilter> filters;
-  final StatsFilter selected;
+  final AvailableFilters availableFilters;
+  final StatsFilter? selected;
   final ValueChanged<StatsFilter> onSelected;
   final ThemeData theme;
 
@@ -233,35 +259,141 @@ class _FilterTabs extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
-          children: filters.map((f) {
+          // Always render all three filters, in canonical order, so the
+          // user can see what's locked rather than only seeing what's
+          // unlocked.
+          children: StatsFilter.values.map((f) {
+            final isAvailable = availableFilters.isAvailable(f);
             final isSelected = f == selected;
-            return Expanded(
-              child: GestureDetector(
-                onTap: () => onSelected(f),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: isSelected ? theme.colorScheme.surface : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: isSelected
-                        ? [BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 6)]
-                        : null,
-                  ),
-                  child: Text(
+
+            final tab = AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? theme.colorScheme.surface
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: isSelected
+                    ? [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 6,
+                        ),
+                      ]
+                    : null,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
                     f.label,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: isSelected
+                      color: !isAvailable
+                          ? theme.colorScheme.onSurfaceVariant.withValues(
+                              alpha: 0.38,
+                            )
+                          : isSelected
                           ? theme.colorScheme.primary
                           : theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ),
+                  if (!isAvailable) ...[
+                    const SizedBox(height: 2),
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      size: 11,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.38,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             );
+
+            return Expanded(
+              child: isAvailable
+                  ? GestureDetector(onTap: () => onSelected(f), child: tab)
+                  : Tooltip(
+                      message: 'Not enough data yet for ${f.label}',
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.forbidden,
+                        child: tab,
+                      ),
+                    ),
+            );
           }).toList(),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when none of the three filters have enough data. Rather than a
+/// bare "no data" sentence, this layers a message card over dimmed,
+/// non-interactive placeholder charts — so the page still looks like the
+/// stats page (same shapes, same layout) instead of a dead end.
+/// Shown when none of the three filters have enough data. Shows just the
+/// message card — no dimmed placeholder charts underneath.
+class _EmptyStatsState extends StatelessWidget {
+  const _EmptyStatsState({required this.theme});
+  final ThemeData theme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 320),
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surface,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.10),
+              blurRadius: 24,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.insights_outlined,
+                color: theme.colorScheme.primary,
+                size: 26,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'No stats yet',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Add an AC to a floor in this building to start '
+              'tracking power usage, trends, and reports here.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       ),
     );
@@ -351,16 +483,20 @@ class _KpiRow extends StatelessWidget {
 }
 
 class _TrendCard extends StatelessWidget {
-  const _TrendCard({required this.points, required this.filter, required this.theme});
+  const _TrendCard({
+    required this.points,
+    required this.filter,
+    required this.theme,
+  });
   final List<TrendPoint> points;
   final StatsFilter filter;
   final ThemeData theme;
 
   String get _subtitle => switch (filter) {
-        StatsFilter.oneD => 'Today · hourly kWh',
-        StatsFilter.sevenD => 'Last 7 Days · daily kWh',
-        StatsFilter.thirtyD => 'Last 30 Days · weekly kWh',
-      };
+    StatsFilter.oneD => 'Today · hourly kWh',
+    StatsFilter.sevenD => 'Last 7 Days · daily kWh',
+    StatsFilter.thirtyD => 'Last 30 Days · weekly kWh',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -381,19 +517,29 @@ class _TrendCard extends StatelessWidget {
                       gridData: const FlGridData(show: false),
                       borderData: FlBorderData(show: false),
                       titlesData: FlTitlesData(
-                        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        leftTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
                         bottomTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
                             reservedSize: 20,
                             getTitlesWidget: (value, meta) {
                               final i = value.toInt();
-                              if (i < 0 || i >= points.length) return const SizedBox.shrink();
+                              if (i < 0 || i >= points.length)
+                                return const SizedBox.shrink();
                               return Padding(
                                 padding: const EdgeInsets.only(top: 4),
-                                child: Text(points[i].label, style: theme.textTheme.labelSmall),
+                                child: Text(
+                                  points[i].label,
+                                  style: theme.textTheme.labelSmall,
+                                ),
                               );
                             },
                           ),
@@ -406,19 +552,30 @@ class _TrendCard extends StatelessWidget {
                               FlSpot(i.toDouble(), points[i].value),
                           ],
                           isCurved: true,
+                          preventCurveOverShooting:
+                              true, // ← capital S, this was the typo
+                          preventCurveOvershootingThreshold:
+                              10.0, // optional, 10.0 is already the default — only add if you need to tune it
                           color: theme.colorScheme.primary,
                           barWidth: 2.5,
                           dotData: const FlDotData(show: true),
                           belowBarData: BarAreaData(
                             show: true,
-                            color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.15,
+                            ),
                           ),
                         ),
                       ],
                       lineTouchData: LineTouchData(
                         touchTooltipData: LineTouchTooltipData(
                           getTooltipItems: (spots) => spots
-                              .map((s) => LineTooltipItem('${s.y} kWh', theme.textTheme.labelSmall!))
+                              .map(
+                                (s) => LineTooltipItem(
+                                  '${s.y} kWh',
+                                  theme.textTheme.labelSmall!,
+                                ),
+                              )
                               .toList(),
                         ),
                       ),
@@ -436,7 +593,13 @@ class _ByFloorPieCard extends StatelessWidget {
   final List<FloorStat> floors;
   final ThemeData theme;
 
-  static const _palette = [Colors.blue, Colors.teal, Colors.purple, Colors.orange, Colors.pink];
+  static const _palette = [
+    Colors.blue,
+    Colors.teal,
+    Colors.purple,
+    Colors.orange,
+    Colors.pink,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -447,7 +610,10 @@ class _ByFloorPieCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Power by Floor', style: theme.textTheme.titleSmall),
-          Text('Share of total building usage', style: theme.textTheme.bodySmall),
+          Text(
+            'Share of total building usage',
+            style: theme.textTheme.bodySmall,
+          ),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -476,8 +642,12 @@ class _ByFloorPieCard extends StatelessWidget {
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(total.toStringAsFixed(1),
-                            style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold)),
+                        Text(
+                          total.toStringAsFixed(1),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         Text('kWh', style: theme.textTheme.labelSmall),
                       ],
                     ),
@@ -508,14 +678,19 @@ class _ByFloorPieCard extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 6),
-                                    Text(floors[i].floorName, style: theme.textTheme.labelMedium),
+                                    Text(
+                                      floors[i].floorName,
+                                      style: theme.textTheme.labelMedium,
+                                    ),
                                   ],
                                 ),
-                                Text('${floors[i].value} kWh',
-                                    style: theme.textTheme.labelMedium?.copyWith(
-                                      color: _palette[i % _palette.length],
-                                      fontWeight: FontWeight.bold,
-                                    )),
+                                Text(
+                                  '${floors[i].value} kWh',
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: _palette[i % _palette.length],
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ],
                             ),
                             const SizedBox(height: 4),
@@ -524,7 +699,8 @@ class _ByFloorPieCard extends StatelessWidget {
                               child: LinearProgressIndicator(
                                 value: total == 0 ? 0 : floors[i].value / total,
                                 minHeight: 6,
-                                backgroundColor: theme.colorScheme.surfaceContainerHigh,
+                                backgroundColor:
+                                    theme.colorScheme.surfaceContainerHigh,
                                 color: _palette[i % _palette.length],
                               ),
                             ),
@@ -555,7 +731,10 @@ class _ByHourCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Usage by Time of Day', style: theme.textTheme.titleSmall),
-          Text('Hourly intensity — darker = higher usage', style: theme.textTheme.bodySmall),
+          Text(
+            'Hourly intensity — darker = higher usage',
+            style: theme.textTheme.bodySmall,
+          ),
           const SizedBox(height: 12),
           Row(
             children: [
@@ -565,7 +744,9 @@ class _ByHourCard extends StatelessWidget {
                     height: 28,
                     margin: const EdgeInsets.symmetric(horizontal: 1),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.05 + h.intensity * 0.85),
+                      color: theme.colorScheme.primary.withValues(
+                        alpha: 0.05 + h.intensity * 0.85,
+                      ),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -607,8 +788,14 @@ class _ComparisonCard extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Current vs Previous', style: theme.textTheme.titleSmall),
-                  Text('See labels for the exact period comparison', style: theme.textTheme.bodySmall),
+                  Text(
+                    'Current vs Previous',
+                    style: theme.textTheme.titleSmall,
+                  ),
+                  Text(
+                    'See labels for the exact period comparison',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ],
               ),
               Row(
@@ -630,16 +817,26 @@ class _ComparisonCard extends StatelessWidget {
                       gridData: const FlGridData(show: false),
                       borderData: FlBorderData(show: false),
                       titlesData: FlTitlesData(
-                        leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                        leftTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
                         bottomTitles: AxisTitles(
                           sideTitles: SideTitles(
                             showTitles: true,
                             getTitlesWidget: (value, meta) {
                               final i = value.toInt();
-                              if (i < 0 || i >= points.length) return const SizedBox.shrink();
-                              return Text(points[i].label, style: theme.textTheme.labelSmall);
+                              if (i < 0 || i >= points.length)
+                                return const SizedBox.shrink();
+                              return Text(
+                                points[i].label,
+                                style: theme.textTheme.labelSmall,
+                              );
                             },
                           ),
                         ),
@@ -676,7 +873,11 @@ class _ComparisonCard extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
         const SizedBox(width: 4),
         Text(label, style: theme.textTheme.labelSmall),
       ],
@@ -689,7 +890,13 @@ class _FloorBreakdownCard extends StatelessWidget {
   final List<FloorStat> floors;
   final ThemeData theme;
 
-  static const _palette = [Colors.blue, Colors.teal, Colors.purple, Colors.orange, Colors.pink];
+  static const _palette = [
+    Colors.blue,
+    Colors.teal,
+    Colors.purple,
+    Colors.orange,
+    Colors.pink,
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -728,14 +935,24 @@ class _FloorBreakdownCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Expanded(child: Text(floors[i].floorName, style: theme.textTheme.labelLarge)),
-                      Text('${floors[i].value} kWh',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: _palette[i % _palette.length],
-                            fontWeight: FontWeight.bold,
-                          )),
+                      Expanded(
+                        child: Text(
+                          floors[i].floorName,
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ),
+                      Text(
+                        '${floors[i].value} kWh',
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: _palette[i % _palette.length],
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(width: 8),
-                      Text('${floors[i].percentage.round()}%', style: theme.textTheme.labelSmall),
+                      Text(
+                        '${floors[i].percentage.round()}%',
+                        style: theme.textTheme.labelSmall,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 6),

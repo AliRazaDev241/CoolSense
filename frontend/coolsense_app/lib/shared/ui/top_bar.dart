@@ -9,7 +9,7 @@ import '../../core/theme/theme_controller.dart';
 /// a moon/sun theme toggle, and the hamburger now opens a real Drawer
 /// (shared/widgets/sidebar.dart) instead of doing nothing.
 ///
-/// Usage: `Scaffold(appBar: CoolSenseTopBar(title: 'Dashboard'), drawer: const AppSidebar(), ...)`
+/// Usage: `Scaffold(appBar: CoolSenseTopBar(title: 'Dashboard'), drawer: const BuildingSideBar(), ...)`
 class CoolSenseTopBar extends StatelessWidget implements PreferredSizeWidget {
   const CoolSenseTopBar({
     super.key,
@@ -18,6 +18,7 @@ class CoolSenseTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.onBack,
     this.onNotificationsTap,
     this.onAddTap, // optional trailing "+" action (e.g. Schedule Manager)
+    this.onMenuTap,
   });
 
   final String title;
@@ -25,6 +26,7 @@ class CoolSenseTopBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onBack;
   final VoidCallback? onNotificationsTap;
   final VoidCallback? onAddTap;
+  final VoidCallback? onMenuTap;
 
   @override
   Size get preferredSize => const Size.fromHeight(AppSpacing.topBarHeight);
@@ -41,25 +43,24 @@ class CoolSenseTopBar extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         decoration: BoxDecoration(
           color: theme.appBarTheme.backgroundColor,
-          border: Border(bottom: BorderSide(color: theme.dividerColor, width: 1)),
+          border: Border(
+            bottom: BorderSide(color: theme.dividerColor, width: 1),
+          ),
         ),
         child: Row(
           children: [
             if (showBack)
               _IconBtn(icon: Icons.chevron_left, size: 24, onTap: onBack)
             else
-              Builder(
-                builder: (context) => _IconBtn(
-                  icon: Icons.menu,
-                  size: 22,
-                  onTap: () => Scaffold.of(context).openDrawer(),
-                ),
-              ),
+              _IconBtn(icon: Icons.menu, size: 22, onTap: onMenuTap),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ),

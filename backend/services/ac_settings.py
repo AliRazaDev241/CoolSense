@@ -1,4 +1,5 @@
 """AC settings services - upsert logic for user-facing AC control changes"""
+from decimal import Decimal
 from typing import List
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
@@ -57,13 +58,29 @@ TEMP_STEP = 1.0  # or whatever your UI step size is
 
 def get_ac_settings_aggregate(ac_ids: list[int], db: Session) -> dict:
     rows = db.query(ACSettings).filter(ACSettings.ac_id.in_(ac_ids)).all()
-    if len(rows) != len(ac_ids):
-        raise HTTPException(status_code=404, detail="One or more AC ids have no settings yet")
+
+    # Symmetry with upsert_ac_settings_bulk: an AC that's never been
+    # controlled has no row yet. Rather than 404ing (which permanently
+    # blocks the remote — GET fails, so settings never populates client
+    # side, so the button that would've created the row via PATCH never
+    # fires either — chicken-and-egg), lazily create defaults here too.
+    existing_ids = {r.ac_id for r in rows}
+    missing_ids = set(ac_ids) - existing_ids
+    if missing_ids:
+        new_rows = [ACSettings(ac_id=ac_id, **DEFAULTS) for ac_id in missing_ids]
+        db.add_all(new_rows)
+        db.commit()
+        for row in new_rows:
+            db.refresh(row)
+        rows = rows + new_rows
 
     def agg(field):
         values = {getattr(r, field) for r in rows}
         is_mixed = len(values) > 1
-        return {"value": None if is_mixed else values.pop(), "is_mixed": is_mixed}
+        value = None if is_mixed else values.pop()
+        if isinstance(value, Decimal):
+            value = float(value)
+        return {"value": value, "is_mixed": is_mixed}
 
     avg_temp = float(sum(r.temperature for r in rows)) / len(rows)
     anchor = round(avg_temp / TEMP_STEP) * TEMP_STEP

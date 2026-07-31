@@ -1,8 +1,8 @@
 import '../../../core/network/api_client.dart';
 import '../domain/ac_settings.dart';
 
-/// Wraps GET /ACsettings (query-param ac_ids, NOT a body — see api.md's
-/// doc artifact note) and PATCH /ACsettings/bulk.
+/// Wraps GET /ACsettings/bulk (query-param ac_ids, NOT a body) and
+/// PATCH /ACsettings/bulk.
 class AcSettingsApi {
   AcSettingsApi(this._client);
 
@@ -10,7 +10,7 @@ class AcSettingsApi {
 
   Future<AcSettings> fetchSettings(List<int> acIds) async {
     final json = await _client.get(
-      '/ACsettings',
+      '/ACsettings/bulk',
       queryParameters: {'ac_ids': acIds},
     );
     return AcSettings.fromJson(json);

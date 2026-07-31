@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../../core/constants/constants.dart';
 import '../../../shared/ui/card.dart';
-import '../domain/analytics_models.dart';
 import '../domain/analytics_provider.dart';
 
 class AnalyticsScreen extends StatefulWidget {
@@ -128,8 +127,12 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _BarChart(
-                  values: weekly.dailyBreakdown.map((d) => d.consumption).toList(),
-                  labels: weekly.dailyBreakdown.map((d) => _weekdayAbbrev(d.date)).toList(),
+                  values: weekly.dailyBreakdown
+                      .map((d) => d.consumption)
+                      .toList(),
+                  labels: weekly.dailyBreakdown
+                      .map((d) => _weekdayAbbrev(d.date))
+                      .toList(),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 const Divider(),
@@ -163,7 +166,8 @@ String _formatEnergy(double value) {
 }
 
 String _formatGrowth(double? growthPercentage) {
-  if (growthPercentage == null) return 'Not enough data yet for a monthly comparison';
+  if (growthPercentage == null)
+    return 'Not enough data yet for a monthly comparison';
   final sign = growthPercentage >= 0 ? '+' : '';
   return '$sign${growthPercentage.toStringAsFixed(0)}% User Growth This Month';
 }
@@ -220,10 +224,7 @@ class _SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: TextStyle(fontSize: 12, color: theme.hintColor),
-          ),
+          Text(title, style: TextStyle(fontSize: 12, color: theme.hintColor)),
           const SizedBox(height: 4),
           Text(
             value,
@@ -255,7 +256,10 @@ class _StatRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: TextStyle(fontSize: 12, color: theme.hintColor)),
-          Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+          ),
         ],
       ),
     );
@@ -329,7 +333,8 @@ class _LineChartPainter extends CustomPainter {
       final x = values.length == 1
           ? size.width / 2
           : pad + (i * (size.width - pad * 2)) / (values.length - 1);
-      final y = chartHeight - pad - (values[i] / safeMax) * (chartHeight - pad * 2);
+      final y =
+          chartHeight - pad - (values[i] / safeMax) * (chartHeight - pad * 2);
       points.add(Offset(x, y));
     }
 

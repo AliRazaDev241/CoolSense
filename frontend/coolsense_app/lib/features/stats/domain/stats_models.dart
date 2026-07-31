@@ -16,25 +16,25 @@ enum StatsFilter {
   thirtyD;
 
   String get apiValue => switch (this) {
-        StatsFilter.oneD => '1D',
-        StatsFilter.sevenD => '7D',
-        StatsFilter.thirtyD => '30D',
-      };
+    StatsFilter.oneD => '1D',
+    StatsFilter.sevenD => '7D',
+    StatsFilter.thirtyD => '30D',
+  };
 
   /// Display label for the filter tab. "Today" for 1D per the mockup;
   /// 7D/30D reuse the API string as-is.
   String get label => switch (this) {
-        StatsFilter.oneD => 'Today',
-        StatsFilter.sevenD => '7D',
-        StatsFilter.thirtyD => '30D',
-      };
+    StatsFilter.oneD => 'Today',
+    StatsFilter.sevenD => '7D',
+    StatsFilter.thirtyD => '30D',
+  };
 
   static StatsFilter fromApi(String value) => switch (value) {
-        '1D' => StatsFilter.oneD,
-        '7D' => StatsFilter.sevenD,
-        '30D' => StatsFilter.thirtyD,
-        _ => throw ArgumentError('Unknown stats filter from API: $value'),
-      };
+    '1D' => StatsFilter.oneD,
+    '7D' => StatsFilter.sevenD,
+    '30D' => StatsFilter.thirtyD,
+    _ => throw ArgumentError('Unknown stats filter from API: $value'),
+  };
 }
 
 class AvailableFilters {
@@ -44,13 +44,21 @@ class AvailableFilters {
 
   bool get hasData => filters.isNotEmpty;
 
-  /// api.md: "default the selected filter to the last (freshest) one in the
-  /// list rather than always defaulting to 1D."
-  /// Assumption: the API returns filters in ascending order (1D, 7D, 30D),
-  /// so "last in the list" == filters.last. Flagging this since api.md
-  /// doesn't explicitly guarantee ordering — confirm with a real response
-  /// if this ever looks wrong.
-  StatsFilter? get defaultFilter => filters.isEmpty ? null : filters.last;
+  /// Whether a given tab should be enabled/tappable.
+  bool isAvailable(StatsFilter filter) => filters.contains(filter);
+
+  /// The filter the screen should land on: the first one available in
+  /// canonical granularity order (1D, then 7D, then 30D) — i.e. the
+  /// freshest view the user can actually see. This walks
+  /// `StatsFilter.values` (fixed enum order) rather than trusting the
+  /// API's array order, so it no longer depends on an unstated backend
+  /// contract.
+  StatsFilter? get defaultFilter {
+    for (final f in StatsFilter.values) {
+      if (filters.contains(f)) return f;
+    }
+    return null;
+  }
 
   factory AvailableFilters.fromJson(Map<String, dynamic> json) {
     final raw = (json['available_filters'] as List).cast<String>();

@@ -11,6 +11,7 @@ class ControlCards extends StatelessWidget {
     required this.onFanTap,
     required this.onToggleSwing,
     required this.onToggleEco,
+    this.enabled = true,
   });
 
   final AcSettings settings;
@@ -18,6 +19,7 @@ class ControlCards extends StatelessWidget {
   final VoidCallback onFanTap;
   final VoidCallback onToggleSwing;
   final VoidCallback onToggleEco;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,9 @@ class ControlCards extends StatelessWidget {
               Expanded(
                 child: _SelectTile(
                   label: 'Mode',
-                  value: settings.mode.isMixed ? 'Mixed' : settings.mode.value,
+                  value: settings.mode.isMixed
+                      ? 'Mixed'
+                      : (settings.mode.value ?? '--'),
                   onTap: onModeTap,
                 ),
               ),
@@ -40,7 +44,7 @@ class ControlCards extends StatelessWidget {
                   label: 'Fan Speed',
                   value: settings.fanSpeed.isMixed
                       ? 'Mixed'
-                      : settings.fanSpeed.value,
+                      : (settings.fanSpeed.value ?? '--'),
                   onTap: onFanTap,
                 ),
               ),
@@ -52,18 +56,18 @@ class ControlCards extends StatelessWidget {
               Expanded(
                 child: _ToggleTile(
                   label: 'Swing',
-                  value: settings.swingEnabled.value,
+                  value: settings.swingEnabled.value ?? false,
                   isMixed: settings.swingEnabled.isMixed,
-                  onChanged: (_) => onToggleSwing(),
+                  onChanged: enabled ? (_) => onToggleSwing() : null,
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: _ToggleTile(
                   label: 'Eco Mode',
-                  value: settings.ecoMode.value,
+                  value: settings.ecoMode.value ?? false,
                   isMixed: settings.ecoMode.isMixed,
-                  onChanged: (_) => onToggleEco(),
+                  onChanged: enabled ? (_) => onToggleEco() : null,
                 ),
               ),
             ],
@@ -105,7 +109,23 @@ class _SelectTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Icon(
+                  Icons.keyboard_arrow_down,
+                  size: 16,
+                  color: theme.colorScheme.outline,
+                ),
+              ],
+            ),
           ],
         ),
       ),
@@ -124,7 +144,7 @@ class _ToggleTile extends StatelessWidget {
   final String label;
   final bool value;
   final bool isMixed;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -132,10 +152,15 @@ class _ToggleTile extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            isMixed ? '$label (Mixed)' : label,
-            style: const TextStyle(fontWeight: FontWeight.w500),
+          Expanded(
+            child: Text(
+              isMixed ? '$label (Mixed)' : label,
+              style: const TextStyle(fontWeight: FontWeight.w500),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+            ),
           ),
+          const SizedBox(width: 8),
           Switch(value: value, onChanged: onChanged),
         ],
       ),
