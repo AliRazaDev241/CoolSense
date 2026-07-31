@@ -128,21 +128,124 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
     }
   }
 
-  Future<void> _delete() async {
-    final id = widget.editingSchedule?.id;
-    if (id == null) return;
-    setState(() => _saving = true);
-    try {
-      await context.read<ScheduleApi>().deleteSchedule(id);
-      if (mounted) Navigator.of(context).pop(true);
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Delete failed: $e')));
-      }
-    } finally {
-      if (mounted) setState(() => _saving = false);
+  // Future<void> _delete() async {
+  //   final id = widget.editingSchedule?.id;
+  //   if (id == null) return;
+  //   setState(() => _saving = true);
+  //   try {
+  //     await context.read<ScheduleApi>().deleteSchedule(id);
+  //     if (mounted) Navigator.of(context).pop(true);
+  //   } catch (e) {
+  //     if (mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Delete failed: $e')));
+  //     }
+  //   } finally {
+  //     if (mounted) setState(() => _saving = false);
+  //   }
+  // }
+
+// Future<void> _delete() async {
+//   final id = widget.editingSchedule?.id;
+//   if (id == null) return;
+
+//   final scheduleName = _nameController.text.trim();
+
+//   setState(() => _saving = true);
+
+//   try {
+//     await context.read<ScheduleApi>().deleteSchedule(id);
+
+//     if (!mounted) return;
+
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       SnackBar(
+//         content: Text('Schedule "$scheduleName" deleted successfully.'),
+//       ),
+//     );
+
+//     Navigator.of(context).pop(true);
+//   } catch (e) {
+//     // Temporary workaround because backend returns 404 after successful delete
+//     if (e.toString().contains("Schedule could not be found")) {
+//       if (!mounted) return;
+
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         SnackBar(
+//           content: Text('Schedule "$scheduleName" deleted successfully.'),
+//         ),
+//       );
+
+//       Navigator.of(context).pop(true);
+//       return;
+//     }
+
+//     if (mounted) {
+//       ScaffoldMessenger.of(context).showSnackBar(
+//         SnackBar(content: Text('Delete failed: $e')),
+//       );
+//     }
+//   } finally {
+//     if (mounted) {
+//       setState(() => _saving = false);
+//     }
+//   }
+// }
+
+
+Future<void> _delete() async {
+  final id = widget.editingSchedule?.id;
+  if (id == null) return;
+
+  final scheduleName = _nameController.text.trim();
+
+  setState(() => _saving = true);
+
+  try {
+    print("Before delete"); // <-- ADD HERE
+
+    await context.read<ScheduleApi>().deleteSchedule(id);
+
+    print("Delete succeeded"); // <-- ADD HERE
+
+    if (!mounted) return;
+
+    // ScaffoldMessenger.of(context).showSnackBar(
+    //   SnackBar(
+    //     content: Text('Schedule "$scheduleName" deleted successfully.'),
+    //   ),
+    // );
+
+    // Navigator.of(context).pop(true);
+    ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(
+    content: Text('Schedule "$scheduleName" deleted successfully.'),
+    duration: const Duration(seconds: 2),
+  ),
+);
+
+// Wait so the user can read the message.
+await Future.delayed(const Duration(seconds: 2));
+
+if (mounted) {
+  // Navigator.of(context).pop(true);
+}
+
+  } catch (e) {
+    print("Delete failed: $e"); // <-- ADD HERE
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Delete failed: $e')),
+      );
+    }
+  } finally {
+    if (mounted) {
+      setState(() => _saving = false);
     }
   }
+}
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +379,16 @@ class _AddScheduleScreenState extends State<AddScheduleScreen> {
                 ),
                 if (_isEditing) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  OutlineBtn(label: 'Delete Schedule', onPressed: _saving ? null : _delete),
+                  // OutlineBtn(label: 'Delete Schedule', onPressed: _saving ? null : _delete),
+                  OutlineBtn(
+  label: 'Delete Schedule',
+  onPressed: _saving
+      ? null
+      : () {
+          print("DELETE BUTTON PRESSED");
+          _delete();
+        },
+),
                 ],
               ]),
             ),

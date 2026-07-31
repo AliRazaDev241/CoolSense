@@ -499,47 +499,112 @@ Get active/idle count and average temperature for a specific floor.
 
 ### Create AC
 
-#### **Endpoint:** `POST /ac/`
-*Requires authentication (Bearer token). Manager only.*
+**Endpoint:** `POST /ac`
 
-##### Usage
-Register a new AC to a floor.
+*Requires authentication (Bearer token). Manager (or technician) only. Register a new AC on a floor.*
 
-##### Request
+#### Request
+
 ```json
 {
-  "floor_id": 1,
-  "device_name": "Master Bedroom",
-  "brand": "LG",
-  "model": "Dual Inverter"
+  "floor_id": 0,
+  "device_name": "string",
+  "brand": "string",
+  "model": "string"
 }
 ```
+
+#### Response — `200 OK`
+
+```json
+{
+  "id": 0,
+  "device_name": "string",
+  "brand": "string",
+  "model": "string",
+  "floor_id": 0,
+  "is_power_on": true,
+  "temperature": 0
+}
+```
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Insufficient permissions |
+| 404 | Floor not found |
+| 422 | Validation error |
 
 ---
 
 ### Update AC
 
-#### **Endpoint:** `PATCH /ac/{ac_id}`
-*Requires authentication (Bearer token). Manager only.*
+**Endpoint:** `PATCH /ac/{ac_id}`
 
-##### Usage
-Update name, brand, or model for an AC.
+*Requires authentication (Bearer token). Manager (or technician) only. Update an AC's `device_name`, `brand`, and/or `model`.*
 
-##### Parameter
-`ac_id` (path)
+#### Request
+
+**Path parameters:**
+- `ac_id` (integer, required)
+
+**Body:**
+```json
+{
+  "device_name": "string",
+  "brand": "string",
+  "model": "string"
+}
+```
+
+#### Response — `200 OK`
+
+```json
+{
+  "id": 0,
+  "device_name": "string",
+  "brand": "string",
+  "model": "string",
+  "floor_id": 0,
+  "is_power_on": true,
+  "temperature": 0
+}
+```
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 400 | An AC with this name already exists on this floor |
+| 403 | Insufficient permissions |
+| 404 | AC not found |
+| 422 | Validation error |
 
 ---
 
 ### Delete AC
 
-#### **Endpoint:** `DELETE /ac/{ac_id}`
-*Requires authentication (Bearer token). Manager only.*
+**Endpoint:** `DELETE /ac/{ac_id}`
 
-##### Usage
-Delete an AC.
+*Requires authentication (Bearer token). Manager (or technician) only. Delete an AC.*
 
-##### Parameter
-`ac_id` (path)
+#### Request
+
+**Path parameters:**
+- `ac_id` (integer, required)
+
+#### Response — `204 No Content`
+
+*No response body.*
+
+#### Errors
+
+| Status | Meaning |
+|--------|---------|
+| 403 | Insufficient permissions |
+| 404 | AC not found |
+| 422 | Validation error |
 
 ---
 
@@ -608,264 +673,7 @@ Remove a member from a building.
 
 ## Schedule Page
 
-### Create Schedule
-
-#### **Endpoint:** `POST /schedule/`
-*Requires authentication (Bearer token). Manager only.*
-
-##### Usage
-Create a new automated schedule for one or more ACs.
-
-##### Request
-```json
-{
-  "ac_ids": [1, 2],
-  "schedule_name": "Morning Cooling",
-  "days_of_week": [0, 1, 2, 3, 4],
-  "start_time": "08:00:00",
-  "end_time": "10:00:00",
-  "is_power_on": true,
-  "temperature": 22.0,
-  "fan_speed": "auto",
-  "mode": "cool",
-  "eco_mode": true
-}
-```
-
----
-
 ### List Schedules
-
-#### **Endpoint:** `GET /schedule/{building_id}`
-*Requires authentication (Bearer token).*
-
-##### Usage
-List schedules configured for a building.
-
-##### Parameter
-`building_id` (path)
-
----
-
-### Update Schedule
-
-#### **Endpoint:** `PATCH /schedule/{schedule_id}`
-*Requires authentication (Bearer token). Manager only.*
-
-##### Usage
-Modify an existing schedule.
-
-##### Parameter
-`schedule_id` (path)
-
----
-
-### Delete Schedule
-
-#### **Endpoint:** `DELETE /schedule/{schedule_id}`
-*Requires authentication (Bearer token). Manager only.*
-
-##### Usage
-Delete a schedule.
-
-##### Parameter
-`schedule_id` (path)
-
----
-
-## Stats Page
-
-### Available Filters
-
-#### **Endpoint:** `GET /stats/available-filters`
-*Manager only.*
-
-##### Usage
-Fetch which filters (1D/7D/30D) have enough historical data to be usable.
-
-##### Parameter
-`building_id` (query)
-
----
-
-### Summary
-
-#### **Endpoint:** `GET /stats/summary`
-*Manager only.*
-
-##### Usage
-Fetch total power usage for the selected period, plus current active/total AC count.
-
-##### Parameters
-`building_id` (query)
-`filter` (query: 1D | 7D | 30D)
-
----
-
-### Power History
-
-#### **Endpoint:** `GET /stats/power/history`
-*Manager only.*
-
-##### Usage
-Get trend points for energy consumption.
-
-##### Parameters
-`building_id` (query)
-`filter` (query: 1D | 7D | 30D)
-
----
-
-### Power Distribution
-
-#### **Endpoint:** `GET /stats/power/distribution`
-*Manager only.*
-
-##### Usage
-Get power usage distributed across floors.
-
-##### Parameters
-`building_id` (query)
-`filter` (query: 1D | 7D | 30D)
-
----
-
-### Active Devices
-
-#### **Endpoint:** `GET /stats/devices/active`
-*Manager only.*
-
-##### Usage
-Get hourly usage intensity data.
-
-##### Parameters
-`building_id` (query)
-`filter` (query: 1D | 7D | 30D)
-
----
-
-### Create AC
-
-**Page:** Floor Management
-
-**Endpoint:** `POST /ac`
-
-*Requires authentication (Bearer token). Manager (or technician) only. Register a new AC on a floor.*
-
-#### Request
-
-```json
-{
-  "floor_id": 0,
-  "device_name": "string",
-  "brand": "string",
-  "model": "string"
-}
-```
-
-#### Response — `200 OK`
-
-```json
-{
-  "id": 0,
-  "device_name": "string",
-  "brand": "string",
-  "model": "string",
-  "floor_id": 0,
-  "is_power_on": true,
-  "temperature": 0
-}
-```
-
-#### Errors
-
-| Status | Meaning |
-|--------|---------|
-| 403 | Insufficient permissions |
-| 404 | Floor not found |
-| 422 | Validation error |
-
----
-
-### Update AC
-
-**Page:** Floor Management
-
-**Endpoint:** `PATCH /ac/{ac_id}`
-
-*Requires authentication (Bearer token). Manager (or technician) only. Update an AC's `device_name`, `brand`, and/or `model`.*
-
-#### Request
-
-**Path parameters:**
-- `ac_id` (integer, required)
-
-**Body:**
-```json
-{
-  "device_name": "string",
-  "brand": "string",
-  "model": "string"
-}
-```
-
-#### Response — `200 OK`
-
-```json
-{
-  "id": 0,
-  "device_name": "string",
-  "brand": "string",
-  "model": "string",
-  "floor_id": 0,
-  "is_power_on": true,
-  "temperature": 0
-}
-```
-
-#### Errors
-
-| Status | Meaning |
-|--------|---------|
-| 400 | An AC with this name already exists on this floor |
-| 403 | Insufficient permissions |
-| 404 | AC not found |
-| 422 | Validation error |
-
----
-
-### Delete AC
-
-**Page:** Floor Management
-
-**Endpoint:** `DELETE /ac/{ac_id}`
-
-*Requires authentication (Bearer token). Manager (or technician) only. Delete an AC.*
-
-#### Request
-
-**Path parameters:**
-- `ac_id` (integer, required)
-
-#### Response — `204 No Content`
-
-*No response body.*
-
-#### Errors
-
-| Status | Meaning |
-|--------|---------|
-| 403 | Insufficient permissions |
-| 404 | AC not found |
-| 422 | Validation error |
-
----
-
-## Schedule Page
-
-### List Schedules
-
-**Page:** Schedule
 
 **Endpoint:** `GET /schedule/{building_id}`
 
@@ -908,8 +716,6 @@ Get hourly usage intensity data.
 ---
 
 ### Create Schedule
-
-**Page:** Schedule
 
 **Endpoint:** `POST /schedule`
 
@@ -965,8 +771,6 @@ Get hourly usage intensity data.
 ---
 
 ### Update Schedule
-
-**Page:** Schedule
 
 **Endpoint:** `PATCH /schedule/{schedule_id}`
 
@@ -1028,8 +832,6 @@ Get hourly usage intensity data.
 
 ### Delete Schedule
 
-**Page:** Schedule
-
 **Endpoint:** `DELETE /schedule/{schedule_id}`
 
 *Requires authentication (Bearer token). Manager only. Delete a schedule.*
@@ -1050,3 +852,474 @@ Get hourly usage intensity data.
 | 403 | Insufficient permissions |
 | 404 | Schedule not found |
 | 422 | Validation error |
+
+---
+
+## Stats Page
+
+### Available Filters
+
+#### **Endpoint:** `GET /stats/available-filters`
+*Manager only.*
+
+##### Usage
+Fetch which filters (1D/7D/30D) have enough historical data to be usable.
+
+##### Parameter
+`building_id` (query)
+
+---
+
+### Summary
+
+#### **Endpoint:** `GET /stats/summary`
+*Manager only.*
+
+##### Usage
+Fetch total power usage for the selected period, plus current active/total AC count.
+
+##### Parameters
+`building_id` (query)
+`filter` (query: 1D | 7D | 30D)
+
+---
+
+### Trend
+
+#### **Endpoint:** `GET /stats/trend`
+*Requires authentication (Bearer token).*
+
+##### Usage
+Get trend points for energy consumption.
+
+##### Request
+**Query parameters:**
+- `building_id` (integer, required)
+- `filter` (string: 1D | 7D | 30D, required)
+
+##### Response — `200 OK`
+```json
+{
+  "points": [
+    {
+      "label": "string",
+      "value": 0.0
+    }
+  ]
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role, 422 Validation error
+
+---
+
+### By Floor
+
+#### **Endpoint:** `GET /stats/by-floor`
+*Requires authentication (Bearer token).*
+
+##### Usage
+Get power usage distributed across floors.
+
+##### Request
+**Query parameters:**
+- `building_id` (integer, required)
+- `filter` (string: 1D | 7D | 30D, required)
+
+##### Response — `200 OK`
+```json
+{
+  "floors": {
+    "string": {
+      "value": 0.0,
+      "percentage": 0.0
+    }
+  }
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role, 422 Validation error
+
+---
+
+### By Hour
+
+#### **Endpoint:** `GET /stats/by-hour`
+*Requires authentication (Bearer token).*
+
+##### Usage
+Get hourly usage intensity data.
+
+##### Request
+**Query parameters:**
+- `building_id` (integer, required)
+- `filter` (string: 1D | 7D | 30D, required)
+
+##### Response — `200 OK`
+```json
+{
+  "hours": [
+    {
+      "hour": 0,
+      "value": 0.0,
+      "intensity": 0.0
+    }
+  ]
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role, 422 Validation error
+
+---
+
+### Comparison
+
+#### **Endpoint:** `GET /stats/comparison`
+*Requires authentication (Bearer token).*
+
+##### Usage
+Fetch stats comparison for current vs previous period.
+
+##### Request
+**Query parameters:**
+- `building_id` (integer, required)
+- `filter` (string: 1D | 7D | 30D, required)
+
+##### Response — `200 OK`
+```json
+{
+  "comparisons": [
+    {
+      "label": "string",
+      "current": 0.0,
+      "previous": 0.0
+    }
+  ]
+}
+```
+
+##### Errors
+403 Not a member of this building, or insufficient role, 422 Validation error
+
+---
+
+## Admin / System Settings Page
+
+### Device Analytics
+
+#### **Endpoint:** `GET /analytics/devices`
+*Admin only.*
+
+##### Usage
+Total devices, online devices, and today's energy usage.
+
+##### Request
+No parameters.
+
+##### Response — `200 OK`
+```json
+{
+  "total_devices": 0,
+  "online_devices": 0,
+  "today_energy_usage": 0.0
+}
+```
+
+##### Errors
+401 Not authenticated, 403 Admin access required
+
+---
+
+### Weekly Energy
+
+#### **Endpoint:** `GET /analytics/devices/weekly`
+*Admin only.*
+
+##### Usage
+Per-day energy totals (last 7 days) plus average/peak/lowest for the week.
+
+##### Request
+No parameters.
+
+##### Response — `200 OK`
+```json
+{
+  "daily_breakdown": [
+    {
+      "date": "string",
+      "consumption": 0.0
+    }
+  ],
+  "average_daily_consumption": 0.0,
+  "peak_usage_day": {
+    "date": "string",
+    "consumption": 0.0
+  },
+  "lowest_usage_day": {
+    "date": "string",
+    "consumption": 0.0
+  }
+}
+```
+
+##### Errors
+401 Not authenticated, 403 Admin access required
+
+---
+
+### User Analytics
+
+#### **Endpoint:** `GET /analytics/users`
+*Admin only.*
+
+##### Usage
+Monthly new-user growth, last 7 months.
+
+##### Request
+No parameters.
+
+##### Response — `200 OK`
+```json
+{
+  "points": [
+    {
+      "label": "string",
+      "count": 0
+    }
+  ],
+  "growth_percentage": 0.0
+}
+```
+
+##### Errors
+401 Not authenticated, 403 Admin access required
+
+---
+
+### List Technicians
+
+#### **Endpoint:** `GET /technician`
+*Admin only.*
+
+##### Usage
+List all technician accounts. Optional search by username or email.
+
+##### Request
+**Query parameters:**
+- `search` (string, optional)
+
+##### Response — `200 OK`
+```json
+[
+  {
+    "id": 0,
+    "username": "string",
+    "email": "string",
+    "created_at": "2026-07-06T15:45:06.671097"
+  }
+]
+```
+
+##### Errors
+401 Not authenticated, 403 Admin access required, 422 Validation error
+
+---
+
+### Create Technician
+
+#### **Endpoint:** `POST /technician`
+*Admin only.*
+
+##### Usage
+Create a new technician account. No building membership is assigned.
+
+##### Request
+```json
+{
+  "username": "string",
+  "email": "user@example.com",
+  "password": "string",
+  "confirm_password": "string"
+}
+```
+
+##### Response — `201 Created`
+```json
+{
+  "id": 0,
+  "username": "string",
+  "email": "user@example.com",
+  "created_at": "2026-07-06T15:45:06.671097"
+}
+```
+
+##### Errors
+400 Email already registered or username already taken, 403 Admin access required, 422 Validation error
+
+---
+
+### Update Technician
+
+#### **Endpoint:** `PATCH /technician/{technician_id}`
+*Admin only.*
+
+##### Usage
+Edit a technician's account.
+
+##### Request
+**Path parameters:**
+- `technician_id` (integer, required)
+
+**Body:**
+```json
+{
+  "username": "string",
+  "email": "user@example.com",
+  "password": "string",
+  "confirm_password": "string"
+}
+```
+
+##### Response — `200 OK`
+```json
+{
+  "id": 0,
+  "username": "string",
+  "email": "user@example.com",
+  "created_at": "2026-07-06T15:45:06.671097"
+}
+```
+
+##### Errors
+400 Email already registered or username already taken, 403 Admin access required, 404 Technician not found, 422 Validation error
+
+---
+
+### Delete Technician
+
+#### **Endpoint:** `DELETE /technician/{technician_id}`
+*Admin only.*
+
+##### Usage
+Delete a technician account.
+
+##### Request
+**Path parameters:**
+- `technician_id` (integer, required)
+
+##### Response — `204 No Content`
+*No response body.*
+
+##### Errors
+403 Admin access required, 404 Technician not found, 422 Validation error
+
+---
+
+### View Logs
+
+#### **Endpoint:** `GET /logs/{log_type}`
+*Admin only.*
+
+##### Usage
+View entries from a backend log file. log_type: app, auth, device, error, or scheduler. Returns most-recent-first, optionally filtered by level and/or search text.
+
+##### Request
+**Path parameters:**
+- `log_type` (string, required)
+
+**Query parameters:**
+- `limit` (integer, default: 100)
+- `level` (string, optional)
+- `search` (string, optional)
+
+##### Response — `200 OK`
+```json
+{
+  "log_type": "string",
+  "entries": [
+    {
+      "timestamp": "string",
+      "level": "string",
+      "name": "string",
+      "message": "string"
+    }
+  ]
+}
+```
+
+##### Errors
+401 Not authenticated, 403 Admin access required, 422 Validation error
+
+---
+
+## Devices Page
+
+*Endpoints for ESP32 device pairing and identity handshake. Not tied to a single frontend screen the way other pages are — "Initialize" is called by device firmware (no user present), "Link" is called by the app during the pairing UI flow after a user enters the OTP shown by the ESP32.*
+
+### Initialize Device
+
+#### **Endpoint:** `POST /device/initialize`
+*Unauthenticated — the device authenticates itself via `secret_key`, not a user Bearer token.*
+
+##### Usage
+Called by ESP32 firmware roughly every 60 seconds. Acts as an upsert on `secret_key`:
+- If `secret_key` is unrecognized, creates a new `unclaimed` device row.
+- If the device is still `unclaimed`, overwrites the stored `invite_code` with whatever was just sent (the OTP is expected to rotate call-to-call while unpaired) and refreshes `last_seen_at`/`is_online`.
+- If the device is already `claimed`, `invite_code` is ignored and only `last_seen_at`/`is_online` are refreshed.
+
+Returns `404` when the device has no linked AC yet, so firmware can use the status code alone to decide whether to stay in pairing mode.
+
+##### Request
+```json
+{
+  "secret_key": "string",
+  "invite_code": "string"
+}
+```
+`invite_code` is required when `secret_key` is new, or while the device is still `unclaimed`. It's optional (ignored) once the device is `claimed`.
+
+##### Response — `200 OK`
+```json
+{
+  "device_id": 0,
+  "ac_id": 0,
+  "status": "claimed"
+}
+```
+
+##### Errors
+400 invite_code is required when registering a new device, 400 invite_code is required while device is unclaimed, 404 Device not linked to any AC, 422 Validation error
+
+---
+
+### Link Device
+
+#### **Endpoint:** `POST /device/link`
+*Requires authentication (Bearer token). Manager or technician only (`ac_device` write permission), scoped to the building the target AC belongs to.*
+
+##### Usage
+Completes pairing: called by the app after a user reads the OTP off the ESP32 and enters it. Matches an `unclaimed` device by `invite_code`, links it to `ac_id`, sets device `status` to `claimed`, clears the device's `invite_code`, and sets `is_setup_complete = true` on the AC.
+
+##### Request
+```json
+{
+  "ac_id": 0,
+  "invite_code": "string"
+}
+```
+
+##### Response — `200 OK`
+```json
+{
+  "device_id": 0,
+  "ac_id": 0,
+  "status": "claimed",
+  "ac_setup_complete": true
+}
+```
+
+##### Errors
+400 Invalid or unrecognized pairing code, 400 This AC already has a linked device, 403 Not a member of this building / insufficient permissions, 404 AC not found, 422 Validation error

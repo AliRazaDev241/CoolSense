@@ -147,3 +147,17 @@ def resolve_building_id_from_query(request: Request) -> int:
     if building_id is None:
         raise HTTPException(422, "building_id query parameter is required")
     return int(building_id)
+
+
+def resolve_building_id_from_device_link(link_data: schema.DeviceLinkRequest, db: DbSession) -> int:
+    """Given a DeviceLinkRequest body, resolve building_id via the ac_id in the payload.
+    Mirrors resolve_building_id_from_ac, but reads ac_id from the body instead of a path param."""
+    result = (
+        db.query(models.Floor.building_id)
+        .join(models.AC, models.AC.floor_id == models.Floor.id)
+        .filter(models.AC.id == link_data.ac_id)
+        .first()
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="AC not found")
+    return result.building_id

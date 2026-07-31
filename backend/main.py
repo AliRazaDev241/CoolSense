@@ -45,6 +45,7 @@ from routers import (
     technician,
     analytics,
     logs,
+    device,
 )
 
 
@@ -62,3 +63,4 @@ app.include_router(schedule.router)
 app.include_router(technician.router)
 app.include_router(analytics.router)
 app.include_router(logs.router)
+app.include_router(device.router)
