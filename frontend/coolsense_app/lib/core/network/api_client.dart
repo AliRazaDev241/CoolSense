@@ -289,11 +289,11 @@ class ApiClient {
 
 
 
-    if (detail.contains("not a member")) {
+    // if (detail.contains("not a member")) {
 
-      return "You are not a member of this building.";
+    //   return "You are not a member of this building.";
 
-    }
+    // }
 
 
 
@@ -379,13 +379,15 @@ class ApiClient {
 
 case 422:
 
+
   if (data is Map && data['detail'] != null) {
 
     final detail = data['detail'];
 
     if (detail is List && detail.isNotEmpty) {
 
-      List<String> messages = [];
+      // List<String> messages = [];
+      final Set<String> messages = {};
 
       for (final error in detail) {
 
