@@ -339,7 +339,7 @@ class Device(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "status IN ('unclaimed', 'claimed', 'revoked')",
+            "status IN ('unclaimed', 'claimed')",
             name="chk_device_status",
         ),
     )
