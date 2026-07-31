@@ -45,7 +45,7 @@ class _AdminShellState extends State<AdminShell> {
       case AdminTab.devices:
         return const AnalyticsScreen();
       case AdminTab.logs:
-        return const _ComingSoon(label: 'Logs');
+        return const LogsScreen();
       case AdminTab.firmware:
         return const _ComingSoon(label: 'Firmware');
     }

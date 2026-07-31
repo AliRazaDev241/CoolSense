@@ -26,6 +26,8 @@ import 'features/technician/data/technician_service.dart';
 import 'features/technician/domain/technician_provider.dart';
 import 'features/analytics/data/analytics_service.dart';
 import 'features/analytics/domain/analytics_provider.dart';
+import 'features/logs/data/logs_service.dart';
+import 'features/logs/domain/logs_provider.dart';
 
 void main() {
   runApp(const CoolSenseApp());
@@ -85,6 +87,12 @@ Widget build(BuildContext context) {
         ),
         ChangeNotifierProvider<TechnicianProvider>(
           create: (ctx) => TechnicianProvider(technicianService: ctx.read<TechnicianService>()),
+        ),
+        Provider<LogsService>(
+          create: (ctx) => LogsService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<LogsProvider>(
+          create: (ctx) => LogsProvider(logsService: ctx.read<LogsService>()),
         ),
         Provider<AnalyticsService>(
           create: (ctx) => AnalyticsService(ctx.read<ApiClient>()),

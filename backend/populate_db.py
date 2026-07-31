@@ -53,6 +53,12 @@ EXTRA_MEMBERSHIPS = [
 # usernames whose primary membership row should be seeded inactive (removed member)
 INACTIVE_USERNAMES = {"inactive_emp"}
 
+# device_name of ACs that should be seeded WITHOUT a claimed device, so you can
+# manually exercise POST /device/initialize + POST /device/link without real
+# ESP32 hardware. Matched against device_name within get_or_create_ac calls below.
+UNPAIRED_AC_NAMES = {"Meeting Room AC", "Kids Room AC"}
+
+
 def populate_db():
     db = SESSION_LOCAL()
 
@@ -155,6 +161,8 @@ def populate_db():
         home2_floor_2 = get_or_create_floor(home2, "Upper Floor")
 
         # --- ACs ---
+        # is_setup_complete defaults based on UNPAIRED_AC_NAMES instead of
+        # always True, since a real AC isn't "set up" until a device links to it.
         def get_or_create_ac(owner_id, floor, device_name, brand, model):
             ac = db.query(models.AC).filter(
                 models.AC.floor_id == floor.id, models.AC.device_name == device_name
@@ -167,7 +175,7 @@ def populate_db():
                 device_name=device_name,
                 brand=brand,
                 model=model,
-                is_setup_complete=True,
+                is_setup_complete=device_name not in UNPAIRED_AC_NAMES,
             )
             db.add(ac)
             db.flush()
@@ -188,50 +196,72 @@ def populate_db():
         ac_living_room2 = get_or_create_ac(homeowner2_id, home2_floor_1, "Living Room AC", "Haier", "HSU-12")
         ac_kids_room = get_or_create_ac(homeowner2_id, home2_floor_2, "Kids Room AC", "LG", "S3-Q9")
 
-        all_acs = [
+        # ACs that already have (or will have) a claimed device — everything except UNPAIRED_AC_NAMES
+        acs_to_pair = [
             ac_conf_room, ac_open_office, ac_reception,
-            ac_lobby2, ac_meeting2,
+            ac_lobby2,
             ac_living_room, ac_bedroom,
-            ac_living_room2, ac_kids_room,
+            ac_living_room2,
         ]
+        # ACs deliberately left unset-up, for manual /device/initialize + /device/link testing
+        acs_pending_setup = [ac_meeting2, ac_kids_room]
 
-        # --- Devices (ONE per AC) ---
-        def get_or_create_device(ac, invite_code=None):
-            # Check if device already exists for this AC
+        all_acs = acs_to_pair + acs_pending_setup
+
+        # --- Devices: claimed, one per already-paired AC ---
+        def get_or_create_claimed_device(ac):
             device = db.query(models.Device).filter(models.Device.ac_id == ac.id).first()
             if device:
                 return device
-    
-            # Generate a secret key (64 chars hex)
-            secret_key = secrets.token_hex(32)
-    
-            # If no invite code provided, generate one
-            if not invite_code:
-                invite_code = secrets.token_hex(8).upper()[:8]
-    
             device = models.Device(
-                secret_key=secret_key,
-                invite_code=invite_code,
+                secret_key=secrets.token_hex(32),
+                invite_code=None,  # claimed devices don't retain an invite_code
                 ac_id=ac.id,
                 status="claimed",
-                is_online=random.choice([True, False]),  # ← ADD THIS - randomly online/offline
+                is_online=random.choice([True, False]),
                 last_seen_at=datetime.utcnow() - timedelta(minutes=random.randint(0, 60)),
             )
             db.add(device)
             db.flush()
             return device
 
+        claimed_devices = [get_or_create_claimed_device(ac) for ac in acs_to_pair]
 
-        # Create devices for all ACs
-        all_devices = []
-        device_invite_codes = []
-        for ac in all_acs:
-            invite_code = secrets.token_hex(8).upper()[:8]
-            device = get_or_create_device(ac, invite_code)
-            all_devices.append(device)
-            device_invite_codes.append((ac.device_name, invite_code))
+        # --- Devices: unclaimed "orphans", simulating an ESP32 that has already
+        # called POST /device/initialize once but hasn't been linked yet. One
+        # per AC in acs_pending_setup — the printed invite_code + that AC's id
+        # is exactly what you'd POST to /device/link to finish pairing it. ---
+        def get_or_create_pending_device(tag):
+            existing = (
+                db.query(models.Device)
+                .filter(models.Device.status == "unclaimed", models.Device.ac_id.is_(None))
+                .filter(models.Device.invite_code.like(f"{tag}%"))
+                .first()
+            )
+            if existing:
+                return existing
+            secret_key = secrets.token_hex(32)
+            invite_code = f"{tag}{secrets.token_hex(3).upper()}"[:20]
+            device = models.Device(
+                secret_key=secret_key,
+                invite_code=invite_code,
+                ac_id=None,
+                status="unclaimed",
+                is_online=True,
+                last_seen_at=datetime.utcnow(),
+            )
+            db.add(device)
+            db.flush()
+            return device
 
-        # --- ACSettings (one-to-one per AC) ---
+        pending_devices = []  # (ac, device) pairs for the printout at the end
+        for ac in acs_pending_setup:
+            tag = "".join(w[0] for w in ac.device_name.split())[:4].upper()  # e.g. "Meeting Room AC" -> "MRA"
+            device = get_or_create_pending_device(tag)
+            pending_devices.append((ac, device))
+
+        # --- ACSettings (one-to-one per AC, including pending ones — settings
+        # exist independent of pairing so the dashboard doesn't 404 on them) ---
         def get_or_create_settings(ac, **kwargs):
             settings = db.query(models.ACSettings).filter(models.ACSettings.ac_id == ac.id).first()
             if settings:
@@ -252,7 +282,9 @@ def populate_db():
 
         db.flush()
 
-        # --- SensorReadings: 31 days, hourly, per Device (daily heat/usage curve) ---
+        # --- SensorReadings: 31 days, hourly, per Device — only for claimed
+        # devices, since unclaimed/orphan devices aren't linked to an AC and
+        # wouldn't have real sensor history to report yet. ---
         existing_reading_count = db.query(models.SensorReading).count()
         if existing_reading_count == 0:
             now = datetime.utcnow().replace(minute=0, second=0, microsecond=0)
@@ -260,10 +292,10 @@ def populate_db():
             start = now - timedelta(days=days_back)
 
             reading_rows = []
-            for device in all_devices:
+            for device in claimed_devices:
                 base_temp = random.uniform(23.0, 27.0)
                 cumulative_energy = random.uniform(500.0, 1000.0)  # starting kWh (like a real meter)
-                
+
                 for i in range(days_back * 24):
                     ts = start + timedelta(hours=i)
                     hour = ts.hour
@@ -278,7 +310,6 @@ def populate_db():
                         surrounding_temperature = round(
                             base_temp - random.uniform(1.5, 4.0) * day_factor + random.uniform(-0.5, 0.5), 2
                         )
-                        # Increment cumulative energy (convert W to kW, assume 1 hour)
                         cumulative_energy += power_usage / 1000.0
                     else:
                         power_usage = 0.0
@@ -286,7 +317,6 @@ def populate_db():
                         surrounding_temperature = round(
                             base_temp + random.uniform(-1.0, 3.0) * day_factor, 2
                         )
-                        # Standby power: ~5W
                         cumulative_energy += 0.005
 
                     reading_rows.append({
@@ -294,7 +324,7 @@ def populate_db():
                         "surrounding_temperature": surrounding_temperature,
                         "room_humidity": round(random.uniform(45.0, 65.0), 2),
                         "power_usage": power_usage,
-                        "energy_usage": round(cumulative_energy, 3),  # cumulative kWh
+                        "energy_usage": round(cumulative_energy, 3),
                         "current_consumption": current_consumption,
                         "voltage": round(random.uniform(217.0, 222.0), 2),
                         "hardware_power_on": is_on,
@@ -302,7 +332,7 @@ def populate_db():
                     })
 
             db.bulk_insert_mappings(models.SensorReading, reading_rows)
-            logger.info("Inserted %d sensor readings across %d devices", len(reading_rows), len(all_devices))
+            logger.info("Inserted %d sensor readings across %d devices", len(reading_rows), len(claimed_devices))
         else:
             logger.info("SensorReadings already populated (%d rows) — skipping", existing_reading_count)
 
@@ -354,7 +384,6 @@ def populate_db():
             db.add(invite)
             return invite
 
-        # basic reusable, unused — normal join-flow testing
         get_or_create_invite(
             office1, officemgr1_id, "employee", "OFFICEJOIN1",
             invite_type="reusable", status="pending", max_uses=10, use_count=0, used_by=[],
@@ -363,22 +392,16 @@ def populate_db():
             home1, homeowner1_id, "familymember", "HOMEJOIN1",
             invite_type="reusable", status="pending", max_uses=5, use_count=0, used_by=[],
         )
-
-        # expired invite
         get_or_create_invite(
             office2, officemgr2_id, "employee", "EXPIRED1",
             invite_type="reusable", status="expired", max_uses=5, use_count=0, used_by=[],
             expires_at=datetime.utcnow() - timedelta(days=2),
         )
-
-        # fully-used invite — use_count == max_uses
         get_or_create_invite(
             home2, homeowner2_id, "familymember", "USEDUP1",
             invite_type="reusable", status="accepted", max_uses=2, use_count=2,
             used_by=[created_users["family3"].id, created_users["multi1"].id],
         )
-
-        # single_use invite tied to a specific email, not yet used
         get_or_create_invite(
             office1, officemgr1_id, "employee", "SNGLINV1",
             invite_type="single_use", status="pending", email="newhire@coolsense.io",
@@ -388,14 +411,23 @@ def populate_db():
         db.commit()
         logger.info("Database population complete.")
 
+        # --- Summary (truncated: just the essentials, no step-by-step walkthrough) ---
         print("=" * 70)
         print(f"office1.id={office1.id}  office2.id={office2.id}  home1.id={home1.id}  home2.id={home2.id}")
         print("ACs:", {ac.device_name: ac.id for ac in all_acs})
-        print("Devices (Device ID -> AC):")
-        for device in all_devices:
+
+        print("Claimed devices (Device ID -> AC):")
+        for device in claimed_devices:
             ac = db.query(models.AC).filter(models.AC.id == device.ac_id).first()
             print(f"  Device {device.id} (secret: {device.secret_key[:8]}...) -> AC: {ac.device_name if ac else 'None'}")
-        print(f"Device Invite Codes: {device_invite_codes}")
+
+        print("Pending/unclaimed devices (invite_code -> target AC id):")
+        pending_invite_codes = []
+        for ac, device in pending_devices:
+            print(f"  {device.invite_code} -> AC '{ac.device_name}' (ac_id={ac.id})")
+            pending_invite_codes.append((ac.device_name, device.invite_code))
+        print(f"Pending device invite codes: {pending_invite_codes}")
+
         print("Groups:", office1_group.id, office2_group.id, home1_group.id, home2_group.id)
         print(
             "Invite codes: OFFICEJOIN1 (valid), HOMEJOIN1 (valid), EXPIRED1 (expired), "
