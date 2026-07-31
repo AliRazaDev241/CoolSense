@@ -530,3 +530,30 @@ class LogEntry(BaseModel):
 class LogsResponse(BaseModel):
     log_type: str
     entries: List[LogEntry]
+
+
+
+class DeviceInitializationRequest(BaseModel):
+    secret_key: str = Field(min_length=1, max_length=64)
+    # Required for a brand-new device (first-ever call) and for every call
+    # while still unclaimed (must match the stored value each time).
+    # Omitted/None once claimed — the ESP stops generating it.
+    invite_code: Optional[str] = Field(default=None, max_length=20)
+
+
+class DeviceInitializationResponse(BaseModel):
+    device_id: int
+    ac_id: int
+    status: str
+
+
+class DeviceLinkRequest(BaseModel):
+    ac_id: int
+    invite_code: str = Field(min_length=1, max_length=20)
+
+
+class DeviceLinkResponse(BaseModel):
+    device_id: int
+    ac_id: int
+    status: str
+    ac_setup_complete: bool
