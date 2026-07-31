@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from typing import Annotated, TypeAlias
 from core.db import get_db
 from core.rbac import require_permission
-from core.resource_resolver import resolve_building_id_from_path
+from core.resource_resolver import resolve_building_id_from_query
 from core.logger import get_logger
 import schema
 import models
@@ -24,7 +24,7 @@ def get_stats_available_filters(
     building_id: int,
     db: DbSession,
     current_user: models.User = Depends(
-        require_permission("reports", "read", resolve_building_id_from_path)
+        require_permission("reports", "read", resolve_building_id_from_query)
     ),
 ):
     filters = stats_service.get_available_filters(building_id, db)
@@ -41,7 +41,7 @@ def get_stats_summary(
     filter: schema.FilterPeriod,
     db: DbSession,
     current_user: models.User = Depends(
-        require_permission("reports", "read", resolve_building_id_from_path)
+        require_permission("reports", "read", resolve_building_id_from_query)
     ),
 ):
     result = stats_service.get_summary(building_id, filter, db)
@@ -59,7 +59,7 @@ def get_stats_trend(
     filter: schema.FilterPeriod,
     db: DbSession,
     current_user: models.User = Depends(
-        require_permission("reports", "read", resolve_building_id_from_path)
+        require_permission("reports", "read", resolve_building_id_from_query)
     ),
 ):
     points = stats_service.get_trend(building_id, filter, db)
@@ -77,7 +77,7 @@ def get_stats_by_floor(
     filter: schema.FilterPeriod,
     db: DbSession,
     current_user: models.User = Depends(
-        require_permission("reports", "read", resolve_building_id_from_path)
+        require_permission("reports", "read", resolve_building_id_from_query)
     ),
 ):
     floors = stats_service.get_by_floor(building_id, filter, db)
@@ -95,7 +95,7 @@ def get_stats_by_hour(
     filter: schema.FilterPeriod,
     db: DbSession,
     current_user: models.User = Depends(
-        require_permission("reports", "read", resolve_building_id_from_path)
+        require_permission("reports", "read", resolve_building_id_from_query)
     ),
 ):
     hours = stats_service.get_by_hour(building_id, filter, db)
@@ -113,10 +113,9 @@ def get_stats_comparison(
     filter: schema.FilterPeriod,
     db: DbSession,
     current_user: models.User = Depends(
-        require_permission("reports", "read", resolve_building_id_from_path)
+        require_permission("reports", "read", resolve_building_id_from_query)
     ),
 ):
     comparisons = stats_service.get_comparison(building_id, filter, db)
     logger.info("User %s fetched stats comparison for building %s (%s)", current_user.id, building_id, filter)
     return schema.StatsComparisonResponse(comparisons=comparisons)
-

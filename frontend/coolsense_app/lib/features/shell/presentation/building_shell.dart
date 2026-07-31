@@ -1,9 +1,10 @@
+import 'package:coolsense_app/shared/ui/menu_screen_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../auth/domain/auth_provider.dart';
 import '../../../shared/ui/bottom_nav.dart';
-import '../../../shared/ui/side_bar.dart';
+import '../../../shared/ui/building_side_bar.dart';
 import '../../../shared/ui/top_bar.dart';
 import '../../dashboard/presentation/dashboard_screen.dart';
 import '../../dashboard/presentation/add_group_screen.dart';
@@ -43,9 +44,9 @@ class _DashboardShellState extends State<DashboardShell> {
       case AppTab.dashboard:
         return DashboardScreen(
           onAddGroup: () {
-            Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const AddGroupScreen()),
-            );
+            Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const AddGroupScreen()));
           },
         );
       case AppTab.stats:
@@ -63,7 +64,8 @@ class _DashboardShellState extends State<DashboardShell> {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final isManager = auth.isManager;
-    final buildingId = auth.activeBuildingId!; // non-null: shell only reached once hasActiveBuilding is true
+    final buildingId = auth
+        .activeBuildingId!; // non-null: shell only reached once hasActiveBuilding is true
     final topBarActions = context.watch<TopBarActionsController>();
 
     if (_activeTab == AppTab.stats && !isManager) {
@@ -76,14 +78,16 @@ class _DashboardShellState extends State<DashboardShell> {
       appBar: CoolSenseTopBar(
         title: _titles[_activeTab]!,
         onAddTap: topBarActions.onAddTap,
+        onMenuTap: () =>
+            Navigator.of(context).push(menuFadeRoute(const BuildingSideBar())),
       ),
-      drawer: const AppSidebar(),
       body: _buildBody(isManager, buildingId),
       bottomNavigationBar: CoolSenseBottomNav(
         active: _activeTab,
         isManager: isManager,
         onNav: (tab) {
-          if (tab == _activeTab) return; // no-op: prevents clearing an action nothing will re-set
+          if (tab == _activeTab)
+            return; // no-op: prevents clearing an action nothing will re-set
           context.read<TopBarActionsController>().clear();
           setState(() => _activeTab = tab);
         },

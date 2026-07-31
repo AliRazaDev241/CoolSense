@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../shared/ui/side_bar.dart';
+import '../../../shared/ui/building_side_bar.dart';
 import '../../../shared/ui/top_bar.dart';
 
 /// Technician equivalent of BuildingShell/AdminShell — but technicians
@@ -24,7 +24,7 @@ class TechnicianShell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: const CoolSenseTopBar(title: 'Floors'),
-      drawer: const AppSidebar(),
+      drawer: const BuildingSideBar(),
       body: const _FloorsRoot(),
     );
   }

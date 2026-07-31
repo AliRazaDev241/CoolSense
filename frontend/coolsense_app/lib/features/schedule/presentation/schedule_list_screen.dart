@@ -34,13 +34,14 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
   void initState() {
     super.initState();
     _load();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final isManager = context.read<AuthProvider>().isManager;
-      context.read<TopBarActionsController>().setAddAction(
-        isManager ? _openAdd : null,
-      );
-    });
+  }
+
+  void _syncAddAction() {
+    final isManager = context.read<AuthProvider>().isManager;
+    final hasAcs = _floorsWithAcs.any((f) => f.acs.isNotEmpty);
+    context.read<TopBarActionsController>().setAddAction(
+      (isManager && hasAcs) ? _openAdd : null,
+    );
   }
 
   @override
@@ -76,6 +77,8 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
         _error = e.toString();
         _loading = false;
       });
+    } finally {
+      if (mounted) _syncAddAction();
     }
   }
 

@@ -1,6 +1,6 @@
 """Resolves a building_id from a resource's path param, for use in RBAC dependencies"""
 from typing import Annotated, TypeAlias, List
-from fastapi import Depends, HTTPException, Query
+from fastapi import Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 from core.db import get_db
 import models
@@ -140,3 +140,10 @@ def resolve_building_id_from_schedule(schedule_id: int, db: DbSession) -> int:
     if not result:
         raise HTTPException(status_code=404, detail="Schedule not found")
     return result.building_id
+
+
+def resolve_building_id_from_query(request: Request) -> int:
+    building_id = request.query_params.get("building_id")
+    if building_id is None:
+        raise HTTPException(422, "building_id query parameter is required")
+    return int(building_id)
