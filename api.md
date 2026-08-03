@@ -1322,4 +1322,4 @@ Completes pairing: called by the app after a user reads the OTP off the ESP32 an
 ```
 
 ##### Errors
-400 Invalid or unrecognized pairing code, 400 This AC already has a linked device, 403 Not a member of this building / insufficient permissions, 404 AC not found, 422 Validation error
+400 Invalid or unrecognized pairing code, 400 This AC already has a linked device, 403 Not a member of this building / insufficient permissions, 404 AC not found, 422 Validation errorw

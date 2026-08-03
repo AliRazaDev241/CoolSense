@@ -4,14 +4,8 @@ library;
 
 class ApiConstants {
   ApiConstants._();
-<<<<<<< HEAD
-  // static const String baseUrl = 'http://10.45.191.187:8000';
+
   static const String baseUrl = 'http://10.45.191.187:8000';
-=======
-  static const String baseUrl = 'http://10.45.191.187:8000';
-  // static const String baseUrl = 'http://192.168.1.5:8000';
->>>>>>> ali
-  // static const String baseUrl = 'https://your-deployed-api.example.com';
 
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 10);
