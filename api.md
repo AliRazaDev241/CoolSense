@@ -630,7 +630,7 @@ Create an invite code for others to join a building.
 
 ---
 
-### List Invites
+### List Active Invite
 
 #### **Endpoint:** `GET /invite`
 *Requires authentication (Bearer token). Manager only.*
@@ -641,7 +641,17 @@ List active invites for a building (passed via query).
 ##### Parameter
 `building_id` (query)
 
----
+#### Response Body
+```json
+{
+  "invite_code": "AOKV82",
+  "expires_at": null,
+  "invite_type": "reusable",
+  "email": null,
+  "max_uses": 10,
+  "used_by": []
+}
+```
 
 ### List Members
 
@@ -1255,7 +1265,7 @@ View entries from a backend log file. log_type: app, auth, device, error, or sch
 
 ---
 
-## Devices Page
+## Devices Communication Layer
 
 *Endpoints for ESP32 device pairing and identity handshake. Not tied to a single frontend screen the way other pages are — "Initialize" is called by device firmware (no user present), "Link" is called by the app during the pairing UI flow after a user enters the OTP shown by the ESP32.*
 

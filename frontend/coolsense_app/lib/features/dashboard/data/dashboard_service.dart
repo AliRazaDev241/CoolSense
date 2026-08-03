@@ -5,6 +5,7 @@ import 'group_api.dart';
 import '../domain/ac_settings.dart';
 import '../domain/floor_with_acs.dart';
 import '../domain/group.dart';
+import '../domain/sensor_readings.dart';
 export '../domain/floor_with_acs.dart';
 
 /// Orchestrates FloorApi/AcApi/AcSettingsApi/GroupApi for
@@ -28,27 +29,25 @@ class DashboardService {
   /// AC picker.
   Future<List<FloorWithAcs>> loadFloorsWithAcs(int buildingId) async {
     final floors = await _floorApi.listFloors(buildingId);
-    final acLists = await Future.wait(
-      floors.map((f) => _acApi.listAcs(f.id)),
-    );
+    final acLists = await Future.wait(floors.map((f) => _acApi.listAcs(f.id)));
     return [
       for (var i = 0; i < floors.length; i++)
         FloorWithAcs(floor: floors[i], acs: acLists[i]),
     ];
   }
 
-  Future<List<AcGroup>> loadGroups(int buildingId) => _groupApi.listGroups(buildingId);
+  Future<List<AcGroup>> loadGroups(int buildingId) =>
+      _groupApi.listGroups(buildingId);
 
   Future<AcGroup> createGroup({
     required String groupName,
     required int buildingId,
     required List<int> acIds,
-  }) =>
-      _groupApi.createGroup(
-        groupName: groupName,
-        buildingId: buildingId,
-        acIds: acIds,
-      );
+  }) => _groupApi.createGroup(
+    groupName: groupName,
+    buildingId: buildingId,
+    acIds: acIds,
+  );
 
   Future<void> deleteGroup(int groupId) => _groupApi.deleteGroup(groupId);
 
@@ -57,6 +56,9 @@ class DashboardService {
 
   Future<void> applyUpdate(AcSettingsUpdate update) =>
       _acSettingsApi.updateSettings(update);
+
+  Future<SensorReadings> fetchSensorReadings(List<int> acIds) =>
+      _acSettingsApi.fetchSensorReadings(acIds);
 
   /// Merges individually-checked AC ids with all ACs belonging to
   /// checked groups, deduplicated. Pure function — no API calls.

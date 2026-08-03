@@ -98,6 +98,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     enabled: true,
                     onTempChanged: dash.setTemperature,
                     onTogglePower: dash.togglePower,
+                    roomTemperature:
+                        dash.sensorReadings?.surroundingTemperature,
+                    roomHumidity: dash.sensorReadings?.roomHumidity,
                   ),
                   ControlCards(
                     settings: displaySettings,
@@ -128,6 +131,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     onAddGroup: (isManager && hasAcs)
                         ? widget.onAddGroup
                         : null,
+                    selectedCount: dash.effectiveAcIds.length,
                   ),
                 ],
               ),
