@@ -199,6 +199,7 @@ class ACListResponse(BaseModel):
     floor_id: int
     is_power_on: Optional[bool] = None
     temperature: Optional[float] = None
+    is_setup_complete: bool
     model_config = ConfigDict(from_attributes=True)
 
 class ACUpdate(BaseModel):

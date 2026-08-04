@@ -642,7 +642,7 @@ List active invites for a building (passed via query).
 `building_id` (query)
 
 #### Response Body
-```json
+``` json
 {
   "invite_code": "AOKV82",
   "expires_at": null,

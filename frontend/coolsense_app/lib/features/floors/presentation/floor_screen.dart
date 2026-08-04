@@ -14,6 +14,7 @@ import '../domain/floor.dart';
 import '../domain/floor_with_metrics.dart';
 import 'ac_devices_screen.dart';
 import 'add_floor_screen.dart';
+import '../../dashboard/data/ac_settings_api.dart';
 
 /// Tab body — lives inside dashboard_shell's persistent Scaffold/TopBar.
 /// Registers its own "+" action via TopBarActionsController rather than
@@ -113,7 +114,11 @@ class _FloorScreenState extends State<FloorScreen> {
   Future<void> _openFloor(Floor floor) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => AcDevicesScreen(floor: floor, acApi: _acApi),
+        builder: (_) => AcDevicesScreen(
+          floor: floor,
+          acApi: _acApi,
+          acSettingsApi: context.read<AcSettingsApi>(),
+        ),
       ),
     );
     _load(); // AC add/delete on that screen can change totals/metrics here

@@ -1,0 +1,1371 @@
+Launching lib\main.dart on 24117RN76G in debug mode...
+Running Gradle task 'assembleDebug'...                             69.1s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           5.2s
+I/FlutterActivityAndFragmentDelegate( 5333): If you are attempting to set --enable-dart-profiling via Intent extras to launch a Flutter component outside of using the Flutter CLI, note that support for setting engine flags on Android via Intent will soon be dropped; see https://github.com/flutter/flutter/issues/180686 for more information on this breaking change. To migrate, set --enable-dart-profiling or any other flags specified via Intent extras on the command line instead or see https://github.com/flutter/flutter/blob/main/docs/engine/Flutter-Android-Engine-Flags.md for alternative methods.
+D/FlutterJNI( 5333): Beginning load of flutter...
+D/FlutterJNI( 5333): flutter (null) was loaded normally!
+I/flutter ( 5333): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
+D/FlutterRenderer( 5333): Width is zero. 0,0
+D/FlutterRenderer( 5333): Width is zero. 0,0
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ProfileInstaller( 5333): Installing profile for com.example.coolsense_app
+Syncing files to device 24117RN76G...                              643ms
+
+Flutter run key commands.
+r Hot reload. 
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on 24117RN76G is available at: http://127.0.0.1:60155/PJ0ZzfcOVIM=/
+The Flutter DevTools debugger and profiler on 24117RN76G is available at: http://127.0.0.1:60155/PJ0ZzfcOVIM=/devtools/?uri=ws://127.0.0.1:60155/PJ0ZzfcOVIM=/ws
+E/e.coolsense_app( 5333): FrameInsert open fail: No such file or directory
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108189071, downTime=1108189071, phoneEventTime=12:05:26.646 } moveCount:0
+W/MirrorManager( 5333): this model don't Support
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108189139, downTime=1108189071, phoneEventTime=12:05:26.715 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108193994, downTime=1108193994, phoneEventTime=12:05:31.569 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108194074, downTime=1108193994, phoneEventTime=12:05:31.650 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108194797, downTime=1108194797, phoneEventTime=12:05:32.372 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108194904, downTime=1108194797, phoneEventTime=12:05:32.480 } moveCount:0
+W/WindowOnBackDispatcher( 5333): OnBackInvokedCallback is not enabled for the application.
+W/WindowOnBackDispatcher( 5333): Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108233106, downTime=1108233106, phoneEventTime=12:06:10.682 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108233110, downTime=1108233106, phoneEventTime=12:06:10.686 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108233757, downTime=1108233757, phoneEventTime=12:06:11.333 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108233860, downTime=1108233757, phoneEventTime=12:06:11.435 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108234491, downTime=1108234491, phoneEventTime=12:06:12.067 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108234565, downTime=1108234491, phoneEventTime=12:06:12.140 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108235059, downTime=1108235059, phoneEventTime=12:06:12.634 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108235124, downTime=1108235059, phoneEventTime=12:06:12.699 } moveCount:1
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108235630, downTime=1108235630, phoneEventTime=12:06:13.205 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108235675, downTime=1108235630, phoneEventTime=12:06:13.251 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108235872, downTime=1108235872, phoneEventTime=12:06:13.448 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108235929, downTime=1108235872, phoneEventTime=12:06:13.504 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108236443, downTime=1108236443, phoneEventTime=12:06:14.019 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108236554, downTime=1108236443, phoneEventTime=12:06:14.129 } moveCount:2
+
+══╡ EXCEPTION CAUGHT BY FLUTTER FRAMEWORK ╞═════════════════════════════════════════════════════════
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its
+background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those
+effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the
+intermediate DecoratedBox.
+
+ListTile:
+  ListTile(selectedColor: Color(alpha: 1.0000, red: 0.9412, green: 0.9412, blue: 0.9412, colorSpace: ColorSpace.sRGB), onTap: Closure: () => void)
+DecoratedBox:
+  DecoratedBox(bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), border: Border.all(BorderSide(color: Color(alpha: 0.2000, red: 0.0000, green: 0.0000, blue: 0.0000, colorSpace: ColorSpace.sRGB))), borderRadius: BorderRadius.circular(12.0)))
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108239947, downTime=1108239947, phoneEventTime=12:06:17.523 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108240024, downTime=1108239947, phoneEventTime=12:06:17.600 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108240630, downTime=1108240630, phoneEventTime=12:06:18.205 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108240737, downTime=1108240630, phoneEventTime=12:06:18.312 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108253162, downTime=1108253162, phoneEventTime=12:06:30.738 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108253264, downTime=1108253162, phoneEventTime=12:06:30.839 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108258086, downTime=1108258086, phoneEventTime=12:06:35.662 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108258192, downTime=1108258086, phoneEventTime=12:06:35.767 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108258460, downTime=1108258460, phoneEventTime=12:06:36.036 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108258551, downTime=1108258460, phoneEventTime=12:06:36.127 } moveCount:1
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108259023, downTime=1108259023, phoneEventTime=12:06:36.599 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108259089, downTime=1108259023, phoneEventTime=12:06:36.665 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108259399, downTime=1108259399, phoneEventTime=12:06:36.975 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108259494, downTime=1108259399, phoneEventTime=12:06:37.069 } moveCount:1
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108259887, downTime=1108259887, phoneEventTime=12:06:37.463 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108259953, downTime=1108259887, phoneEventTime=12:06:37.529 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108266167000000, downTime=1108266167000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:06:43.742
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108266177000000, downTime=1108266177000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:06:43.753
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPreImeInputStage@d1f82ff at 2026-08-04 12:06:43.754
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ImeInputStage@8ea8cc at 2026-08-04 12:06:43.754
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePreImeInputStage@36d6a1e at 2026-08-04 12:06:43.754
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:06:43.769
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:06:43.769
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:06:43.769
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:06:43.766
+W/MIUIInput( 5333): Back key is intercepted by the app
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:06:43.789
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:06:43.789
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:06:43.792
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:06:43.789
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108267409, downTime=1108267409, phoneEventTime=12:06:44.985 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108267477, downTime=1108267409, phoneEventTime=12:06:45.053 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108270654, downTime=1108270654, phoneEventTime=12:06:48.230 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108270722, downTime=1108270654, phoneEventTime=12:06:48.297 } moveCount:1
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108271303, downTime=1108271303, phoneEventTime=12:06:48.879 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108271348, downTime=1108271303, phoneEventTime=12:06:48.924 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108278003, downTime=1108278003, phoneEventTime=12:06:55.579 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108278022, downTime=1108278003, phoneEventTime=12:06:55.598 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108281731, downTime=1108281731, phoneEventTime=12:06:59.306 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108281808, downTime=1108281731, phoneEventTime=12:06:59.383 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108282151, downTime=1108282151, phoneEventTime=12:06:59.726 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108282242, downTime=1108282151, phoneEventTime=12:06:59.817 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108283186, downTime=1108283186, phoneEventTime=12:07:00.761 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108283243, downTime=1108283186, phoneEventTime=12:07:00.819 } moveCount:0
+I/ImeTracker( 5333): com.example.coolsense_app:52e93826: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+I/HandWritingStubImpl( 5333): refreshLastKeyboardType: 1
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+D/InputMethodManager( 5333): showSoftInput() view=io.flutter.embedding.android.FlutterView{6a9d11b VFED..... .F....ID 0,0-1080,2400 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/libc    ( 5333): Access denied finding property "ro.vendor.display.iris_x7.support"
+I/AssistStructure( 5333): Flattened final assist data: 440 bytes, containing 1 windows, 3 views
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108283957, downTime=1108283957, phoneEventTime=12:07:01.532 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108284044, downTime=1108283957, phoneEventTime=12:07:01.620 } moveCount:0
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/ImeTracker( 5333): com.example.coolsense_app:b3d0b33b: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager( 5333): showSoftInput() view=io.flutter.embedding.android.FlutterView{6a9d11b VFED..... .F...... 0,0-1080,2400 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 5333): getExtractedText on inactive InputConnection
+D/InsetsController( 5333): show(ime(), fromIme=true)
+I/AssistStructure( 5333): Flattened final assist data: 436 bytes, containing 1 windows, 3 views
+W/RemoteInputConnectionImpl( 5333): getTextBeforeCursor on inactive InputConnection
+D/ViewRootImplStubImpl( 5333): requestedTypes: 8
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationStart
+W/InteractionJankMonitor( 5333): Initializing without READ_DEVICE_CONFIG permission. enabled=false, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.example.coolsense_app
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.0
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.011826835
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.043711483
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+W/RenderInspector( 5333): DequeueBuffer time out on com.example.coolsense_app/com.example.coolsense_app.MainActivity, count=1, avg=22 ms, max=22 ms.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.089274876
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.143602
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+W/RemoteInputConnectionImpl( 5333): getExtractedText on inactive InputConnection
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.20295191
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+W/RemoteInputConnectionImpl( 5333): getTextBeforeCursor on inactive InputConnection
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.264513
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.3262214
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.38656875
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.4445062
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.49933642
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.55062693
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.59816474
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.64189255
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.6818296
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.7180871
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.7508465
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.78031015
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.806711
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.83028156
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8512586
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/InsetsController( 5333): show(ime(), fromIme=true)
+I/ImeTracker( 5333): com.example.coolsense_app:b3d0b33b: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8698715
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.88634354
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.90088594
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9136952
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.92495435
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9348312
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.94348
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9510406
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9576393
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9633898
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9683939
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9727425
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.97651654
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.97978795
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~YuxIONqV0-aaVh4CpXxK8Q==/com.google.android.marvin.talkback-hnfD_rSUk2pHRzaxxTQe4A==/base.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~YuxIONqV0-aaVh4CpXxK8Q==/com.google.android.marvin.talkback-hnfD_rSUk2pHRzaxxTQe4A==/split_config.arm64_v8a.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~TtAwFWXwdTb3xAJZa4j3QA==/com.anthropic.claude-Ssy6jElSf9p-uqjLsbbJEA==/base.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~TtAwFWXwdTb3xAJZa4j3QA==/com.anthropic.claude-Ssy6jElSf9p-uqjLsbbJEA==/split_config.arm64_v8a.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~TtAwFWXwdTb3xAJZa4j3QA==/com.anthropic.claude-Ssy6jElSf9p-uqjLsbbJEA==/split_config.en.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~TtAwFWXwdTb3xAJZa4j3QA==/com.anthropic.claude-Ssy6jElSf9p-uqjLsbbJEA==/split_config.xxhdpi.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~YAHLNjAnk46Lj0kPTUgVTg==/com.deepseek.chat-EobXTdzNxQwXIKlYehTbDg==/base.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~YAHLNjAnk46Lj0kPTUgVTg==/com.deepseek.chat-EobXTdzNxQwXIKlYehTbDg==/split_config.arm64_v8a.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~YAHLNjAnk46Lj0kPTUgVTg==/com.deepseek.chat-EobXTdzNxQwXIKlYehTbDg==/split_config.xxhdpi.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~qc8Vx8tWwyoCy1GSZnrFvw==/com.microsoft.office.officehubrow-D_KvlZeTEdxXUKRFNT9zJA==/base.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~qc8Vx8tWwyoCy1GSZnrFvw==/com.microsoft.office.officehubrow-D_KvlZeTEdxXUKRFNT9zJA==/split_config.en.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~qc8Vx8tWwyoCy1GSZnrFvw==/com.microsoft.office.officehubrow-D_KvlZeTEdxXUKRFNT9zJA==/split_config.xxhdpi.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~qc8Vx8tWwyoCy1GSZnrFvw==/com.microsoft.office.officehubrow-D_KvlZeTEdxXUKRFNT9zJA==/split_lenssampledoc.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~qc8Vx8tWwyoCy1GSZnrFvw==/com.microsoft.office.officehubrow-D_KvlZeTEdxXUKRFNT9zJA==/split_mainassetpack.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~dDrIwMIH2pOwmXwri--Tuw==/com.openai.chatgpt-GTvpnSvBqcLpnYq-lW3EAA==/base.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~dDrIwMIH2pOwmXwri--Tuw==/com.openai.chatgpt-GTvpnSvBqcLpnYq-lW3EAA==/split_config.arm64_v8a.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~dDrIwMIH2pOwmXwri--Tuw==/com.openai.chatgpt-GTvpnSvBqcLpnYq-lW3EAA==/split_config.en.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~dDrIwMIH2pOwmXwri--Tuw==/com.openai.chatgpt-GTvpnSvBqcLpnYq-lW3EAA==/split_config.xxhdpi.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BixKhBlzSK1gE6oYurToIg==/com.touchtype.swiftkey-uh3oN-81YgX2HeILvkgBig==/base.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BixKhBlzSK1gE6oYurToIg==/com.touchtype.swiftkey-uh3oN-81YgX2HeILvkgBig==/split_config.arm64_v8a.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BixKhBlzSK1gE6oYurToIg==/com.touchtype.swiftkey-uh3oN-81YgX2HeILvkgBig==/split_config.en.apk' with 1 weak references
+W/e.coolsense_app( 5333): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~BixKhBlzSK1gE6oYurToIg==/com.touchtype.swiftkey-uh3oN-81YgX2HeILvkgBig==/split_config.xxhdpi.apk' with 1 weak references
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9826202
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98506945
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9871851
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9890107
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9905843
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9919394
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99310523
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99410725
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99496764
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99570584
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9963386
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9968806
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9973444
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99774104
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99807996
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9983693
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99861604
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9988263
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 1.0
+D/ViewRootImplStubImpl( 5333): onAnimationEnd,canceled: false
+D/InsetsController( 5333): cancelAnimation of types: 8, animType: 0, host: com.example.coolsense_app/com.example.coolsense_app.MainActivity invokeCallback=false reason=android.view.InsetsController.notifyFinished:1792 android.view.InsetsAnimationControlImpl.applyChangeInsets:310 android.view.InsetsController.lambda$new$3:870 android.view.InsetsController.$r8$lambda$meqKUiuVHZJFS86fhQQzBBmdABw:0 android.view.InsetsController$$ExternalSyntheticLambda11.run:0 android.view.Choreographer$CallbackRecord.run:1763 android.view.Choreographer$CallbackRecord.run:1772 android.view.Choreographer.doCallbacks:1266 android.view.Choreographer.doFrame:1139 android.view.Choreographer$FrameDisplayEventReceiver.run:1731 
+I/ImeTracker( 5333): com.example.coolsense_app:52e93826: onShown
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108285684000000, downTime=1108285684000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:07:03.260
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108285686000000, downTime=1108285686000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:07:03.261
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPreImeInputStage@d1f82ff at 2026-08-04 12:07:03.263
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ImeInputStage@8ea8cc at 2026-08-04 12:07:03.263
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePreImeInputStage@36d6a1e at 2026-08-04 12:07:03.263
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:07:03.264
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:07:03.264
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:07:03.264
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:07:03.264
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:07:03.271
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:07:03.271
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:07:03.271
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:07:03.271
+D/InsetsController( 5333): hide(ime(), fromIme=true)
+D/ViewRootImplStubImpl( 5333): requestedTypes: 8
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationStart
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.0
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.013349858
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.04903268
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.099386975
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.15866052
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.22259168
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.28807482
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.3529231
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.41557208
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.47501114
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.5306133
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.5820459
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.6291881
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.67206806
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.7108239
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.74565804
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.77681726
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8045751
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.82921267
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8510083
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.87023365
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.88714856
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9019955
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.91499907
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.92636853
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.93628883
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.94493026
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.95244634
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.95897424
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9646367
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.96954226
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.97378755
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9774575
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.980627
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9833617
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9857192
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9877505
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9894987
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.991002
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9922939
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9934035
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99435586
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9951728
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99587303
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9964731
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9969873
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99742746
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9978041
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9981262
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99840164
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99863696
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.998838
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 1.0
+D/ViewRootImplStubImpl( 5333): onAnimationEnd,canceled: false
+D/InsetsController( 5333): cancelAnimation of types: 8, animType: 1, host: com.example.coolsense_app/com.example.coolsense_app.MainActivity invokeCallback=false reason=android.view.InsetsController.notifyFinished:1792 android.view.InsetsAnimationControlImpl.applyChangeInsets:310 android.view.InsetsController.lambda$new$3:870 android.view.InsetsController.$r8$lambda$meqKUiuVHZJFS86fhQQzBBmdABw:0 android.view.InsetsController$$ExternalSyntheticLambda11.run:0 android.view.Choreographer$CallbackRecord.run:1763 android.view.Choreographer$CallbackRecord.run:1772 android.view.Choreographer.doCallbacks:1266 android.view.Choreographer.doFrame:1139 android.view.Choreographer$FrameDisplayEventReceiver.run:1731 
+I/ImeTracker( 5333): com.example.coolsense_app:bba9f255: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+I/ImeTracker( 5333): com.touchtype.swiftkey:ffa8292c: onHidden
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+W/RemoteInputConnectionImpl( 5333): getExtractedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 5333): getTextBeforeCursor on inactive InputConnection
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108288167, downTime=1108288167, phoneEventTime=12:07:05.743 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108288226, downTime=1108288167, phoneEventTime=12:07:05.802 } moveCount:0
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/ImeTracker( 5333): com.example.coolsense_app:99de6c02: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager( 5333): showSoftInput() view=io.flutter.embedding.android.FlutterView{6a9d11b VFED..... .F...... 0,0-1080,2400 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 5333): getExtractedText on inactive InputConnection
+I/AssistStructure( 5333): Flattened final assist data: 444 bytes, containing 1 windows, 3 views
+W/RemoteInputConnectionImpl( 5333): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 5333): show(ime(), fromIme=true)
+D/ViewRootImplStubImpl( 5333): requestedTypes: 8
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationStart
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.0
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.011826059
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.043708738
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.0892709
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.14359944
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.20295133
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.26451227
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.32620823
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.38654524
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.44447485
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.49930114
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.550598
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.59813786
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.6418529
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.68178487
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.7180464
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.7508097
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.78029346
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8067016
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.83027774
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.85125506
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8698668
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.88634264
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.90088415
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9136935
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9249509
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9348259
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9434735
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9510332
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9576311
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9633827
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9683878
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.97273725
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.976512
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.97978395
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98261666
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98506635
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9871824
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9890083
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9905823
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9919377
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99310374
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.994106
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9949666
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.995705
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9963379
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99687994
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99734384
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9977405
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9980794
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9983687
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99861544
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9988258
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 1.0
+D/ViewRootImplStubImpl( 5333): onAnimationEnd,canceled: false
+D/InsetsController( 5333): cancelAnimation of types: 8, animType: 0, host: com.example.coolsense_app/com.example.coolsense_app.MainActivity invokeCallback=false reason=android.view.InsetsController.notifyFinished:1792 android.view.InsetsAnimationControlImpl.applyChangeInsets:310 android.view.InsetsController.lambda$new$3:870 android.view.InsetsController.$r8$lambda$meqKUiuVHZJFS86fhQQzBBmdABw:0 android.view.InsetsController$$ExternalSyntheticLambda11.run:0 android.view.Choreographer$CallbackRecord.run:1763 android.view.Choreographer$CallbackRecord.run:1772 android.view.Choreographer.doCallbacks:1266 android.view.Choreographer.doFrame:1139 android.view.Choreographer$FrameDisplayEventReceiver.run:1731 
+I/ImeTracker( 5333): com.example.coolsense_app:99de6c02: onShown
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+E/SpannableStringBuilder( 5333): SPAN_EXCLUSIVE_EXCLUSIVE spans cannot have a zero length
+E/SpannableStringBuilder( 5333): SPAN_EXCLUSIVE_EXCLUSIVE spans cannot have a zero length
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108290707000000, downTime=1108290707000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:07:08.283
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108290708000000, downTime=1108290708000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:07:08.284
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPreImeInputStage@d1f82ff at 2026-08-04 12:07:08.285
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ImeInputStage@8ea8cc at 2026-08-04 12:07:08.285
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePreImeInputStage@36d6a1e at 2026-08-04 12:07:08.285
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:07:08.285
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:07:08.285
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:07:08.285
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:07:08.285
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:07:08.291
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:07:08.291
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:07:08.291
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:07:08.291
+D/InsetsController( 5333): hide(ime(), fromIme=true)
+D/ViewRootImplStubImpl( 5333): requestedTypes: 8
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationStart
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.0
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.013347446
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.049010955
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.0993351
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.15860188
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.22253346
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.28802007
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.35284603
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.41547737
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.47490215
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.5304972
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.5819438
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.62909865
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.67199934
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.71077317
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.74562114
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.7767923
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8045587
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.82920086
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8510005
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8702309
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.887149
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9019974
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9150022
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.92636955
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9362876
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9449267
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9524423
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.95897007
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9646329
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.96953905
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9737847
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9774547
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9806243
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98335916
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98571676
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98774767
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9894957
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9909992
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99229145
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99340165
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9943544
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9951718
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9958724
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99647266
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9969867
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99742675
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9978033
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99812543
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9984009
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99863636
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9988375
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 1.0
+D/ViewRootImplStubImpl( 5333): onAnimationEnd,canceled: false
+D/InsetsController( 5333): cancelAnimation of types: 8, animType: 1, host: com.example.coolsense_app/com.example.coolsense_app.MainActivity invokeCallback=false reason=android.view.InsetsController.notifyFinished:1792 android.view.InsetsAnimationControlImpl.applyChangeInsets:310 android.view.InsetsController.lambda$new$3:870 android.view.InsetsController.$r8$lambda$meqKUiuVHZJFS86fhQQzBBmdABw:0 android.view.InsetsController$$ExternalSyntheticLambda11.run:0 android.view.Choreographer$CallbackRecord.run:1763 android.view.Choreographer$CallbackRecord.run:1772 android.view.Choreographer.doCallbacks:1266 android.view.Choreographer.doFrame:1139 android.view.Choreographer$FrameDisplayEventReceiver.run:1731 
+I/ImeTracker( 5333): com.example.coolsense_app:c0e33713: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+I/ImeTracker( 5333): com.touchtype.swiftkey:d8d2fda3: onHidden
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+W/RemoteInputConnectionImpl( 5333): getExtractedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 5333): getTextBeforeCursor on inactive InputConnection
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108292196, downTime=1108292196, phoneEventTime=12:07:09.772 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108292264, downTime=1108292196, phoneEventTime=12:07:09.840 } moveCount:0
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/ImeTracker( 5333): com.example.coolsense_app:e996ec78: onRequestShow at ORIGIN_CLIENT reason SHOW_SOFT_INPUT fromUser false
+D/InputMethodManager( 5333): showSoftInput() view=io.flutter.embedding.android.FlutterView{6a9d11b VFED..... .F...... 0,0-1080,2400 #1 aid=1073741824} flags=0 reason=SHOW_SOFT_INPUT
+W/RemoteInputConnectionImpl( 5333): getExtractedText on inactive InputConnection
+I/AssistStructure( 5333): Flattened final assist data: 440 bytes, containing 1 windows, 3 views
+W/RemoteInputConnectionImpl( 5333): getTextBeforeCursor on inactive InputConnection
+D/InsetsController( 5333): show(ime(), fromIme=true)
+D/ViewRootImplStubImpl( 5333): requestedTypes: 8
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationStart
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.0
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.011824883
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.04370365
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.08925642
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.14357372
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.20290557
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.2644651
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.32616267
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.38650072
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.44443023
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.49925834
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.5505572
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.59810233
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.6418221
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.68176514
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.71803594
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.75080544
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.7802802
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.80668324
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8302556
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8512328
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8698449
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8863167
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.90085834
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9136678
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.92493016
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.93481016
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9434619
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9510251
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9576263
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9633785
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.968384
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9727342
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9765096
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9797824
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9826156
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98506534
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9871815
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9890074
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9905814
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9919371
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99310327
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9941056
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99496627
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99570465
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99633753
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9968796
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9973435
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99774015
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99807906
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9983684
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99861515
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9988255
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 1.0
+D/ViewRootImplStubImpl( 5333): onAnimationEnd,canceled: false
+D/InsetsController( 5333): cancelAnimation of types: 8, animType: 0, host: com.example.coolsense_app/com.example.coolsense_app.MainActivity invokeCallback=false reason=android.view.InsetsController.notifyFinished:1792 android.view.InsetsAnimationControlImpl.applyChangeInsets:310 android.view.InsetsController.lambda$new$3:870 android.view.InsetsController.$r8$lambda$meqKUiuVHZJFS86fhQQzBBmdABw:0 android.view.InsetsController$$ExternalSyntheticLambda11.run:0 android.view.Choreographer$CallbackRecord.run:1763 android.view.Choreographer$CallbackRecord.run:1772 android.view.Choreographer.doCallbacks:1266 android.view.Choreographer.doFrame:1139 android.view.Choreographer$FrameDisplayEventReceiver.run:1731 
+I/ImeTracker( 5333): com.example.coolsense_app:e996ec78: onShown
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+E/SpannableStringBuilder( 5333): SPAN_EXCLUSIVE_EXCLUSIVE spans cannot have a zero length
+E/SpannableStringBuilder( 5333): SPAN_EXCLUSIVE_EXCLUSIVE spans cannot have a zero length
+E/SpannableStringBuilder( 5333): SPAN_EXCLUSIVE_EXCLUSIVE spans cannot have a zero length
+E/SpannableStringBuilder( 5333): SPAN_EXCLUSIVE_EXCLUSIVE spans cannot have a zero length
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108295285000000, downTime=1108295285000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:07:12.860
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108295286000000, downTime=1108295286000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:07:12.862
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPreImeInputStage@d1f82ff at 2026-08-04 12:07:12.862
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ImeInputStage@8ea8cc at 2026-08-04 12:07:12.862
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePreImeInputStage@36d6a1e at 2026-08-04 12:07:12.862
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:07:12.862
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:07:12.862
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:07:12.862
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:07:12.862
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:07:12.865
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:07:12.865
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:07:12.865
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:07:12.865
+D/InsetsController( 5333): hide(ime(), fromIme=true)
+D/ViewRootImplStubImpl( 5333): requestedTypes: 8
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationStart
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.0
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.013349817
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.049028132
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.099386774
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.15866254
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.222596
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.28807908
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.3528989
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.41552472
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.4749433
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.53053087
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.58195513
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.6290957
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.671979
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.7107386
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.74557906
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.77674705
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8045139
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.82915944
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8509632
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.8701966
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.88711834
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.90197134
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9149802
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.92635155
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9362736
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.94491667
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9524343
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.95896375
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.96462756
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.96953446
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.973781
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.977452
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9806226
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98335814
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98571634
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98774755
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108295890, downTime=1108295890, phoneEventTime=12:07:13.465 } moveCount:0
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.98949575
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9909992
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99229133
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108295960, downTime=1108295890, phoneEventTime=12:07:13.536 } moveCount:0
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99340117
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9943538
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9951711
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9958719
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9964725
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99698687
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99742717
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99780405
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9981263
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99840176
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.99863714
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 0.9988382
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+D/ViewRootImplStubImpl( 5333): onAnimationUpdate, value: 1.0
+D/ViewRootImplStubImpl( 5333): onAnimationEnd,canceled: false
+D/InsetsController( 5333): cancelAnimation of types: 8, animType: 1, host: com.example.coolsense_app/com.example.coolsense_app.MainActivity invokeCallback=false reason=android.view.InsetsController.notifyFinished:1792 android.view.InsetsAnimationControlImpl.applyChangeInsets:310 android.view.InsetsController.lambda$new$3:870 android.view.InsetsController.$r8$lambda$meqKUiuVHZJFS86fhQQzBBmdABw:0 android.view.InsetsController$$ExternalSyntheticLambda11.run:0 android.view.Choreographer$CallbackRecord.run:1763 android.view.Choreographer$CallbackRecord.run:1772 android.view.Choreographer.doCallbacks:1266 android.view.Choreographer.doFrame:1139 android.view.Choreographer$FrameDisplayEventReceiver.run:1731 
+I/ImeTracker( 5333): com.example.coolsense_app:6196f86a: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT_ON_ANIMATION_STATE_CHANGED fromUser false
+I/ImeTracker( 5333): com.touchtype.swiftkey:e8b0dbf3: onHidden
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+D/FlutterJNI( 5333): Sending viewport metrics to the engine.
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/gralloc4( 5333): @set_metadata: update dataspace from GM (0x00000000 -> 0x08010000)
+W/RemoteInputConnectionImpl( 5333): getExtractedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 5333): getTextBeforeCursor on inactive InputConnection
+I/HandWritingStubImpl( 5333): getCurrentKeyboardType: 1
+I/ImeTracker( 5333): com.example.coolsense_app:9b2beef4: onRequestHide at ORIGIN_CLIENT reason HIDE_SOFT_INPUT fromUser false
+W/RemoteInputConnectionImpl( 5333): getExtractedText on inactive InputConnection
+W/RemoteInputConnectionImpl( 5333): getTextBeforeCursor on inactive InputConnection
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108303599, downTime=1108303599, phoneEventTime=12:07:21.175 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108303655, downTime=1108303599, phoneEventTime=12:07:21.230 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108304132, downTime=1108304132, phoneEventTime=12:07:21.708 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108304193, downTime=1108304132, phoneEventTime=12:07:21.768 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108304482, downTime=1108304482, phoneEventTime=12:07:22.057 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108304564, downTime=1108304482, phoneEventTime=12:07:22.139 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108304857, downTime=1108304857, phoneEventTime=12:07:22.432 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108304931, downTime=1108304857, phoneEventTime=12:07:22.506 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108307371, downTime=1108307371, phoneEventTime=12:07:24.947 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108307460, downTime=1108307371, phoneEventTime=12:07:25.036 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108311208, downTime=1108311208, phoneEventTime=12:07:28.784 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108311252, downTime=1108311208, phoneEventTime=12:07:28.827 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108318625, downTime=1108318625, phoneEventTime=12:07:36.201 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108318727, downTime=1108318625, phoneEventTime=12:07:36.302 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108318882, downTime=1108318882, phoneEventTime=12:07:36.457 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108318948, downTime=1108318882, phoneEventTime=12:07:36.524 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108319095, downTime=1108319095, phoneEventTime=12:07:36.671 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108319152, downTime=1108319095, phoneEventTime=12:07:36.727 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108319283, downTime=1108319283, phoneEventTime=12:07:36.858 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108319336, downTime=1108319283, phoneEventTime=12:07:36.912 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108319492, downTime=1108319492, phoneEventTime=12:07:37.067 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108319528, downTime=1108319492, phoneEventTime=12:07:37.103 } moveCount:1
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108319666, downTime=1108319666, phoneEventTime=12:07:37.242 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108319711, downTime=1108319666, phoneEventTime=12:07:37.287 } moveCount:1
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108319824, downTime=1108319824, phoneEventTime=12:07:37.400 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108319870, downTime=1108319824, phoneEventTime=12:07:37.446 } moveCount:1
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108324588, downTime=1108324588, phoneEventTime=12:07:42.164 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108324665, downTime=1108324588, phoneEventTime=12:07:42.241 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108326265, downTime=1108326265, phoneEventTime=12:07:43.840 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108326468, downTime=1108326265, phoneEventTime=12:07:44.044 } moveCount:7
+I/ScrollIdentify( 5333): on fling
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108327316000000, downTime=1108327316000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:07:44.892
+I/MIUIInput( 5333): [KeyEvent] ViewRootImpl windowName 'sendBackKeyEvent-com.example.coolsense_app/com.example.coolsense_app.MainActivity', KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x48, repeatCount=0, eventTime=1108327317000000, downTime=1108327317000000, deviceId=-1, source=0x101, displayId=-1 }, phoneEventTime=12:07:44.893
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPreImeInputStage@d1f82ff at 2026-08-04 12:07:44.893
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ImeInputStage@8ea8cc at 2026-08-04 12:07:44.893
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePreImeInputStage@36d6a1e at 2026-08-04 12:07:44.893
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:07:44.895
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:07:44.895
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:07:44.936
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:07:44.895
+W/MIUIInput( 5333): Back key is intercepted by the app
+V/VRI[MainActivity]( 5333): [ANR Warning]Input routeing takes more than 6000ms since 1970-01-01 05:00:00.000, this = com.mediatek.view.impl.ViewDebugManagerImpl@9020a2a
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$NativePostImeInputStage@d405fb7 at 2026-08-04 12:07:44.937
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$ViewPostImeInputStage@1cb324 at 2026-08-04 12:07:44.937
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$SyntheticInputStage@ca56e8d at 2026-08-04 12:07:44.939
+V/VRI[MainActivity]( 5333): Input event delivered to android.view.ViewRootImpl$EarlyPostImeInputStage@bf966b6 at 2026-08-04 12:07:44.937
+W/MIUIInput( 5333): Back key is intercepted by the app
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108329996, downTime=1108329996, phoneEventTime=12:07:47.571 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108330084, downTime=1108329996, phoneEventTime=12:07:47.659 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108330656, downTime=1108330656, phoneEventTime=12:07:48.231 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108330759, downTime=1108330656, phoneEventTime=12:07:48.334 } moveCount:1
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108330985, downTime=1108330985, phoneEventTime=12:07:48.560 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108331064, downTime=1108330985, phoneEventTime=12:07:48.640 } moveCount:1
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108335964, downTime=1108335964, phoneEventTime=12:07:53.539 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108336116, downTime=1108335964, phoneEventTime=12:07:53.691 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108336425, downTime=1108336425, phoneEventTime=12:07:54.000 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108336516, downTime=1108336425, phoneEventTime=12:07:54.092 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108336913, downTime=1108336913, phoneEventTime=12:07:54.489 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108337041, downTime=1108336913, phoneEventTime=12:07:54.617 } moveCount:17
+I/ScrollIdentify( 5333): on fling
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108337421, downTime=1108337421, phoneEventTime=12:07:54.997 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108337430, downTime=1108337421, phoneEventTime=12:07:55.006 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108337567, downTime=1108337567, phoneEventTime=12:07:55.142 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108337687, downTime=1108337567, phoneEventTime=12:07:55.263 } moveCount:3
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108337850, downTime=1108337850, phoneEventTime=12:07:55.425 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108337879, downTime=1108337850, phoneEventTime=12:07:55.455 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108343524, downTime=1108343524, phoneEventTime=12:08:01.100 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108343567, downTime=1108343524, phoneEventTime=12:08:01.143 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108344336, downTime=1108344336, phoneEventTime=12:08:01.911 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108344351, downTime=1108344336, phoneEventTime=12:08:01.926 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108353105, downTime=1108353105, phoneEventTime=12:08:10.681 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108353176, downTime=1108353105, phoneEventTime=12:08:10.752 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108353356, downTime=1108353356, phoneEventTime=12:08:10.931 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108353418, downTime=1108353356, phoneEventTime=12:08:10.994 } moveCount:0
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+Another exception was thrown: ListTile background color or ink splashes may be invisible.
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_DOWN, id[0]=0, pointerCount=1, eventTime=1108440600, downTime=1108440600, phoneEventTime=12:09:38.176 } moveCount:0
+I/MIUIInput( 5333): [MotionEvent] ViewRootImpl windowName 'com.example.coolsense_app/com.example.coolsense_app.MainActivity', { action=ACTION_UP, id[0]=0, pointerCount=1, eventTime=1108440660, downTime=1108440600, phoneEventTime=12:09:38.236 } moveCount:2
+Lost connection to device.
+Terminate batch job (Y/N)? 
