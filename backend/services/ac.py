@@ -2,7 +2,7 @@
 from typing import List, Optional
 from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
-from models import AC, User
+from models import AC, ACSettings, User
 from schema import ACCreate, ACUpdate
 
 def create_ac(ac_data: ACCreate, current_user: User, db: Session) -> AC:
@@ -32,11 +32,28 @@ def create_ac(ac_data: ACCreate, current_user: User, db: Session) -> AC:
     return new_ac
 
 def list_ac_by_floor(floor_id: int, db: Session, search: Optional[str] = None) -> List[AC]:
-    """Return all ACs belonging to a given floor. Optional search by device_name."""
-    query = db.query(AC).filter(AC.floor_id == floor_id)
+    """Return all ACs belonging to a given floor, with live status from
+    ac_settings where it exists. Optional search by device_name.
+
+    AC has no is_power_on/temperature columns of its own — those live on
+    ACSettings, and a brand-new/never-configured AC has no row there yet
+    (outerjoin so it still shows up, just with null status)."""
+    query = (
+        db.query(AC, ACSettings.is_power_on, ACSettings.temperature)
+        .outerjoin(ACSettings, ACSettings.ac_id == AC.id)
+        .filter(AC.floor_id == floor_id)
+    )
     if search:
         query = query.filter(AC.device_name.ilike(f"%{search}%"))
-    return query.all()
+
+    results = []
+    for ac, is_power_on, temperature in query.all():
+        ac.is_power_on = is_power_on
+        ac.temperature = float(temperature) if temperature is not None else None
+        results.append(ac)
+    return results
+
+
 def delete_ac(ac_id: int, db: Session) -> None:
     """Delete an AC"""
     ac = db.query(AC).filter(AC.id == ac_id).first()
