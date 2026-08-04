@@ -581,3 +581,11 @@ class SensorReadingIngestResponse(BaseModel):
     device_id: int
     ac_id: int
     timestamp: datetime
+
+class BrandResponse(BaseModel):
+    """Minimal brand info for dropdown population"""
+
+    id: int
+    brand_name: str
+
+    model_config = ConfigDict(from_attributes=True)

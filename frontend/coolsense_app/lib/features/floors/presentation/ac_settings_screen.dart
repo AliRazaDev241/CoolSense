@@ -5,7 +5,9 @@ import '../../../shared/ui/card.dart';
 import '../../dashboard/data/ac_settings_api.dart';
 import '../../dashboard/domain/ac_settings.dart';
 import '../data/ac_api.dart';
+import '../data/brand_api.dart';
 import '../domain/ac.dart';
+import '../domain/brand.dart';
 import '../domain/floor.dart';
 
 /// Pushed route — owns its own Scaffold/AppBar.
@@ -25,12 +27,14 @@ class AcSettingsScreen extends StatefulWidget {
     required this.floor,
     required this.acApi,
     required this.acSettingsApi,
+    required this.brandApi,
   });
 
   final Ac ac;
   final Floor floor;
   final AcApi acApi;
   final AcSettingsApi acSettingsApi;
+  final BrandApi brandApi;
 
   @override
   State<AcSettingsScreen> createState() => _AcSettingsScreenState();
@@ -38,7 +42,6 @@ class AcSettingsScreen extends StatefulWidget {
 
 class _AcSettingsScreenState extends State<AcSettingsScreen> {
   late final TextEditingController _nameController;
-  late final TextEditingController _brandController;
   late final TextEditingController _modelController;
 
   AcSettings? _settings;
@@ -46,19 +49,23 @@ class _AcSettingsScreenState extends State<AcSettingsScreen> {
   bool _saving = false;
   String? _error;
 
+  List<Brand> _brands = [];
+  Brand? _selectedBrand;
+  bool _loadingBrands = true;
+  String? _brandLoadError;
+
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.ac.deviceName);
-    _brandController = TextEditingController(text: widget.ac.brand);
     _modelController = TextEditingController(text: widget.ac.model);
     _loadSettings();
+    _loadBrands();
   }
 
   @override
   void dispose() {
     _nameController.dispose();
-    _brandController.dispose();
     _modelController.dispose();
     super.dispose();
   }
@@ -87,6 +94,40 @@ class _AcSettingsScreenState extends State<AcSettingsScreen> {
     }
   }
 
+  Future<void> _loadBrands() async {
+    setState(() {
+      _loadingBrands = true;
+      _brandLoadError = null;
+    });
+    try {
+      final brands = await widget.brandApi.fetchBrands();
+      // Preselect whatever brand this AC currently has, matched by name
+      // since AC.brand is still a plain string (not brand_id) for now.
+      Brand? current;
+      for (final b in brands) {
+        if (b.brandName == widget.ac.brand) {
+          current = b;
+          break;
+        }
+      }
+      setState(() {
+        _brands = brands;
+        _selectedBrand = current;
+        _loadingBrands = false;
+      });
+    } on ApiException catch (e) {
+      setState(() {
+        _brandLoadError = e.message;
+        _loadingBrands = false;
+      });
+    } catch (e) {
+      setState(() {
+        _brandLoadError = 'Could not load brands: $e';
+        _loadingBrands = false;
+      });
+    }
+  }
+
   Future<void> _save() async {
     setState(() {
       _saving = true;
@@ -94,7 +135,7 @@ class _AcSettingsScreenState extends State<AcSettingsScreen> {
     });
 
     final nameChanged = _nameController.text.trim() != widget.ac.deviceName;
-    final brandChanged = _brandController.text.trim() != widget.ac.brand;
+    final brandChanged = (_selectedBrand?.brandName ?? '') != widget.ac.brand;
     final modelChanged = _modelController.text.trim() != widget.ac.model;
     final identityChanged = nameChanged || brandChanged || modelChanged;
 
@@ -103,7 +144,7 @@ class _AcSettingsScreenState extends State<AcSettingsScreen> {
         await widget.acApi.updateAc(
           widget.ac.id,
           deviceName: nameChanged ? _nameController.text.trim() : null,
-          brand: brandChanged ? _brandController.text.trim() : null,
+          brand: brandChanged ? _selectedBrand?.brandName : null,
           model: modelChanged ? _modelController.text.trim() : null,
         );
       }
@@ -143,10 +184,47 @@ class _AcSettingsScreenState extends State<AcSettingsScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      TextField(
-                        controller: _brandController,
-                        decoration: const InputDecoration(labelText: 'Brand'),
-                      ),
+                      _loadingBrands
+                          ? const SizedBox(
+                              height: 48,
+                              child: Center(
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                            )
+                          : _brandLoadError != null
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _brandLoadError!,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
+                                TextButton(
+                                  onPressed: _loadBrands,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            )
+                          : DropdownButtonFormField<Brand>(
+                              initialValue: _selectedBrand,
+                              decoration: const InputDecoration(
+                                labelText: 'Brand',
+                              ),
+                              items: _brands
+                                  .map(
+                                    (b) => DropdownMenuItem(
+                                      value: b,
+                                      child: Text(b.brandName),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (b) =>
+                                  setState(() => _selectedBrand = b),
+                            ),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _modelController,

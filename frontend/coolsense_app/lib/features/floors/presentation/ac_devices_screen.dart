@@ -16,6 +16,7 @@ import 'ac_settings_screen.dart';
 import '../../dashboard/domain/dashboard_provider.dart';
 import '../../../shared/ui/bottom_nav.dart';
 import '../../../shared/ui/shell_tab_controller.dart';
+import '../data/brand_api.dart';
 
 /// Pushed route — owns its Scaffold/TopBar.
 ///
@@ -31,11 +32,13 @@ class AcDevicesScreen extends StatefulWidget {
     required this.floor,
     required this.acApi,
     required this.acSettingsApi,
+    required this.brandApi,
   });
 
   final Floor floor;
   final AcApi acApi;
   final AcSettingsApi acSettingsApi;
+  final BrandApi brandApi;
 
   @override
   State<AcDevicesScreen> createState() => _AcDevicesScreenState();
@@ -98,8 +101,11 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
   Future<void> _openAddAc() async {
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) =>
-            AddAcScreen(floorId: widget.floor.id, acApi: widget.acApi),
+        builder: (_) => AddAcScreen(
+          floorId: widget.floor.id,
+          acApi: widget.acApi,
+          brandApi: widget.brandApi,
+        ),
       ),
     );
     if (created == true) _load();
@@ -128,6 +134,7 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
           floor: widget.floor,
           acApi: widget.acApi,
           acSettingsApi: widget.acSettingsApi,
+          brandApi: widget.brandApi,
         ),
       ),
     );

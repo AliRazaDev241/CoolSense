@@ -1,9 +1,9 @@
 """Populate db with realistic data across every table: users for every role,
 multiple buildings per type (for cross-building RBAC testing), memberships
-(including an inactive one and a multi-building user), floors, ACs, settings,
-30+ days of hourly sensor readings per AC, groups, and invites (including
-expired / fully-used / single-use edge cases). Run this after seed.py (which
-only creates Role rows).
+(including an inactive one and a multi-building user), floors, brands, ACs,
+settings, 30+ days of hourly sensor readings per AC, groups, and invites
+(including expired / fully-used / single-use edge cases). Run this after
+seed.py (which only creates Role rows).
 
 Requires: pip install faker --break-system-packages
 """
@@ -58,6 +58,11 @@ INACTIVE_USERNAMES = {"inactive_emp"}
 # ESP32 hardware. Matched against device_name within get_or_create_ac calls below.
 UNPAIRED_AC_NAMES = {"Meeting Room AC", "Kids Room AC"}
 
+# Sample brand rows for the /brands dropdown — AC.brand is now a brand_id FK
+# (models.Brand), not a free-text string, so these have to exist before any
+# AC row can reference one.
+BRAND_NAMES = ["Walls", "Hico", "Baskin Robbins", "Omore", "Yummy"]
+
 
 def populate_db():
     db = SESSION_LOCAL()
@@ -81,6 +86,19 @@ def populate_db():
             db.add(user)
             db.flush()
             created_users[username] = user
+
+        # --- Brands ---
+        def get_or_create_brand(brand_name):
+            brand = db.query(models.Brand).filter(models.Brand.brand_name == brand_name).first()
+            if brand:
+                return brand
+            brand = models.Brand(brand_name=brand_name)
+            db.add(brand)
+            db.flush()
+            return brand
+
+        brands = [get_or_create_brand(name) for name in BRAND_NAMES]
+        brand_walls, brand_hico, brand_baskin, brand_omore, brand_yummy = brands
 
         # --- Buildings ---
         def get_or_create_building(name, type_, owner_id):
@@ -161,6 +179,7 @@ def populate_db():
         home2_floor_2 = get_or_create_floor(home2, "Upper Floor")
 
         # --- ACs ---
+        # brand is now a Brand row (brand_id FK), not a free-text string.
         # is_setup_complete defaults based on UNPAIRED_AC_NAMES instead of
         # always True, since a real AC isn't "set up" until a device links to it.
         def get_or_create_ac(owner_id, floor, device_name, brand, model):
@@ -173,7 +192,7 @@ def populate_db():
                 owner_user_id=owner_id,
                 floor_id=floor.id,
                 device_name=device_name,
-                brand=brand,
+                brand_id=brand.id,
                 model=model,
                 is_setup_complete=device_name not in UNPAIRED_AC_NAMES,
             )
@@ -186,15 +205,15 @@ def populate_db():
         homeowner1_id = created_users["homeowner1"].id
         homeowner2_id = created_users["homeowner2"].id
 
-        ac_conf_room = get_or_create_ac(officemgr1_id, office1_floor_1, "Conference Room AC", "Daikin", "FTKF50")
-        ac_open_office = get_or_create_ac(officemgr1_id, office1_floor_2, "Open Office AC", "Mitsubishi", "MSZ-GL")
-        ac_reception = get_or_create_ac(officemgr1_id, office1_floor_1, "Reception AC", "LG", "S4-Q12")
-        ac_lobby2 = get_or_create_ac(officemgr2_id, office2_floor_1, "Lobby AC", "Daikin", "FTKM60")
-        ac_meeting2 = get_or_create_ac(officemgr2_id, office2_floor_2, "Meeting Room AC", "Gree", "GS-18")
-        ac_living_room = get_or_create_ac(homeowner1_id, home1_floor_1, "Living Room AC", "Gree", "GS-12")
-        ac_bedroom = get_or_create_ac(homeowner1_id, home1_floor_1, "Bedroom AC", "Haier", "HSU-18")
-        ac_living_room2 = get_or_create_ac(homeowner2_id, home2_floor_1, "Living Room AC", "Haier", "HSU-12")
-        ac_kids_room = get_or_create_ac(homeowner2_id, home2_floor_2, "Kids Room AC", "LG", "S3-Q9")
+        ac_conf_room = get_or_create_ac(officemgr1_id, office1_floor_1, "Conference Room AC", brand_walls, "FTKF50")
+        ac_open_office = get_or_create_ac(officemgr1_id, office1_floor_2, "Open Office AC", brand_hico, "MSZ-GL")
+        ac_reception = get_or_create_ac(officemgr1_id, office1_floor_1, "Reception AC", brand_baskin, "S4-Q12")
+        ac_lobby2 = get_or_create_ac(officemgr2_id, office2_floor_1, "Lobby AC", brand_omore, "FTKM60")
+        ac_meeting2 = get_or_create_ac(officemgr2_id, office2_floor_2, "Meeting Room AC", brand_yummy, "GS-18")
+        ac_living_room = get_or_create_ac(homeowner1_id, home1_floor_1, "Living Room AC", brand_walls, "GS-12")
+        ac_bedroom = get_or_create_ac(homeowner1_id, home1_floor_1, "Bedroom AC", brand_hico, "HSU-18")
+        ac_living_room2 = get_or_create_ac(homeowner2_id, home2_floor_1, "Living Room AC", brand_baskin, "HSU-12")
+        ac_kids_room = get_or_create_ac(homeowner2_id, home2_floor_2, "Kids Room AC", brand_omore, "S3-Q9")
 
         # ACs that already have (or will have) a claimed device — everything except UNPAIRED_AC_NAMES
         acs_to_pair = [
@@ -414,6 +433,7 @@ def populate_db():
         # --- Summary (truncated: just the essentials, no step-by-step walkthrough) ---
         print("=" * 70)
         print(f"office1.id={office1.id}  office2.id={office2.id}  home1.id={home1.id}  home2.id={home2.id}")
+        print("Brands:", {b.brand_name: b.id for b in brands})
         print("ACs:", {ac.device_name: ac.id for ac in all_acs})
 
         print("Claimed devices (Device ID -> AC):")

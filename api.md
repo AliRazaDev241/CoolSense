@@ -1332,4 +1332,37 @@ Completes pairing: called by the app after a user reads the OTP off the ESP32 an
 ```
 
 ##### Errors
-400 Invalid or unrecognized pairing code, 400 This AC already has a linked device, 403 Not a member of this building / insufficient permissions, 404 AC not found, 422 Validation errorw
+400 Invalid or unrecognized pairing code, 400 This AC already has a linked device, 403 Not a member of this building / insufficient permissions, 404 AC not found, 422 Validation error
+
+
+## Reference Data
+
+*Endpoints for static/lookup data used to populate dropdowns and selectors elsewhere in the app.*
+
+### List Brands
+
+#### **Endpoint:** `GET /brands/`
+*Requires authentication (Bearer token). Available to both Manager and Member.*
+
+##### Usage
+List all AC brands, alphabetically by name. Used to populate the brand dropdown on the Add/Edit AC screen (Floor Management page). Not building-scoped — this is global reference data shared across all buildings.
+
+##### Request
+No parameters.
+
+##### Response — `200 OK`
+\```json
+[
+  {
+    "id": 1,
+    "brand_name": "LG"
+  },
+  {
+    "id": 2,
+    "brand_name": "Samsung"
+  }
+]
+\```
+
+##### Errors
+401 Not authenticated
