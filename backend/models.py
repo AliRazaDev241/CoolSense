@@ -156,13 +156,13 @@ class AC(Base):
         Integer, ForeignKey("floor.id", ondelete="CASCADE"), nullable=False
     )
     device_name = Column(String(100), nullable=False)
-    brand = Column(String(50), nullable=False)
+    brand_id = Column(Integer, ForeignKey("brands.id"), nullable=False)
     model = Column(String(50), nullable=True)
     is_setup_complete = Column(Boolean, default=False)
     created_at = Column(DateTime, server_default=func.now())
 
     def __repr__(self):
-        return f"<AC {self.device_name} brand={self.brand}>"
+        return f"<AC {self.device_name} brand={self.brand_id}>"
 
 
 class ACSettings(Base):
@@ -193,6 +193,90 @@ class ACSettings(Base):
     def __repr__(self):
         return f"<ACSettings ac={self.ac_id} power={self.is_power_on} temp={self.temperature}>"
 
+class Brand(Base):
+    __tablename__ = "brands"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    brand_name = Column(String(50), unique=True, nullable=False)
+
+    def __repr__(self):
+        return f"<Brand {self.brand_name}>"
+
+
+class IRCode(Base):
+    __tablename__ = "ir_codes"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    brand_id = Column(
+        Integer, ForeignKey("brands.id", ondelete="CASCADE"), nullable=False
+    )
+    command_name = Column(String(50), nullable=False)
+    raw_data = Column(JSONB, nullable=False)
+    protocol = Column(String(20), nullable=True)
+    frequency = Column(Integer, default=38)
+    is_verified = Column(Boolean, default=False)
+
+    __table_args__ = (
+        UniqueConstraint("brand_id", "command_name", name="uq_brand_command"),
+    )
+
+    def __repr__(self):
+        return f"<IRCode brand={self.brand_id} command={self.command_name} verified={self.is_verified}>"
+ 
+
+class Device(Base):
+    __tablename__ = "devices"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    secret_key = Column(String(64), unique=True, nullable=False, index=True)
+    invite_code = Column(String(20), unique=True, nullable=True, index=True)
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="SET NULL"), nullable=True, unique=True)
+    status = Column(String(20), default="unclaimed")
+    is_online = Column(Boolean, default=False)
+    last_seen_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('unclaimed', 'claimed')",
+            name="chk_device_status",
+        ),
+    )
+
+    def __repr__(self):
+        return f"<Device secret_key={self.secret_key[:8]}... status={self.status}>"
+
+class SensorReading(Base):
+    __tablename__ = "sensor_readings"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    device_id = Column(Integer, ForeignKey("devices.id", ondelete="CASCADE"), nullable=False)
+    surrounding_temperature = Column(Numeric(5, 2), nullable=True)
+    room_humidity = Column(Numeric(5, 2), nullable=True)
+    power_usage = Column(Numeric(10, 2), nullable=True)
+    energy_usage = Column(Numeric(10, 2), nullable=True)
+    current_consumption = Column(Numeric(10, 2), nullable=True)
+    voltage = Column(Numeric(6, 2), nullable=True)
+    hardware_power_on = Column(Boolean, nullable=True)
+    timestamp = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint(
+            "surrounding_temperature BETWEEN -20.0 AND 60.0",
+            name="chk_surrounding_temp",
+        ),
+        CheckConstraint("room_humidity BETWEEN 0 AND 100", name="chk_room_humidity"),
+    )
+
+    def __repr__(self):
+        return f"<SensorReading device={self.device_id} power={self.power_usage}>"
+
+    def __repr__(self):
+        return (
+            f"<SensorReading ac={self.ac_id} "
+            f"temp={self.surrounding_temperature}"
+            f"power={self.power_usage}>"
+        )
 
 class Group(Base):
     __tablename__ = "groups"
@@ -228,38 +312,6 @@ class GroupMember(Base):
     def __repr__(self):
         return f"<GroupMember group={self.group_id} ac={self.ac_id}>"
     
-
-class SensorReading(Base):
-    __tablename__ = "sensor_readings"
-
-    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    device_id = Column(Integer, ForeignKey("devices.id", ondelete="CASCADE"), nullable=False)
-    surrounding_temperature = Column(Numeric(5, 2), nullable=True)
-    room_humidity = Column(Numeric(5, 2), nullable=True)
-    power_usage = Column(Numeric(10, 2), nullable=True)
-    energy_usage = Column(Numeric(10, 2), nullable=True)
-    current_consumption = Column(Numeric(10, 2), nullable=True)
-    voltage = Column(Numeric(6, 2), nullable=True)
-    hardware_power_on = Column(Boolean, nullable=True)
-    timestamp = Column(DateTime, server_default=func.now())
-
-    __table_args__ = (
-        CheckConstraint(
-            "surrounding_temperature BETWEEN -20.0 AND 60.0",
-            name="chk_surrounding_temp",
-        ),
-        CheckConstraint("room_humidity BETWEEN 0 AND 100", name="chk_room_humidity"),
-    )
-
-    def __repr__(self):
-        return f"<SensorReading device={self.device_id} power={self.power_usage}>"
-
-    def __repr__(self):
-        return (
-            f"<SensorReading ac={self.ac_id} "
-            f"temp={self.surrounding_temperature}"
-            f"power={self.power_usage}>"
-        )
 
 class Schedule(Base):
     __tablename__ = "schedules"
@@ -307,45 +359,3 @@ class ScheduledAC(Base):
     )
     def __repr__(self):
         return f"<ScheduledAC schedule={self.schedule_id} ac={self.ac_id}>"
-
- 
-
-class Device(Base):
-    __tablename__ = "devices"
-
-    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    secret_key = Column(String(64), unique=True, nullable=False, index=True)
-    invite_code = Column(String(20), unique=True, nullable=True, index=True)
-    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="SET NULL"), nullable=True, unique=True)
-    status = Column(String(20), default="unclaimed")
-    is_online = Column(Boolean, default=False)
-    last_seen_at = Column(DateTime, nullable=True)
-    created_at = Column(DateTime, server_default=func.now())
-
-    __table_args__ = (
-        CheckConstraint(
-            "status IN ('unclaimed', 'claimed')",
-            name="chk_device_status",
-        ),
-    )
-
-    def __repr__(self):
-        return f"<Device secret_key={self.secret_key[:8]}... status={self.status}>"
-
-class IRCode(Base):
-    __tablename__ = "ir_codes"
-
-    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
-    command_name = Column(String(50), nullable=False)
-    raw_data = Column(JSONB, nullable=False)
-    protocol = Column(String(20), nullable=True)
-    frequency = Column(Integer, default=38)
-    is_verified = Column(Boolean, default=False)
-
-    __table_args__ = (UniqueConstraint("ac_id", "command_name", name="uq_ac_command"),)
-
-    def __repr__(self):
-        return f"<IRCode ac={self.ac_id} command={self.command_name} verified={self.is_verified}>"\
-      
-
