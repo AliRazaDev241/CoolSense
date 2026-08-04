@@ -17,6 +17,7 @@ import 'features/auth/presentation/login_screen.dart';
 import 'features/shell/presentation/building_shell.dart';
 import 'features/shell/presentation/admin_shell.dart';
 import 'features/shell/presentation/technician_shell.dart';
+import 'shared/ui/shell_tab_controller.dart';
 import 'features/onboarding/presentation/building_selection_screen.dart';
 import 'features/members/data/member_api.dart';
 import 'features/schedule/data/schedule_api.dart';
@@ -37,7 +38,7 @@ class CoolSenseApp extends StatelessWidget {
   const CoolSenseApp({super.key});
 
   @override
-Widget build(BuildContext context) {
+  Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         Provider<JwtStorage>(create: (_) => JwtStorage()),
@@ -86,7 +87,9 @@ Widget build(BuildContext context) {
           create: (ctx) => TechnicianService(ctx.read<ApiClient>()),
         ),
         ChangeNotifierProvider<TechnicianProvider>(
-          create: (ctx) => TechnicianProvider(technicianService: ctx.read<TechnicianService>()),
+          create: (ctx) => TechnicianProvider(
+            technicianService: ctx.read<TechnicianService>(),
+          ),
         ),
         Provider<LogsService>(
           create: (ctx) => LogsService(ctx.read<ApiClient>()),
@@ -98,8 +101,10 @@ Widget build(BuildContext context) {
           create: (ctx) => AnalyticsService(ctx.read<ApiClient>()),
         ),
         ChangeNotifierProvider<AnalyticsProvider>(
-          create: (ctx) => AnalyticsProvider(analyticsService: ctx.read<AnalyticsService>()),
+          create: (ctx) =>
+              AnalyticsProvider(analyticsService: ctx.read<AnalyticsService>()),
         ),
+        ChangeNotifierProvider(create: (_) => ShellTabController()),
         ChangeNotifierProvider<AuthProvider>(
           create: (context) {
             final authProvider = AuthProvider(

@@ -13,6 +13,7 @@ import '../../stats/presentation/stats_screen.dart';
 import '../../schedule/presentation/schedule_list_screen.dart';
 import '../../floors/presentation/floor_screen.dart';
 import '../../../shared/ui/top_bar_actions.dart';
+import '../../../shared/ui/shell_tab_controller.dart';
 
 /// Wraps every bottom-nav destination in the same chrome (top bar,
 /// bottom nav, sidebar drawer) and swaps just the body by active tab.
@@ -21,15 +22,12 @@ import '../../../shared/ui/top_bar_actions.dart';
 ///
 /// Floor/Schedule/Members tabs are placeholders until their own
 /// features/* are built — only Dashboard is real for now.
-class DashboardShell extends StatefulWidget {
+///
+/// Active tab now lives in ShellTabController (app-level ChangeNotifier)
+/// instead of local State, so pushed routes (e.g. AcDevicesScreen's
+/// remote button) can switch tabs before popping back here.
+class DashboardShell extends StatelessWidget {
   const DashboardShell({super.key});
-
-  @override
-  State<DashboardShell> createState() => _DashboardShellState();
-}
-
-class _DashboardShellState extends State<DashboardShell> {
-  AppTab _activeTab = AppTab.dashboard;
 
   static const _titles = {
     AppTab.dashboard: 'Dashboard',
@@ -39,8 +37,13 @@ class _DashboardShellState extends State<DashboardShell> {
     AppTab.members: 'Members',
   };
 
-  Widget _buildBody(bool isManager, int buildingId) {
-    switch (_activeTab) {
+  Widget _buildBody(
+    BuildContext context,
+    AppTab activeTab,
+    bool isManager,
+    int buildingId,
+  ) {
+    switch (activeTab) {
       case AppTab.dashboard:
         return DashboardScreen(
           onAddGroup: () {
@@ -67,29 +70,31 @@ class _DashboardShellState extends State<DashboardShell> {
     final buildingId = auth
         .activeBuildingId!; // non-null: shell only reached once hasActiveBuilding is true
     final topBarActions = context.watch<TopBarActionsController>();
+    final shellTab = context.watch<ShellTabController>();
+    final activeTab = shellTab.activeTab;
 
-    if (_activeTab == AppTab.stats && !isManager) {
+    if (activeTab == AppTab.stats && !isManager) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() => _activeTab = AppTab.dashboard);
+        context.read<ShellTabController>().setTab(AppTab.dashboard);
       });
     }
 
     return Scaffold(
       appBar: CoolSenseTopBar(
-        title: _titles[_activeTab]!,
+        title: _titles[activeTab]!,
         onAddTap: topBarActions.onAddTap,
         onMenuTap: () =>
             Navigator.of(context).push(menuFadeRoute(const BuildingSideBar())),
       ),
-      body: _buildBody(isManager, buildingId),
+      body: _buildBody(context, activeTab, isManager, buildingId),
       bottomNavigationBar: CoolSenseBottomNav(
-        active: _activeTab,
+        active: activeTab,
         isManager: isManager,
         onNav: (tab) {
-          if (tab == _activeTab)
+          if (tab == activeTab)
             return; // no-op: prevents clearing an action nothing will re-set
           context.read<TopBarActionsController>().clear();
-          setState(() => _activeTab = tab);
+          context.read<ShellTabController>().setTab(tab);
         },
       ),
     );

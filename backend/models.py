@@ -308,22 +308,7 @@ class ScheduledAC(Base):
     def __repr__(self):
         return f"<ScheduledAC schedule={self.schedule_id} ac={self.ac_id}>"
 
-class IRCode(Base):
-    __tablename__ = "ir_codes"
-
-    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
-    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
-    command_name = Column(String(50), nullable=False)
-    raw_data = Column(JSONB, nullable=False)
-    protocol = Column(String(20), nullable=True)
-    frequency = Column(Integer, default=38)
-    is_verified = Column(Boolean, default=False)
-
-    __table_args__ = (UniqueConstraint("ac_id", "command_name", name="uq_ac_command"),)
-
-    def __repr__(self):
-        return f"<IRCode ac={self.ac_id} command={self.command_name} verified={self.is_verified}>"\
-        
+ 
 
 class Device(Base):
     __tablename__ = "devices"
@@ -346,3 +331,21 @@ class Device(Base):
 
     def __repr__(self):
         return f"<Device secret_key={self.secret_key[:8]}... status={self.status}>"
+
+class IRCode(Base):
+    __tablename__ = "ir_codes"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    ac_id = Column(Integer, ForeignKey("ac.id", ondelete="CASCADE"), nullable=False)
+    command_name = Column(String(50), nullable=False)
+    raw_data = Column(JSONB, nullable=False)
+    protocol = Column(String(20), nullable=True)
+    frequency = Column(Integer, default=38)
+    is_verified = Column(Boolean, default=False)
+
+    __table_args__ = (UniqueConstraint("ac_id", "command_name", name="uq_ac_command"),)
+
+    def __repr__(self):
+        return f"<IRCode ac={self.ac_id} command={self.command_name} verified={self.is_verified}>"\
+      
+

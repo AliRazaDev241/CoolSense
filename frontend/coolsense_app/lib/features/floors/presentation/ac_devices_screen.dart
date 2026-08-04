@@ -13,6 +13,9 @@ import '../domain/ac.dart';
 import '../domain/floor.dart';
 import 'add_ac_screen.dart';
 import 'ac_settings_screen.dart';
+import '../../dashboard/domain/dashboard_provider.dart';
+import '../../../shared/ui/bottom_nav.dart';
+import '../../../shared/ui/shell_tab_controller.dart';
 
 /// Pushed route — owns its Scaffold/TopBar.
 ///
@@ -132,10 +135,9 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
   }
 
   void _onRemote(Ac ac) {
-    // TODO: navigate to dashboard_screen.dart's remote view scoped to [ac.id].
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Remote for ${ac.deviceName} — TODO')),
-    );
+    context.read<DashboardProvider>().selectOnlyAc(ac.id);
+    context.read<ShellTabController>().setTab(AppTab.dashboard);
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   @override

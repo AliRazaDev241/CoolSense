@@ -98,6 +98,19 @@ class DashboardProvider extends ChangeNotifier {
     await _onSelectionChanged();
   }
 
+  /// Replaces the current selection with exactly one AC — used when
+  /// jumping to the dashboard from a specific AC's "Remote" button
+  /// (AcDevicesScreen). Single _onSelectionChanged call, unlike
+  /// clearSelection() + toggleAc() which would trigger two settings
+  /// fetches.
+  Future<void> selectOnlyAc(int acId) async {
+    selectedGroupIds.clear();
+    selectedAcIds
+      ..clear()
+      ..add(acId);
+    await _onSelectionChanged();
+  }
+
   Future<void> selectAllAcs(List<int> acIds) async {
     final allSelected = acIds.every(selectedAcIds.contains);
     if (allSelected) {
