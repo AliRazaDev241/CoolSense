@@ -346,3 +346,16 @@ class Device(Base):
 
     def __repr__(self):
         return f"<Device secret_key={self.secret_key[:8]}... status={self.status}>"
+
+class NotificationPreference(Base):
+    __tablename__ = "notification_preferences"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True
+    )
+    preferences = Column(JSONB, nullable=False, default=dict)
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+    def __repr__(self):
+        return f"<NotificationPreference user={self.user_id}>"

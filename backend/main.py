@@ -46,6 +46,7 @@ from routers import (
     analytics,
     logs,
     device,
+    notifications,
 )
 
 
@@ -64,3 +65,4 @@ app.include_router(technician.router)
 app.include_router(analytics.router)
 app.include_router(logs.router)
 app.include_router(device.router)
+app.include_router(notifications.router)
