@@ -29,6 +29,7 @@ import '../../auth/domain/auth_provider.dart';
 import '../data/stats_api.dart';
 import '../data/stats_service.dart';
 import '../domain/stats_models.dart';
+import 'stats_skeleton.dart';
 
 enum _LoadState { loading, noData, error, ready }
 
@@ -172,7 +173,7 @@ class _StatsScreenState extends State<StatsScreen> {
   Widget _buildBody(ThemeData theme) {
     switch (_state) {
       case _LoadState.loading:
-        return const Center(child: CircularProgressIndicator());
+        return const StatsSkeletonView();
       case _LoadState.error:
         return Center(
           child: Padding(
