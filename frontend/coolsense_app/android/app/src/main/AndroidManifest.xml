@@ -5,7 +5,7 @@
         android:label="CoolSense"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <activity
+        <!-- <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
@@ -22,7 +22,52 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity> -->
+
+<activity
+    android:name=".MainActivity"
+    android:exported="true"
+    android:launchMode="singleTop"
+    android:theme="@style/LaunchTheme">
+
+    <!-- Launcher -->
+    <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+    </intent-filter>
+
+
+    <!-- Password reset deep link -->
+    <!-- <intent-filter>
+
+        <action android:name="android.intent.action.VIEW"/>
+
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+
+        <data
+            android:scheme="smarac"
+            android:host="reset-password"/>
+
+    </intent-filter> -->
+    <intent-filter android:autoVerify="true">
+
+    <action android:name="android.intent.action.VIEW"/>
+
+    <category android:name="android.intent.category.DEFAULT"/>
+    <category android:name="android.intent.category.BROWSABLE"/>
+
+    <data
+        android:scheme="https"
+        android:host="coolsense.app"
+        android:pathPrefix="/reset-password"/>
+
+</intent-filter>
+
+</activity>
+
+
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

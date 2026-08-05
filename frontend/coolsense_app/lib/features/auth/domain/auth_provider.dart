@@ -91,46 +91,157 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> login({required String email, required String password}) =>
       _runAuthCall(() => _authService.login(email: email, password: password));
 
-  Future<bool> register({
-    required String username,
-    required String email,
-    required String password,
-    required String confirmPassword,
-  }) => _runAuthCall(
-    () => _authService.register(
-      username: username,
-      email: email,
-      password: password,
-      confirmPassword: confirmPassword,
-    ),
-  );
+  // Future<bool> register({
+  //   required String username,
+  //   required String email,
+  //   required String password,
+  //   required String confirmPassword,
+  // }) => _runAuthCall(
+  //   () => _authService.register(
+  //     username: username,
+  //     email: email,
+  //     password: password,
+  //     confirmPassword: confirmPassword,
+  //   ),
+  // );
 
-  Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
-    isLoading = true;
-    errorMessage = null;
+  // Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
+  Future<bool> register({
+  required String username,
+  required String email,
+  required String password,
+  required String confirmPassword,
+}) => _runAuthCall(
+  () => _authService.register(
+    username: username,
+    email: email,
+    password: password,
+    confirmPassword: confirmPassword,
+  ),
+);
+
+
+// -----------------------------
+// Forgot Password
+// -----------------------------
+
+// Future<bool> forgotPassword(String email) async {
+Future<bool> forgotPassword({
+  required String email,
+}) async {
+  isLoading = true;
+  errorMessage = null;
+  notifyListeners();
+
+  try {
+    await _authService.forgotPassword(
+      email: email,
+    );
+
+    return true;
+  } catch (e) {
+    errorMessage = e.toString();
+    return false;
+  } finally {
+    isLoading = false;
+    notifyListeners();
+  }
+}
+
+
+// -----------------------------
+// Reset Password
+// -----------------------------
+
+Future<bool> resetPassword({
+  required String token,
+  required String newPassword,
+}) async {
+  isLoading = true;
+  errorMessage = null;
+  notifyListeners();
+
+  try {
+    await _authService.resetPassword(
+      token: token,
+      newPassword: newPassword,
+    );
+
+    return true;
+  } catch (e) {
+    errorMessage = e.toString();
+    return false;
+  } finally {
+    isLoading = false;
+    notifyListeners();
+  }
+}
+
+
+// Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
+//     isLoading = true;
+//     errorMessage = null;
+//     notifyListeners();
+
+//     try {
+//       final result = await call();
+//       user = result.user;
+//       await _jwtStorage.saveToken(result.token);
+//       await _jwtStorage.saveUser(result.user);
+//       status = AuthStatus.authenticated;
+
+//       // resolveSession replaces the old buildingId-only branch here —
+//       // it handles admin/technician/manager/member/no-building in one
+//       // place via GET /auth/me, instead of only checking user.buildingId.
+//       await resolveSession();
+//       return true;
+//     } catch (e) {
+//       errorMessage = e.toString();
+//       status = AuthStatus.unauthenticated;
+//       return false;
+//     } finally {
+//       isLoading = false;
+//       notifyListeners();
+//     }
+//   }
+
+
+Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
+  isLoading = true;
+  errorMessage = null;
+  notifyListeners();
+
+  try {
+    final result = await call();
+
+    user = result.user;
+
+    await _jwtStorage.saveToken(result.token);
+    await _jwtStorage.saveUser(result.user);
+
+    status = AuthStatus.authenticated;
+
+    // ADD THIS LINE
     notifyListeners();
 
-    try {
-      final result = await call();
-      user = result.user;
-      await _jwtStorage.saveToken(result.token);
-      await _jwtStorage.saveUser(result.user);
-      status = AuthStatus.authenticated;
+    await resolveSession();
 
-      // resolveSession replaces the old buildingId-only branch here —
-      // it handles admin/technician/manager/member/no-building in one
-      // place via GET /auth/me, instead of only checking user.buildingId.
-      await resolveSession();
-      return true;
-    } catch (e) {
-      errorMessage = e.toString();
-      status = AuthStatus.unauthenticated;
-      return false;
-    } finally {
-      isLoading = false;
-      notifyListeners();
-    }
+    return true;
+
+  } catch (e) {
+    errorMessage = e.toString();
+    status = AuthStatus.unauthenticated;
+
+    // ADD THIS TOO
+    notifyListeners();
+
+    return false;
+
+  } finally {
+    isLoading = false;
+    notifyListeners();
   }
+}
 
   /// Calls GET /auth/me and resolves what shell/flow the user belongs
   /// in: admin shell, technician shell, an existing building (fetch
@@ -257,3 +368,4 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 }
+

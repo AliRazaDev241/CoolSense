@@ -6,7 +6,8 @@ from core.auth import get_password_hash, verify_password
 from core.logger import get_logger
 from models import User, Member, Role
 from schema import UserRegister
-
+# //newly added for email configuration
+from services.email import send_email
 logger = get_logger(__name__)
 
 
@@ -34,13 +35,36 @@ def create_user(user_data: UserRegister, db: Session) -> User:
     return new_user
 
 
+# def authenticate_user(email: str, password: str, db: Session) -> Optional[User]:
+#     """Authenticate a user by email and password"""
+#     user = get_user_by_email(email, db)
+#     if not user:
+#         return None
+#     if not verify_password(password, user.password_hash):
+#         return None
+#     return user
+
 def authenticate_user(email: str, password: str, db: Session) -> Optional[User]:
-    """Authenticate a user by email and password"""
+
     user = get_user_by_email(email, db)
+
+    print("========== LOGIN DEBUG ==========")
+    print("EMAIL:", email)
+    print("USER FOUND:", user is not None)
+
     if not user:
         return None
-    if not verify_password(password, user.password_hash):
+
+    print("HASH FROM DB:", user.password_hash)
+
+    result = verify_password(password, user.password_hash)
+
+    print("PASSWORD MATCH:", result)
+    print("================================")
+
+    if not result:
         return None
+
     return user
 
 def get_active_building_id(user_id: int, db: Session) -> Optional[int]:

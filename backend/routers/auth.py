@@ -3,12 +3,26 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from core.db import get_db
-from core.auth import create_access_token, get_current_user
+# from core.auth import create_access_token, get_current_user
+from core.auth import (
+    create_access_token,
+    get_current_user,
+    get_password_hash
+)
 from core.logger import get_logger
 from typing import Annotated, TypeAlias
 import schema
 import models
 from services import auth as auth_service
+from services.email import send_email
+# from services.password_reset import create_reset_token
+
+
+from services.password_reset import (
+    create_reset_token,
+    verify_reset_token,
+    delete_reset_token
+)
 
 logger = get_logger("auth")
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -81,3 +95,104 @@ def get_me(current_user: CurrentUser, db: DbSession):
         onboarding_completed=current_user.onboarding_completed,
         **context,
     )
+
+
+@router.get("/test-email")
+async def test_email():
+
+    await send_email(
+        "rameensiddiqui79@gmail.com",
+        "CoolSense Test Email",
+        "If you received this, Gmail SMTP is working."
+    )
+
+    return {
+        "message": "Email sent successfully"
+    }
+
+@router.post("/forgot-password")
+async def forgot_password(
+    request: schema.ForgotPasswordRequest,
+    db: DbSession
+):
+    user = auth_service.get_user_by_email(request.email, db)
+
+    # Do not reveal whether an email exists (security best practice)
+    if not user:
+        return {
+            "message": "If this email exists, a reset link has been sent"
+        }
+
+    # Create password reset token
+    token = create_reset_token(user.id)
+
+    # Frontend reset URL
+    # reset_link = f"smarac://reset-password?token={token}"
+    # reset_link = f"https://google.com"
+    reset_link = f"https://coolsense.app/reset-password?token={token}"
+    
+
+    # Send email
+    await send_email(
+        user.email,
+        "CoolSense Password Reset",
+        f"""
+<h3>Hello {user.username}</h3>
+
+<p>You requested a password reset for your CoolSense account.</p>
+
+<p>
+Click the link below to reset your password:
+</p>
+
+<p>
+<a href="{reset_link}">
+Reset Password
+</a>
+</p>
+
+<p>This link expires in 15 minutes.</p>
+
+<p>
+If you did not request this, you can safely ignore this email.
+</p>
+"""
+    )
+
+    return {
+        "message": "If this email exists, a reset link has been sent"
+    }
+@router.post("/reset-password")
+async def reset_password(
+    request: schema.ResetPasswordRequest,
+    db: DbSession
+):
+    user_id = verify_reset_token(request.token)
+
+    if not user_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or expired reset token"
+        )
+
+    user = db.query(models.User).filter(
+        models.User.id == user_id
+    ).first()
+
+    if not user:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+        )
+
+    user.password_hash = get_password_hash(
+        request.new_password
+    )
+
+    db.commit()
+
+    delete_reset_token(request.token)
+
+    return {
+        "message": "Password updated successfully"
+    }
