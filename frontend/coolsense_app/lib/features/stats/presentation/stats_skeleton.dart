@@ -23,23 +23,16 @@ class StatsSkeletonView extends StatelessWidget {
         // KPI row
         Row(
           children: [
-            Expanded(child: _skeletonCard(theme, height: 78)),
+            Expanded(child: _skeletonCard(theme, child: _kpiSkeletonContent())),
             const SizedBox(width: 12),
-            Expanded(child: _skeletonCard(theme, height: 78)),
+            Expanded(child: _skeletonCard(theme, child: _kpiSkeletonContent())),
           ],
         ),
         const SizedBox(height: 16),
-        // Trend chart card
-        _skeletonCard(
-          theme,
-          height: 168,
-          child: _titledChartPlaceholder(chartHeight: 110),
-        ),
+        _skeletonCard(theme, child: _titledChartPlaceholder(chartHeight: 110)),
         const SizedBox(height: 16),
-        // Pie card
         _skeletonCard(
           theme,
-          height: 172,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -69,10 +62,8 @@ class StatsSkeletonView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        // Hour intensity card
         _skeletonCard(
           theme,
-          height: 108,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -85,17 +76,10 @@ class StatsSkeletonView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        // Comparison bar card
-        _skeletonCard(
-          theme,
-          height: 158,
-          child: _titledChartPlaceholder(chartHeight: 90),
-        ),
+        _skeletonCard(theme, child: _titledChartPlaceholder(chartHeight: 90)),
         const SizedBox(height: 16),
-        // Floor breakdown list card
         _skeletonCard(
           theme,
-          height: 220,
           padding: EdgeInsets.zero,
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -126,6 +110,19 @@ class StatsSkeletonView extends StatelessWidget {
     );
   }
 
+  Widget _kpiSkeletonContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: const [
+        ShimmerBox(width: 80, height: 10),
+        SizedBox(height: 8),
+        ShimmerBox(width: 60, height: 22),
+        SizedBox(height: 6),
+        ShimmerBox(width: 90, height: 11),
+      ],
+    );
+  }
+
   Widget _titledChartPlaceholder({required double chartHeight}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,13 +138,11 @@ class StatsSkeletonView extends StatelessWidget {
 
   Widget _skeletonCard(
     ThemeData theme, {
-    required double height,
     Widget? child,
     EdgeInsetsGeometry padding = const EdgeInsets.all(16),
   }) {
     return Container(
-      height: height,
-      padding: child != null ? padding : EdgeInsets.zero,
+      padding: padding,
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
