@@ -4,7 +4,53 @@ import '../../core/constants/constants.dart';
 
 /// Matches App.tsx's WireInput: uppercase 11px label with wide tracking,
 /// bordered 48px-tall field below it.
-class WireInput extends StatelessWidget {
+// class WireInput extends StatelessWidget {
+//   const WireInput({
+//     super.key,
+//     required this.label,
+//     this.controller,
+//     this.obscureText = false,
+//     this.keyboardType,
+//     this.hintText,
+//   });
+
+//   final String label;
+//   final TextEditingController? controller;
+//   final bool obscureText;
+//   final TextInputType? keyboardType;
+//   final String? hintText;
+
+//   @override
+//   Widget build(BuildContext context) {
+//     final theme = Theme.of(context);
+//     return Column(
+//       crossAxisAlignment: CrossAxisAlignment.start,
+//       children: [
+//         Text(
+//           label.toUpperCase(),
+//           style: TextStyle(
+//             fontSize: 11,
+//             fontWeight: FontWeight.w500,
+//             letterSpacing: 1.5,
+//             color: theme.colorScheme.outline,
+//           ),
+//         ),
+//         const SizedBox(height: 6),
+//         SizedBox(
+//           height: AppSpacing.inputHeight,
+//           child: TextField(
+//             controller: controller,
+//             obscureText: obscureText,
+//             keyboardType: keyboardType,
+//             decoration: InputDecoration(hintText: hintText),
+//           ),
+//         ),
+//       ],
+//     );
+//   }
+// }
+
+class WireInput extends StatefulWidget {
   const WireInput({
     super.key,
     required this.label,
@@ -21,13 +67,27 @@ class WireInput extends StatelessWidget {
   final String? hintText;
 
   @override
+  State<WireInput> createState() => _WireInputState();
+}
+
+class _WireInputState extends State<WireInput> {
+  late bool _obscureText;
+
+  @override
+  void initState() {
+    super.initState();
+    _obscureText = widget.obscureText;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label.toUpperCase(),
+          widget.label.toUpperCase(),
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w500,
@@ -39,16 +99,33 @@ class WireInput extends StatelessWidget {
         SizedBox(
           height: AppSpacing.inputHeight,
           child: TextField(
-            controller: controller,
-            obscureText: obscureText,
-            keyboardType: keyboardType,
-            decoration: InputDecoration(hintText: hintText),
+            controller: widget.controller,
+            obscureText: _obscureText,
+            keyboardType: widget.keyboardType,
+            decoration: InputDecoration(
+              hintText: widget.hintText,
+              suffixIcon: widget.obscureText
+                  ? IconButton(
+                      icon: Icon(
+                        _obscureText
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscureText = !_obscureText;
+                        });
+                      },
+                    )
+                  : null,
+            ),
           ),
         ),
       ],
     );
   }
 }
+
 
 /// Matches App.tsx's PrimaryBtn: full-width 48px accent button,
 /// 12px uppercase medium-weight label with wide tracking.
