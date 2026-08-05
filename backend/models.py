@@ -372,3 +372,19 @@ class NotificationPreference(Base):
 
     def __repr__(self):
         return f"<NotificationPreference user={self.user_id}>"
+
+class Notification(Base):
+    __tablename__ = "notifications"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    user_id = Column(
+        Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    type = Column(String(50), nullable=False)  # matches a preference key, e.g. "ac_control_alerts"
+    title = Column(String(150), nullable=False)
+    message = Column(Text, nullable=False)
+    is_read = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), index=True)
+
+    def __repr__(self):
+        return f"<Notification user={self.user_id} type={self.type} read={self.is_read}>"
