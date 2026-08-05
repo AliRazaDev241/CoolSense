@@ -209,21 +209,21 @@ class _AcSettingsScreenState extends State<AcSettingsScreen> {
                                 ),
                               ],
                             )
-                          : DropdownButtonFormField<Brand>(
-                              initialValue: _selectedBrand,
-                              decoration: const InputDecoration(
-                                labelText: 'Brand',
-                              ),
-                              items: _brands
+                          : DropdownMenu<Brand>(
+                              initialSelection: _selectedBrand,
+                              label: const Text('Brand'),
+                              expandedInsets: EdgeInsets.zero,
+                              menuHeight: 48.0 * 5,
+                              onSelected: (b) =>
+                                  setState(() => _selectedBrand = b),
+                              dropdownMenuEntries: _brands
                                   .map(
-                                    (b) => DropdownMenuItem(
+                                    (b) => DropdownMenuEntry(
                                       value: b,
-                                      child: Text(b.brandName),
+                                      label: b.brandName,
                                     ),
                                   )
                                   .toList(),
-                              onChanged: (b) =>
-                                  setState(() => _selectedBrand = b),
                             ),
                       const SizedBox(height: 12),
                       TextField(

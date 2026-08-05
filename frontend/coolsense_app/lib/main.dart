@@ -29,6 +29,7 @@ import 'features/analytics/data/analytics_service.dart';
 import 'features/analytics/domain/analytics_provider.dart';
 import 'features/logs/data/logs_service.dart';
 import 'features/logs/domain/logs_provider.dart';
+import 'features/floors/data/brand_api.dart';
 
 void main() {
   runApp(const CoolSenseApp());
@@ -85,6 +86,9 @@ class CoolSenseApp extends StatelessWidget {
         ),
         Provider<TechnicianService>(
           create: (ctx) => TechnicianService(ctx.read<ApiClient>()),
+        ),
+        Provider<BrandApi>(
+          create: (context) => BrandApi(context.read<ApiClient>()),
         ),
         ChangeNotifierProvider<TechnicianProvider>(
           create: (ctx) => TechnicianProvider(

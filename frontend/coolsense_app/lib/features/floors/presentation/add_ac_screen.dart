@@ -195,13 +195,15 @@ class _BrandDropdown extends StatelessWidget {
         ],
       );
     }
-    return DropdownButtonFormField<Brand>(
-      initialValue: selected,
-      decoration: const InputDecoration(labelText: 'Brand'),
-      items: brands
-          .map((b) => DropdownMenuItem(value: b, child: Text(b.brandName)))
+    return DropdownMenu<Brand>(
+      initialSelection: selected,
+      label: const Text('Brand'),
+      expandedInsets: EdgeInsets.zero, // stretch to match WireInput width
+      menuHeight: 48.0 * 5, // ~5 items visible, rest scrolls
+      onSelected: onChanged,
+      dropdownMenuEntries: brands
+          .map((b) => DropdownMenuEntry(value: b, label: b.brandName))
           .toList(),
-      onChanged: onChanged,
     );
   }
 }
