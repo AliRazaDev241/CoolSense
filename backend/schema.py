@@ -580,3 +580,10 @@ class SensorReadingIngestResponse(BaseModel):
     device_id: int
     ac_id: int
     timestamp: datetime
+
+class NotificationPreferencesResponse(BaseModel):
+    preferences: dict[str, bool]
+
+
+class NotificationPreferencesUpdate(BaseModel):
+    preferences: dict[str, bool]
