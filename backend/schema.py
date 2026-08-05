@@ -589,3 +589,11 @@ class BrandResponse(BaseModel):
     brand_name: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class NotificationPreferencesResponse(BaseModel):
+    preferences: dict[str, bool]
+
+
+class NotificationPreferencesUpdate(BaseModel):
+    preferences: dict[str, bool]
