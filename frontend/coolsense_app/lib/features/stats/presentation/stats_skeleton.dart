@@ -20,6 +20,8 @@ class StatsSkeletonView extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       physics: const NeverScrollableScrollPhysics(),
       children: [
+        _filterTabsSkeleton(theme),
+        const SizedBox(height: 8),
         // KPI row
         Row(
           children: [
@@ -107,6 +109,26 @@ class StatsSkeletonView extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _filterTabsSkeleton(ThemeData theme) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: List.generate(3, (i) {
+          return Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(right: i < 2 ? 4 : 0),
+              child: const ShimmerBox(height: 38, borderRadius: 12), // was 34
+            ),
+          );
+        }),
+      ),
     );
   }
 
