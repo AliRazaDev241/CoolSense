@@ -32,6 +32,8 @@ import 'features/logs/domain/logs_provider.dart';
 import 'features/floors/data/brand_api.dart';
 import 'core/deep_link/deep_link_service.dart';
 import 'features/auth/presentation/reset_password_screen.dart';
+import 'features/notifications/data/notifications_service.dart';
+import 'features/notifications/domain/notifications_provider.dart';
 // void main() {
 //   runApp(const CoolSenseApp());
 // }
@@ -225,6 +227,12 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
         ),
         Provider<ScheduleApi>(
           create: (context) => ScheduleApi(context.read<ApiClient>()),
+        ),
+        Provider<NotificationsService>(
+          create: (ctx) => NotificationsService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<NotificationsProvider>(
+          create: (ctx) => NotificationsProvider(notificationsService: ctx.read<NotificationsService>()),
         ),
         Provider<TechnicianService>(
           create: (ctx) => TechnicianService(ctx.read<ApiClient>()),
