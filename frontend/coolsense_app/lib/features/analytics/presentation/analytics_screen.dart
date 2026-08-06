@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../core/constants/constants.dart';
 import '../../../shared/ui/card.dart';
 import '../domain/analytics_provider.dart';
+import 'analytics_skeleton_screen.dart';
 
 class AnalyticsScreen extends StatefulWidget {
   const AnalyticsScreen({super.key});
@@ -28,7 +29,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     final provider = context.watch<AnalyticsProvider>();
 
     if (provider.isLoading && !provider.hasData) {
-      return const Center(child: CircularProgressIndicator());
+      return const AnalyticsSkeletonView();
     }
 
     if (provider.errorMessage != null && !provider.hasData) {
@@ -166,8 +167,9 @@ String _formatEnergy(double value) {
 }
 
 String _formatGrowth(double? growthPercentage) {
-  if (growthPercentage == null)
+  if (growthPercentage == null) {
     return 'Not enough data yet for a monthly comparison';
+  }
   final sign = growthPercentage >= 0 ? '+' : '';
   return '$sign${growthPercentage.toStringAsFixed(0)}% User Growth This Month';
 }
