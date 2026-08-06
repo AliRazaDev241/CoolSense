@@ -19,7 +19,7 @@ import '../../../shared/ui/card.dart';
 import '../../../shared/ui/shimmer_box.dart';
 import '../../auth/domain/auth_provider.dart';
 
-const int _kSkeletonFloorTiles = 3;
+const int _kSkeletonFloorTiles = 2;
 
 class SkeletonFloorScreen extends StatelessWidget {
   const SkeletonFloorScreen({super.key});
@@ -116,6 +116,12 @@ class _StatCardSkeleton extends StatelessWidget {
 /// Mirrors _FloorTile: AppCard, name row (with delete icon slot for
 /// managers + chevron icon slot always), then a Wrap of two pill chips
 /// (matches _Chip's 10h/5v padding + fully rounded border).
+///
+/// The delete/chevron icons here are wrapped in 48x48 boxes because the
+/// real _FloorTile uses plain IconButton with no tapTargetSize override
+/// — Material's default padded tap target reserves 48x48 regardless of
+/// the icon's visual size, which is what makes the real card taller
+/// than a naive icon-sized placeholder.
 class _FloorTileSkeleton extends StatelessWidget {
   const _FloorTileSkeleton({required this.isManager});
   final bool isManager;
@@ -131,11 +137,8 @@ class _FloorTileSkeleton extends StatelessWidget {
               const Expanded(
                 child: ShimmerBox(width: 110, height: 16, borderRadius: 4),
               ),
-              if (isManager) ...[
-                const ShimmerBox(width: 18, height: 18, borderRadius: 4),
-                const SizedBox(width: 12),
-              ],
-              const ShimmerBox(width: 20, height: 20, borderRadius: 4),
+              if (isManager) _iconSlotSkeleton(size: 18),
+              _iconSlotSkeleton(size: 20),
             ],
           ),
           const SizedBox(height: 10),
@@ -147,6 +150,16 @@ class _FloorTileSkeleton extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _iconSlotSkeleton({required double size}) {
+    return SizedBox(
+      width: 48,
+      height: 48,
+      child: Center(
+        child: ShimmerBox(width: size, height: size, borderRadius: 4),
       ),
     );
   }

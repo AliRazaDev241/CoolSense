@@ -17,6 +17,7 @@ import '../../dashboard/domain/dashboard_provider.dart';
 import '../../../shared/ui/bottom_nav.dart';
 import '../../../shared/ui/shell_tab_controller.dart';
 import '../data/brand_api.dart';
+import 'skeleton_ac_devices_screen.dart';
 
 /// Pushed route — owns its Scaffold/TopBar.
 ///
@@ -149,6 +150,9 @@ class _AcDevicesScreenState extends State<AcDevicesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return SkeletonAcDevicesScreen(floor: widget.floor);
+    }
     final isManager = context.watch<AuthProvider>().isManager;
 
     return Scaffold(
