@@ -408,34 +408,41 @@ class _KpiRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _StatsCard(
-            theme: theme,
-            child: _kpiContent(
-              label: 'Total Power',
-              valueText: summary.totalPowerUsage.toStringAsFixed(1),
-              unit: 'kWh',
-              color: theme.colorScheme.primary,
+    return IntrinsicHeight(
+      child: Row(
+        // Forces both cards to the height of the taller one (paired with
+        // IntrinsicHeight above) — otherwise each _StatsCard's Container
+        // sizes to its own content and Active ACs (which has a `sub`
+        // line) ends up taller than Total Power.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _StatsCard(
               theme: theme,
+              child: _kpiContent(
+                label: 'Total Power',
+                valueText: summary.totalPowerUsage.toStringAsFixed(1),
+                unit: 'kWh',
+                color: theme.colorScheme.primary,
+                theme: theme,
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _StatsCard(
-            theme: theme,
-            child: _kpiContent(
-              label: 'Active ACs',
-              valueText: '${summary.activeAcCount}',
-              sub: '/ ${summary.totalAcCount} running',
-              color: Colors.green,
+          const SizedBox(width: 12),
+          Expanded(
+            child: _StatsCard(
               theme: theme,
+              child: _kpiContent(
+                label: 'Active ACs',
+                valueText: '${summary.activeAcCount}',
+                sub: '/ ${summary.totalAcCount} running',
+                color: Colors.green,
+                theme: theme,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -449,6 +456,7 @@ class _KpiRow extends StatelessWidget {
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           label.toUpperCase(),
@@ -458,6 +466,9 @@ class _KpiRow extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
+        // unit ("kWh") and sub ("/ 3 running") both live inline here,
+        // baseline-aligned with the value — this is what keeps "/3
+        // remaining" from wrapping onto its own line below.
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -475,9 +486,22 @@ class _KpiRow extends StatelessWidget {
                 child: Text(unit, style: theme.textTheme.labelSmall),
               ),
             ],
+            if (sub != null) ...[
+              const SizedBox(width: 4),
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Text(
+                    sub,
+                    style: theme.textTheme.bodySmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
-        if (sub != null) Text(sub, style: theme.textTheme.bodySmall),
       ],
     );
   }

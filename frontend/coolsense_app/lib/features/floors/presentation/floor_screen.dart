@@ -16,6 +16,7 @@ import 'ac_devices_screen.dart';
 import 'add_floor_screen.dart';
 import '../../dashboard/data/ac_settings_api.dart';
 import '../data/brand_api.dart';
+import 'skeleton_floor_screen.dart';
 
 /// Tab body — lives inside dashboard_shell's persistent Scaffold/TopBar.
 /// Registers its own "+" action via TopBarActionsController rather than
@@ -145,6 +146,10 @@ class _FloorScreenState extends State<FloorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const SkeletonFloorScreen();
+    }
+
     final isManager = context.watch<AuthProvider>().isManager;
 
     final totalAcs = _floors.fold<int>(0, (s, f) => s + f.metrics.totalAcs);
@@ -173,9 +178,7 @@ class _FloorScreenState extends State<FloorScreen> {
               ),
             ),
             Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null
+              child: _error != null
                   ? Center(child: Text(_error!))
                   : RefreshIndicator(
                       onRefresh: _load,

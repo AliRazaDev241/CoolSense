@@ -12,6 +12,7 @@ import '../../dashboard/domain/group.dart';
 import '../data/schedule_api.dart';
 import '../domain/schedule.dart';
 import 'add_schedule_screen.dart';
+import 'skeleton_schedule_list_screen.dart';
 
 const _dayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -200,7 +201,7 @@ class _ScheduleListScreenState extends State<ScheduleListScreen> {
   }
 
   Widget _buildBody() {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) return const SkeletonScheduleListScreen();
     if (_error != null) {
       return Center(
         child: Padding(
