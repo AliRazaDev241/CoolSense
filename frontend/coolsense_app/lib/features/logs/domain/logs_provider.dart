@@ -14,7 +14,7 @@ class LogsProvider extends ChangeNotifier {
 
   LogType selectedType = LogType.app;
   List<LogEntry> entries = [];
-  bool isLoading = false;
+  bool isLoading = true;
   String? errorMessage;
 
   Future<void> load() async {

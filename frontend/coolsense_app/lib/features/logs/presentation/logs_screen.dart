@@ -5,6 +5,7 @@ import '../../../core/constants/constants.dart';
 import '../../../shared/ui/card.dart';
 import '../domain/logs_models.dart';
 import '../domain/logs_provider.dart';
+import 'logs_skeleton_screen.dart';
 
 /// Body for AdminTab.logs. Chip row selects one of the 5 log types;
 /// selecting a chip reloads that type's entries. No search/level filter
@@ -33,12 +34,13 @@ class _LogsScreenState extends State<LogsScreen> {
     return Column(
       children: [
         SizedBox(
-          height: 50,  // increased from 44 — enough room for chip content + padding
+          height:
+              50, // increased from 44 — enough room for chip content + padding
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm
+              vertical: AppSpacing.sm,
             ),
             itemCount: LogType.values.length,
             separatorBuilder: (_, __) => const SizedBox(width: AppSpacing.sm),
@@ -69,7 +71,7 @@ class _LogBody extends StatelessWidget {
     final theme = Theme.of(context);
 
     if (provider.isLoading && provider.entries.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return const LogsSkeletonView();
     }
 
     if (provider.errorMessage != null && provider.entries.isEmpty) {
@@ -197,7 +199,9 @@ class _FilterChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: active ? theme.colorScheme.surface : theme.colorScheme.onSurface,
+            color: active
+                ? theme.colorScheme.surface
+                : theme.colorScheme.onSurface,
           ),
         ),
       ),
