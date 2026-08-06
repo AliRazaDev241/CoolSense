@@ -7,6 +7,7 @@ import '../../auth/domain/auth_provider.dart';
 import '../../../shared/ui/primitives.dart';
 import '../data/member_api.dart';
 import '../domain/member.dart';
+import 'skeleton_member_screen.dart';
 
 const _monthNames = [
   'Jan',
@@ -221,7 +222,7 @@ class _MembersScreenState extends State<MembersScreen> {
     final isManager = context.watch<AuthProvider>().isManager;
 
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonMembersScreen();
     }
     if (_error != null) {
       return Center(
@@ -460,6 +461,10 @@ class _MemberRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 minimumSize: const Size(32, 32),
+                tapTargetSize: MaterialTapTargetSize
+                    .shrinkWrap, // <-- removes the invisible 48x48 hit-area padding that was inflating row height
+                padding: EdgeInsets
+                    .zero, // <-- also removes IconButton's default internal padding, so the button hugs the 32x32 box tightly
               ),
             ),
         ],
