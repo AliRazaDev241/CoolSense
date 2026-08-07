@@ -28,12 +28,14 @@ dependencies:
   provider: ^6.1.2
   fl_chart: ^1.2.0
   app_links: ^6.3.2
+  lottie: ^3.5.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.13.1
+  
 
 flutter:
   uses-material-design: true

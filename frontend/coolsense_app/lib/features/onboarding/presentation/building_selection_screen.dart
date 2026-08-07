@@ -5,6 +5,7 @@ import '../data/building_api.dart';
 import '../../auth/domain/auth_provider.dart';
 import '../../../core/constants/constants.dart';
 import '../../../shared/ui/primitives.dart';
+import '../../../shared/ui/loading_lottie.dart';
 import 'create_building_screen.dart';
 
 /// Matches App.tsx's BuildingSelectionScreen.
@@ -25,6 +26,13 @@ class BuildingSelectionScreen extends StatefulWidget {
 class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
   final _inviteCodeController = TextEditingController();
 
+  // Join state now lives here (not in the dialog) so the loading state
+  // can cover the WHOLE screen instead of being confined to the dialog's
+  // small bounds. The dialog closes immediately on submit; this screen
+  // does the actual API work and shows LoadingLottie full-screen while it
+  // runs — same pattern as CreateBuildingScreen's _loading.
+  bool _joining = false;
+
   @override
   void dispose() {
     _inviteCodeController.dispose();
@@ -32,20 +40,58 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
   }
 
   Future<void> _openJoinDialog() async {
-    // Reset any previous input/error each time the dialog is opened.
+    // Reset any previous input each time the dialog is opened.
     _inviteCodeController.clear();
 
-    await showDialog<void>(
+    final submittedCode = await showDialog<String>(
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) =>
           _JoinBuildingDialog(controller: _inviteCodeController),
     );
+
+    if (submittedCode != null && submittedCode.isNotEmpty) {
+      await _handleJoin(submittedCode);
+    }
+  }
+
+  Future<void> _handleJoin(String inviteCode) async {
+    setState(() => _joining = true);
+
+    final buildingApi = context.read<BuildingApi>();
+    final auth = context.read<AuthProvider>();
+    String? error;
+
+    try {
+      final membership = await buildingApi.joinBuilding(inviteCode);
+      final ok = await auth.completeOnboarding(membership.buildingId);
+      if (!ok) {
+        error = auth.errorMessage ?? 'Failed to finish setup';
+      }
+    } catch (e) {
+      error = e.toString();
+    } finally {
+      if (mounted) setState(() => _joining = false);
+    }
+
+    if (error != null && mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    // Covers the whole join call chain: POST /building/join followed by
+    // AuthProvider.completeOnboarding(). Full-screen, matching
+    // CreateBuildingScreen's _loading branch — the dialog itself is
+    // already closed by this point.
+    if (_joining) {
+      return const Scaffold(body: LoadingLottie());
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -198,49 +244,16 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
   }
 }
 
-/// Modal dialog for joining a building via invite code.
-/// Matches the mockup: white rounded card, title row with a close (X)
-/// button, subtitle, labeled input, and Cancel / Continue buttons.
-class _JoinBuildingDialog extends StatefulWidget {
+/// Modal dialog for joining a building via invite code. Purely a form now
+/// — no API calls, no loading state. On CONTINUE it just pops with the
+/// entered code via Navigator.pop(context, code); the parent
+/// (BuildingSelectionScreen) does the actual join + completeOnboarding
+/// call after the dialog is gone, so the loading state can be full-screen
+/// instead of confined to this dialog's bounds.
+class _JoinBuildingDialog extends StatelessWidget {
   const _JoinBuildingDialog({required this.controller});
 
   final TextEditingController controller;
-
-  @override
-  State<_JoinBuildingDialog> createState() => _JoinBuildingDialogState();
-}
-
-class _JoinBuildingDialogState extends State<_JoinBuildingDialog> {
-  bool _joining = false;
-  String? _joinError;
-
-  Future<void> _handleJoin() async {
-    setState(() {
-      _joining = true;
-      _joinError = null;
-    });
-
-    final buildingApi = context.read<BuildingApi>();
-    final auth = context.read<AuthProvider>();
-
-    try {
-      final membership = await buildingApi.joinBuilding(
-        widget.controller.text.trim(),
-      );
-      final ok = await auth.completeOnboarding(membership.buildingId);
-      if (!ok) {
-        setState(
-          () => _joinError = auth.errorMessage ?? 'Failed to finish setup',
-        );
-        return;
-      }
-      if (mounted) Navigator.of(context).pop();
-    } catch (e) {
-      setState(() => _joinError = e.toString());
-    } finally {
-      if (mounted) setState(() => _joining = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -281,24 +294,15 @@ class _JoinBuildingDialogState extends State<_JoinBuildingDialog> {
             const SizedBox(height: AppSpacing.md),
             WireInput(
               label: 'Invitation Code',
-              controller: widget.controller,
+              controller: controller,
               hintText: 'e.g. headache1',
             ),
-            if (_joinError != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                _joinError!,
-                style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
-              ),
-            ],
             const SizedBox(height: AppSpacing.md),
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: _joining
-                        ? null
-                        : () => Navigator.of(context).pop(),
+                    onPressed: () => Navigator.of(context).pop(),
                     style: OutlinedButton.styleFrom(
                       side: BorderSide(color: theme.dividerColor),
                       shape: RoundedRectangleBorder(
@@ -318,8 +322,8 @@ class _JoinBuildingDialogState extends State<_JoinBuildingDialog> {
                 Expanded(
                   child: PrimaryBtn(
                     label: 'CONTINUE',
-                    loading: _joining,
-                    onPressed: _handleJoin,
+                    onPressed: () =>
+                        Navigator.of(context).pop(controller.text.trim()),
                   ),
                 ),
               ],

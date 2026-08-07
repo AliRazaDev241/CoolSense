@@ -32,9 +32,7 @@ import 'features/logs/domain/logs_provider.dart';
 import 'features/floors/data/brand_api.dart';
 import 'core/deep_link/deep_link_service.dart';
 import 'features/auth/presentation/reset_password_screen.dart';
-// void main() {
-//   runApp(const CoolSenseApp());
-// }
+import 'shared/ui/loading_lottie.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final deepLinkService = DeepLinkService();
@@ -376,6 +374,6 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return const Scaffold(body: LoadingLottie());
   }
 }
