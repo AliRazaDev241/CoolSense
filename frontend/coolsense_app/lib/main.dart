@@ -283,6 +283,9 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
 
             Future.microtask(() async {
               await authProvider.restoreSession();
+              if (authProvider.isAuthenticated) {
+                context.read<NotificationsProvider>().load();
+              }
             });
 
             return authProvider;

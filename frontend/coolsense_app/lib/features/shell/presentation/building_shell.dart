@@ -88,6 +88,10 @@ class DashboardShell extends StatelessWidget {
         onAddTap: topBarActions.onAddTap,
         onMenuTap: () =>
             Navigator.of(context).push(menuFadeRoute(const BuildingSideBar())),
+        unreadCount: unreadCount,
+        onNotificationsTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+        ),
       ),
       body: _buildBody(context, activeTab, isManager, buildingId),
       bottomNavigationBar: CoolSenseBottomNav(
