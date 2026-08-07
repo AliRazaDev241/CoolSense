@@ -337,11 +337,12 @@ class MenuDisabledForm extends StatelessWidget {
   }
 }
 
-/// Static disabled toggle. `value` is a display-only default — there's
-/// no notification-preferences endpoint in api.md, so interaction is
-/// intentionally blocked via IgnorePointer rather than left clickable
-/// with no effect. TODO: wire real state + persistence once that
-/// endpoint exists.
+/// Notification toggle row. Pass [onChanged] to make it live (real
+/// switch, normal icon color, tappable) — used now that
+/// GET/PATCH /notifications/preferences exists. Leave [onChanged] null
+/// for a display-only/disabled row (greyed out, ignores taps) — kept
+/// for any future toggle that doesn't have a backend yet, same pattern
+/// this row itself used before preferences existed.
 class MenuToggleRow extends StatelessWidget {
   const MenuToggleRow({
     super.key,
@@ -350,6 +351,7 @@ class MenuToggleRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.isLast = false,
+    this.onChanged,
   });
 
   final IconData icon;
@@ -357,11 +359,21 @@ class MenuToggleRow extends StatelessWidget {
   final String label;
   final bool value;
   final bool isLast;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final disabled = onChanged == null;
     final greyed = theme.disabledColor;
+    final effectiveIconColor = disabled ? greyed : iconColor;
+    final effectiveTextColor = disabled ? greyed : theme.colorScheme.onSurface;
+
+    final switchWidget = Switch(
+      value: value,
+      onChanged: onChanged ?? (_) {},
+      activeColor: disabled ? greyed : null,
+    );
 
     return Column(
       children: [
@@ -376,10 +388,10 @@ class MenuToggleRow extends StatelessWidget {
                     width: 30,
                     height: 30,
                     decoration: BoxDecoration(
-                      color: greyed.withOpacity(0.1),
+                      color: effectiveIconColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(9),
                     ),
-                    child: Icon(icon, size: 15, color: greyed),
+                    child: Icon(icon, size: 15, color: effectiveIconColor),
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -387,18 +399,12 @@ class MenuToggleRow extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      color: greyed,
+                      color: effectiveTextColor,
                     ),
                   ),
                 ],
               ),
-              IgnorePointer(
-                child: Switch(
-                  value: value,
-                  onChanged: (_) {},
-                  activeColor: greyed,
-                ),
-              ),
+              disabled ? IgnorePointer(child: switchWidget) : switchWidget,
             ],
           ),
         ),

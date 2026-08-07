@@ -34,6 +34,8 @@ import 'core/deep_link/deep_link_service.dart';
 import 'features/auth/presentation/reset_password_screen.dart';
 import 'features/notifications/data/notifications_service.dart';
 import 'features/notifications/domain/notifications_provider.dart';
+import 'features/notifications/data/notification_preferences_service.dart';
+import 'features/notifications/domain/notification_preferences_provider.dart';
 // void main() {
 //   runApp(const CoolSenseApp());
 // }
@@ -233,6 +235,14 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
         ),
         ChangeNotifierProvider<NotificationsProvider>(
           create: (ctx) => NotificationsProvider(notificationsService: ctx.read<NotificationsService>()),
+        ),
+        Provider<NotificationPreferencesService>(
+          create: (ctx) => NotificationPreferencesService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<NotificationPreferencesProvider>(
+          create: (ctx) => NotificationPreferencesProvider(
+            notificationPreferencesService: ctx.read<NotificationPreferencesService>(),
+          ),
         ),
         Provider<TechnicianService>(
           create: (ctx) => TechnicianService(ctx.read<ApiClient>()),
