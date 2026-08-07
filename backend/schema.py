@@ -597,6 +597,20 @@ class NotificationPreferencesResponse(BaseModel):
 
 class NotificationPreferencesUpdate(BaseModel):
     preferences: dict[str, bool]
+
+class NotificationResponse(BaseModel):
+    id: int
+    type: str
+    title: str
+    message: str
+    is_read: bool
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class NotificationListResponse(BaseModel):
+    notifications: list[NotificationResponse]
+    unread_count: int
 #newly added for password reset
 
 class ForgotPasswordRequest(BaseModel):

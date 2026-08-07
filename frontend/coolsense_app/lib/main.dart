@@ -33,6 +33,13 @@ import 'features/floors/data/brand_api.dart';
 import 'core/deep_link/deep_link_service.dart';
 import 'features/auth/presentation/reset_password_screen.dart';
 import 'shared/ui/loading_lottie.dart';
+import 'features/notifications/data/notifications_service.dart';
+import 'features/notifications/domain/notifications_provider.dart';
+import 'features/notifications/data/notification_preferences_service.dart';
+import 'features/notifications/domain/notification_preferences_provider.dart';
+// void main() {
+//   runApp(const CoolSenseApp());
+// }
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final deepLinkService = DeepLinkService();
@@ -224,6 +231,24 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
         Provider<ScheduleApi>(
           create: (context) => ScheduleApi(context.read<ApiClient>()),
         ),
+        Provider<NotificationsService>(
+          create: (ctx) => NotificationsService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<NotificationsProvider>(
+          create: (ctx) => NotificationsProvider(
+            notificationsService: ctx.read<NotificationsService>(),
+          ),
+        ),
+        Provider<NotificationPreferencesService>(
+          create: (ctx) =>
+              NotificationPreferencesService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<NotificationPreferencesProvider>(
+          create: (ctx) => NotificationPreferencesProvider(
+            notificationPreferencesService: ctx
+                .read<NotificationPreferencesService>(),
+          ),
+        ),
         Provider<TechnicianService>(
           create: (ctx) => TechnicianService(ctx.read<ApiClient>()),
         ),
@@ -273,6 +298,9 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
 
             Future.microtask(() async {
               await authProvider.restoreSession();
+              if (authProvider.isAuthenticated) {
+                context.read<NotificationsProvider>().load();
+              }
             });
 
             return authProvider;

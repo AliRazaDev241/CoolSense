@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/auth/domain/auth_provider.dart';
+import '../../features/notifications/domain/notification_preferences_provider.dart';
 import 'menu_screen_scaffold.dart';
 
 /// Full-screen menu for Manager/Member users. Opened via menuFadeRoute
@@ -19,11 +20,27 @@ class _BuildingSideBarState extends State<BuildingSideBar> {
   String? _expanded; // 'username' | 'password' | null
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<NotificationPreferencesProvider>().load();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final username = auth.user?.username;
     final email = auth.email;
     final roleName = auth.role?.roleName ?? auth.tier;
+    final prefs = context.watch<NotificationPreferencesProvider>();
+
+    // Defaults (true) only matter before the first load resolves — once
+    // loaded, these come straight from the backend's stored/default values.
+    bool prefValue(String key) => prefs.values[key] ?? true;
+    void setPref(String key, bool value) =>
+        context.read<NotificationPreferencesProvider>().toggle(key, value);
 
     return MenuScreenScaffold(
       header: MenuProfileHeader(
@@ -73,31 +90,35 @@ class _BuildingSideBarState extends State<BuildingSideBar> {
         MenuSection(
           title: 'Notification Manager',
           children: [
-            const MenuToggleRow(
+            MenuToggleRow(
               icon: Icons.notifications_outlined,
-              iconColor: Color(0xFF22C55E),
+              iconColor: const Color(0xFF22C55E),
               label: 'Push Notifications',
-              value: true,
+              value: prefValue('push_notifications'),
+              onChanged: (v) => setPref('push_notifications', v),
             ),
-            const MenuToggleRow(
+            MenuToggleRow(
               icon: Icons.calendar_today_outlined,
-              iconColor: Color(0xFF7C6AED),
+              iconColor: const Color(0xFF7C6AED),
               label: 'Schedule Alerts',
-              value: true,
+              value: prefValue('schedule_alerts'),
+              onChanged: (v) => setPref('schedule_alerts', v),
             ),
             MenuToggleRow(
               icon: Icons.air,
               iconColor: const Color(0xFF3B82F6),
               label: 'AC Control Alerts',
-              value: true,
+              value: prefValue('ac_control_alerts'),
+              onChanged: (v) => setPref('ac_control_alerts', v),
               isLast: !auth.isManager,
             ),
             if (auth.isManager)
-              const MenuToggleRow(
+              MenuToggleRow(
                 icon: Icons.group_outlined,
-                iconColor: Color(0xFFEC4899),
+                iconColor: const Color(0xFFEC4899),
                 label: 'Member Join Alerts',
-                value: false,
+                value: prefValue('member_join_alerts'),
+                onChanged: (v) => setPref('member_join_alerts', v),
                 isLast: true,
               ),
           ],

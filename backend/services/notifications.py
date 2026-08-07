@@ -1,15 +1,14 @@
-"""Notification preference services — role-aware defaults merged with stored overrides"""
+"""Notification services — preference toggles (role-aware defaults + overrides)
+and notification records (the actual in-app feed)."""
 from sqlalchemy.orm import Session
+from fastapi import HTTPException
 
 from core.logger import get_logger
-from models import User, NotificationPreference
+from models import User, NotificationPreference, Notification
 from services.auth import resolve_user_context
 
 logger = get_logger(__name__)
 
-# Default toggle set per tier — matches the mockup screens exactly.
-# NOTE: Technician has no dedicated mockup yet; reusing Member's set as a
-# placeholder. Update this if Technician gets its own toggle screen later.
 DEFAULT_PREFERENCES_BY_TIER: dict[str, dict[str, bool]] = {
     "admin": {
         "error_alerts": True,
@@ -27,13 +26,7 @@ DEFAULT_PREFERENCES_BY_TIER: dict[str, dict[str, bool]] = {
         "schedule_alerts": True,
         "ac_control_alerts": True,
     },
-    "technician": {
-        "push_notifications": True,
-        "schedule_alerts": True,
-        "ac_control_alerts": True,
-    },
 }
-
 
 def _get_or_create_row(user_id: int, db: Session) -> NotificationPreference:
     row = (
@@ -50,16 +43,9 @@ def _get_or_create_row(user_id: int, db: Session) -> NotificationPreference:
 
 
 def get_preferences(user: User, db: Session) -> dict[str, bool]:
-    """
-    Returns this user's notification preferences, merging their tier's
-    defaults with any stored overrides. Keys not valid for the user's
-    current tier (e.g. left over from a role change) are dropped rather
-    than returned, so the frontend never sees a toggle it can't display.
-    """
     context = resolve_user_context(user, db)
     tier = context["tier"]
     defaults = DEFAULT_PREFERENCES_BY_TIER.get(tier, {})
-
     row = (
         db.query(NotificationPreference)
         .filter(NotificationPreference.user_id == user.id)
@@ -71,19 +57,12 @@ def get_preferences(user: User, db: Session) -> dict[str, bool]:
 
 
 def update_preferences(user: User, updates: dict[str, bool], db: Session) -> dict[str, bool]:
-    """
-    Applies a partial update (only keys being changed) and returns the
-    full merged set. Rejects keys that aren't valid for the user's tier —
-    e.g. a Member can't set 'member_join_alerts'.
-    """
     context = resolve_user_context(user, db)
     tier = context["tier"]
     defaults = DEFAULT_PREFERENCES_BY_TIER.get(tier, {})
 
     invalid_keys = set(updates) - set(defaults)
     if invalid_keys:
-        from fastapi import HTTPException
-
         raise HTTPException(
             422, f"Unknown preference key(s) for your role: {sorted(invalid_keys)}"
         )
@@ -97,3 +76,68 @@ def update_preferences(user: User, updates: dict[str, bool], db: Session) -> dic
     logger.info(f"User {user.id} updated notification preferences: {updates}")
 
     return {key: merged_stored.get(key, default) for key, default in defaults.items()}
+
+
+# ---- Notification records (the in-app feed) ----
+def create_notification(
+    user_id: int, notification_type: str, title: str, message: str, db: Session
+) -> Notification:
+    notification = Notification(
+        user_id=user_id,
+        type=notification_type,
+        title=title,
+        message=message,
+    )
+    db.add(notification)
+    db.commit()
+    db.refresh(notification)
+    logger.info(f"Notification created for user {user_id}: {notification_type}")
+    return notification
+
+
+def get_notifications(
+    user: User, db: Session, unread_only: bool = False, limit: int = 50
+) -> dict:
+    """Returns this user's notifications, most recent first, plus an unread count."""
+    query = db.query(Notification).filter(Notification.user_id == user.id)
+    if unread_only:
+        query = query.filter(Notification.is_read == False)
+
+    notifications = (
+        query.order_by(Notification.created_at.desc()).limit(limit).all()
+    )
+    unread_count = (
+        db.query(Notification)
+        .filter(Notification.user_id == user.id, Notification.is_read == False)
+        .count()
+    )
+
+    return {"notifications": notifications, "unread_count": unread_count}
+
+
+def mark_as_read(notification_id: int, user: User, db: Session) -> Notification:
+    """Marks one notification as read. 404s if it doesn't exist or isn't this user's."""
+    notification = (
+        db.query(Notification)
+        .filter(Notification.id == notification_id, Notification.user_id == user.id)
+        .first()
+    )
+    if not notification:
+        raise HTTPException(404, "Notification not found")
+
+    notification.is_read = True
+    db.commit()
+    db.refresh(notification)
+    return notification
+
+
+def mark_all_as_read(user: User, db: Session) -> int:
+    """Marks every unread notification as read. Returns how many were updated."""
+    updated = (
+        db.query(Notification)
+        .filter(Notification.user_id == user.id, Notification.is_read == False)
+        .update({"is_read": True})
+    )
+    db.commit()
+    logger.info(f"User {user.id} marked {updated} notification(s) as read")
+    return updated

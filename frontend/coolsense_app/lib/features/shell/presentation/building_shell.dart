@@ -14,6 +14,8 @@ import '../../schedule/presentation/schedule_list_screen.dart';
 import '../../floors/presentation/floor_screen.dart';
 import '../../../shared/ui/top_bar_actions.dart';
 import '../../../shared/ui/shell_tab_controller.dart';
+import '../../notifications/presentation/notifications_screen.dart';
+import '../../notifications/domain/notifications_provider.dart';
 
 /// Wraps every bottom-nav destination in the same chrome (top bar,
 /// bottom nav, sidebar drawer) and swaps just the body by active tab.
@@ -72,6 +74,7 @@ class DashboardShell extends StatelessWidget {
     final topBarActions = context.watch<TopBarActionsController>();
     final shellTab = context.watch<ShellTabController>();
     final activeTab = shellTab.activeTab;
+    final unreadCount = context.watch<NotificationsProvider>().unreadCount;
 
     if (activeTab == AppTab.stats && !isManager) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -85,6 +88,10 @@ class DashboardShell extends StatelessWidget {
         onAddTap: topBarActions.onAddTap,
         onMenuTap: () =>
             Navigator.of(context).push(menuFadeRoute(const BuildingSideBar())),
+        unreadCount: unreadCount,
+        onNotificationsTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+        ),
       ),
       body: _buildBody(context, activeTab, isManager, buildingId),
       bottomNavigationBar: CoolSenseBottomNav(
