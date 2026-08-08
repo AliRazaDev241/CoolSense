@@ -8,6 +8,9 @@ from sqlalchemy.orm import Session
 from models import Building, Member, Invite, User, Role
 from schema import BuildingCreate
 from services.roles import get_role_by_name
+from services import notifications as notifications_service
+
+MANAGER_ROLE_NAMES = ["homeowner", "officemanager"]
 
 
 def create_building(
@@ -63,8 +66,6 @@ def create_building(
 
 def user_manages_building(user_id: int, building_id: int, db: Session) -> bool:
     """Check if a user is a manager/owner of a building"""
-    manager_roles = ["homeowner", "officemanager"]
-
     member = (
         db.query(Member)
         .join(Role, Member.role_id == Role.id)
@@ -72,11 +73,59 @@ def user_manages_building(user_id: int, building_id: int, db: Session) -> bool:
             Member.user_id == user_id,
             Member.building_id == building_id,
             Member.is_active == True,
-            Role.role_name.in_(manager_roles),
+            Role.role_name.in_(MANAGER_ROLE_NAMES),
         )
         .first()
     )
     return member is not None
+
+
+def get_building_manager(building_id: int, db: Session) -> Optional[User]:
+    member = (
+        db.query(Member)
+        .join(Role, Member.role_id == Role.id)
+        .filter(
+            Member.building_id == building_id,
+            Member.is_active == True,
+            Role.role_name.in_(MANAGER_ROLE_NAMES),
+        )
+        .first()
+    )
+    if not member:
+        return None
+    return db.query(User).filter(User.id == member.user_id).first()
+
+
+def _notify_manager_of_new_member(
+    building_id: int, new_member_username: str, db: Session
+) -> None:
+    """
+    Best-effort: notify the building's manager that someone joined, respecting
+    their member_join_alerts toggle. Wrapped so a notification failure can
+    never break the actual join — the person joining shouldn't get an error
+    because a notification insert failed.
+    """
+    try:
+        manager = get_building_manager(building_id, db)
+        if not manager:
+            return
+
+        preferences = notifications_service.get_preferences(manager, db)
+        if not preferences.get("member_join_alerts", True):
+            return
+
+        building = db.query(Building).filter(Building.id == building_id).first()
+        building_name = building.name if building else "your building"
+
+        notifications_service.create_notification(
+            user_id=manager.id,
+            notification_type="member_join_alerts",
+            title="New member joined",
+            message=f"{new_member_username} joined {building_name}.",
+            db=db,
+        )
+    except Exception:
+        pass
 
 
 def join_building_with_invite(
@@ -144,5 +193,7 @@ def join_building_with_invite(
 
     db.commit()
     db.refresh(new_member)
+
+    _notify_manager_of_new_member(new_member.building_id, current_user.username, db)
 
     return new_member

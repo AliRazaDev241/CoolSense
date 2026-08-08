@@ -8,6 +8,8 @@ import '../../../shared/ui/top_bar_actions.dart';
 import '../../analytics/presentation/analytics_screen.dart';
 import '../../technician/presentation/technician_list_screen.dart';
 import '../../logs/presentation/logs_screen.dart';
+import '../../notifications/presentation/notifications_screen.dart';
+import '../../notifications/domain/notifications_provider.dart';
 
 /// Admin equivalent of BuildingShell: wraps every admin bottom-nav
 /// destination in the same chrome (top bar, bottom nav, sidebar) and
@@ -59,6 +61,7 @@ class _AdminShellState extends State<AdminShell> {
   @override
   Widget build(BuildContext context) {
     final topBarActions = context.watch<TopBarActionsController>();
+    final unreadCount = context.watch<NotificationsProvider>().unreadCount;
 
     return Scaffold(
       appBar: CoolSenseTopBar(
@@ -66,6 +69,10 @@ class _AdminShellState extends State<AdminShell> {
         onAddTap: topBarActions.onAddTap,
         onMenuTap: () =>
             Navigator.of(context).push(menuFadeRoute(const AdminSideBar())),
+        unreadCount: unreadCount,
+        onNotificationsTap: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+        ),
       ),
       body: _buildBody(),
       bottomNavigationBar: CoolSenseAdminBottomNav(

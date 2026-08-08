@@ -17,6 +17,7 @@ import 'features/auth/presentation/login_screen.dart';
 import 'features/shell/presentation/building_shell.dart';
 import 'features/shell/presentation/admin_shell.dart';
 import 'features/shell/presentation/technician_shell.dart';
+import 'shared/ui/shell_tab_controller.dart';
 import 'features/onboarding/presentation/building_selection_screen.dart';
 import 'features/members/data/member_api.dart';
 import 'features/schedule/data/schedule_api.dart';
@@ -28,24 +29,23 @@ import 'features/analytics/data/analytics_service.dart';
 import 'features/analytics/domain/analytics_provider.dart';
 import 'features/logs/data/logs_service.dart';
 import 'features/logs/domain/logs_provider.dart';
+import 'features/floors/data/brand_api.dart';
 import 'core/deep_link/deep_link_service.dart';
 import 'features/auth/presentation/reset_password_screen.dart';
+import 'features/notifications/data/notifications_service.dart';
+import 'features/notifications/domain/notifications_provider.dart';
+import 'features/notifications/data/notification_preferences_service.dart';
+import 'features/notifications/domain/notification_preferences_provider.dart';
 // void main() {
 //   runApp(const CoolSenseApp());
 // }
 
-final GlobalKey<NavigatorState> navigatorKey =
-    GlobalKey<NavigatorState>();
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final deepLinkService = DeepLinkService();
 String? pendingResetToken;
 void main() {
-  runApp(
-    CoolSenseApp(
-      deepLinkService: deepLinkService,
-    ),
-  );
+  runApp(CoolSenseApp(deepLinkService: deepLinkService));
 }
-
 
 // class CoolSenseApp extends StatelessWidget {
 //   const CoolSenseApp({super.key});
@@ -53,30 +53,19 @@ void main() {
 //   @override
 // Widget build(BuildContext context) {
 
-
-
 class CoolSenseApp extends StatefulWidget {
-
   final DeepLinkService deepLinkService;
 
-  const CoolSenseApp({
-    super.key,
-    required this.deepLinkService,
-  });
-
+  const CoolSenseApp({super.key, required this.deepLinkService});
 
   @override
   State<CoolSenseApp> createState() => _CoolSenseAppState();
 }
 
-
 class _CoolSenseAppState extends State<CoolSenseApp> {
-
-
   // @override
   // void initState() {
   //   super.initState();
-
 
   //   widget.deepLinkService.init(
   //     onResetPassword: (token) {
@@ -100,111 +89,100 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
   //   );
 
   // }
-// @override
-// void initState() {
-//   super.initState();
+  // @override
+  // void initState() {
+  //   super.initState();
 
-//   widget.deepLinkService.init(
-//     onResetPassword: (token) {
+  //   widget.deepLinkService.init(
+  //     onResetPassword: (token) {
 
-//       navigatorKey.currentState?.push(
-//         MaterialPageRoute(
-//           builder: (_) => ResetPasswordScreen(
-//             token: token,
-//           ),
-//         ),
-//       );
+  //       navigatorKey.currentState?.push(
+  //         MaterialPageRoute(
+  //           builder: (_) => ResetPasswordScreen(
+  //             token: token,
+  //           ),
+  //         ),
+  //       );
 
-//     },
-//   );
-// }
+  //     },
+  //   );
+  // }
 
-//new added earlier was workingggg
+  //new added earlier was workingggg
 
-// @override
-// void initState() {
-//   super.initState();
+  // @override
+  // void initState() {
+  //   super.initState();
 
-//   widget.deepLinkService.init(
-//     onResetPassword: (token) {
+  //   widget.deepLinkService.init(
+  //     onResetPassword: (token) {
 
-//       Future.delayed(
-//         const Duration(milliseconds: 500),
-//         () {
+  //       Future.delayed(
+  //         const Duration(milliseconds: 500),
+  //         () {
 
-//           navigatorKey.currentState?.push(
-//             MaterialPageRoute(
-//               builder: (_) => ResetPasswordScreen(
-//                 token: token,
-//               ),
-//             ),
-//           );
+  //           navigatorKey.currentState?.push(
+  //             MaterialPageRoute(
+  //               builder: (_) => ResetPasswordScreen(
+  //                 token: token,
+  //               ),
+  //             ),
+  //           );
 
-//         },
-//       );
+  //         },
+  //       );
 
-//     },
-//   );
-// }
+  //     },
+  //   );
+  // }
 
+  //one last change
+  // @override
+  // void initState() {
+  //   super.initState();
 
-//one last change 
-// @override
-// void initState() {
-//   super.initState();
+  //   widget.deepLinkService.init(
+  //     onResetPassword: (token) {
 
-//   widget.deepLinkService.init(
-//     onResetPassword: (token) {
+  //       WidgetsBinding.instance.addPostFrameCallback((_) {
 
-//       WidgetsBinding.instance.addPostFrameCallback((_) {
+  //         navigatorKey.currentState?.push(
+  //           MaterialPageRoute(
+  //             builder: (_) => ResetPasswordScreen(
+  //               token: token,
+  //             ),
+  //           ),
+  //         );
 
-//         navigatorKey.currentState?.push(
-//           MaterialPageRoute(
-//             builder: (_) => ResetPasswordScreen(
-//               token: token,
-//             ),
-//           ),
-//         );
+  //       });
 
-//       });
+  //     },
+  //   );
+  // }
 
-//     },
-//   );
-// }
+  @override
+  void initState() {
+    super.initState();
 
-
-@override
-void initState() {
-  super.initState();
-
-  widget.deepLinkService.init(
-    onResetPassword: (token) {
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-
-        navigatorKey.currentState?.push(
-          MaterialPageRoute(
-            builder: (_) => ResetPasswordScreen(
-              token: token,
+    widget.deepLinkService.init(
+      onResetPassword: (token) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          navigatorKey.currentState?.push(
+            MaterialPageRoute(
+              builder: (_) => ResetPasswordScreen(token: token),
             ),
-          ),
-        );
-
-      });
-
-    },
-  );
-}
+          );
+        });
+      },
+    );
+  }
 
   @override
   void dispose() {
-
     widget.deepLinkService.dispose();
 
     super.dispose();
-
   }
-
 
   @override
   Widget build(BuildContext context) {
@@ -252,11 +230,30 @@ void initState() {
         Provider<ScheduleApi>(
           create: (context) => ScheduleApi(context.read<ApiClient>()),
         ),
+        Provider<NotificationsService>(
+          create: (ctx) => NotificationsService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<NotificationsProvider>(
+          create: (ctx) => NotificationsProvider(notificationsService: ctx.read<NotificationsService>()),
+        ),
+        Provider<NotificationPreferencesService>(
+          create: (ctx) => NotificationPreferencesService(ctx.read<ApiClient>()),
+        ),
+        ChangeNotifierProvider<NotificationPreferencesProvider>(
+          create: (ctx) => NotificationPreferencesProvider(
+            notificationPreferencesService: ctx.read<NotificationPreferencesService>(),
+          ),
+        ),
         Provider<TechnicianService>(
           create: (ctx) => TechnicianService(ctx.read<ApiClient>()),
         ),
+        Provider<BrandApi>(
+          create: (context) => BrandApi(context.read<ApiClient>()),
+        ),
         ChangeNotifierProvider<TechnicianProvider>(
-          create: (ctx) => TechnicianProvider(technicianService: ctx.read<TechnicianService>()),
+          create: (ctx) => TechnicianProvider(
+            technicianService: ctx.read<TechnicianService>(),
+          ),
         ),
         Provider<LogsService>(
           create: (ctx) => LogsService(ctx.read<ApiClient>()),
@@ -268,8 +265,10 @@ void initState() {
           create: (ctx) => AnalyticsService(ctx.read<ApiClient>()),
         ),
         ChangeNotifierProvider<AnalyticsProvider>(
-          create: (ctx) => AnalyticsProvider(analyticsService: ctx.read<AnalyticsService>()),
+          create: (ctx) =>
+              AnalyticsProvider(analyticsService: ctx.read<AnalyticsService>()),
         ),
+        ChangeNotifierProvider(create: (_) => ShellTabController()),
         // ChangeNotifierProvider<AuthProvider>(
         //   create: (context) {
         //     final authProvider = AuthProvider(
@@ -283,22 +282,25 @@ void initState() {
         //   },
         // ),
         ChangeNotifierProvider<AuthProvider>(
-  create: (context) {
-    final authProvider = AuthProvider(
-      authService: context.read<AuthService>(),
-      buildingApi: context.read<BuildingApi>(),
-      jwtStorage: context.read<JwtStorage>(),
-    );
+          create: (context) {
+            final authProvider = AuthProvider(
+              authService: context.read<AuthService>(),
+              buildingApi: context.read<BuildingApi>(),
+              jwtStorage: context.read<JwtStorage>(),
+            );
 
-    context.read<ApiClient>().onUnauthorized = authProvider.logout;
+            context.read<ApiClient>().onUnauthorized = authProvider.logout;
 
-    Future.microtask(() async {
-      await authProvider.restoreSession();
-    });
+            Future.microtask(() async {
+              await authProvider.restoreSession();
+              if (authProvider.isAuthenticated) {
+                context.read<NotificationsProvider>().load();
+              }
+            });
 
-    return authProvider;
-  },
-),
+            return authProvider;
+          },
+        ),
         ChangeNotifierProvider<ThemeController>(
           create: (_) => ThemeController()..restore(),
         ),
@@ -307,30 +309,28 @@ void initState() {
       child: Builder(
         builder: (context) {
           final themeController = context.watch<ThemeController>();
-//           return MaterialApp(
-//   navigatorKey: navigatorKey,
-//   title: 'CoolSense',
-//   debugShowCheckedModeBanner: false,
-//   theme: themeController.themeData,
-//   home: const AuthGate(),
-// );
-// return MaterialApp(
-//   navigatorKey: navigatorKey,
-//   title: 'CoolSense',
-//   debugShowCheckedModeBanner: false,
-//   theme: themeController.themeData,
+          //           return MaterialApp(
+          //   navigatorKey: navigatorKey,
+          //   title: 'CoolSense',
+          //   debugShowCheckedModeBanner: false,
+          //   theme: themeController.themeData,
+          //   home: const AuthGate(),
+          // );
+          // return MaterialApp(
+          //   navigatorKey: navigatorKey,
+          //   title: 'CoolSense',
+          //   debugShowCheckedModeBanner: false,
+          //   theme: themeController.themeData,
 
-  
-
-//   home: const AuthGate(),
-// );
-return MaterialApp(
-  navigatorKey: navigatorKey,
-  // title: 'CoolSense',
-  debugShowCheckedModeBanner: false,
-  theme: themeController.themeData,
-  home: const AuthGate(),
-);
+          //   home: const AuthGate(),
+          // );
+          return MaterialApp(
+            navigatorKey: navigatorKey,
+            // title: 'CoolSense',
+            debugShowCheckedModeBanner: false,
+            theme: themeController.themeData,
+            home: const AuthGate(),
+          );
           // return MaterialApp(
           //   title: 'CoolSense',
           //   debugShowCheckedModeBanner: false,

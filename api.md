@@ -630,7 +630,7 @@ Create an invite code for others to join a building.
 
 ---
 
-### List Invites
+### List Active Invite
 
 #### **Endpoint:** `GET /invite`
 *Requires authentication (Bearer token). Manager only.*
@@ -641,7 +641,17 @@ List active invites for a building (passed via query).
 ##### Parameter
 `building_id` (query)
 
----
+#### Response Body
+``` json
+{
+  "invite_code": "AOKV82",
+  "expires_at": null,
+  "invite_type": "reusable",
+  "email": null,
+  "max_uses": 10,
+  "used_by": []
+}
+```
 
 ### List Members
 
@@ -1255,7 +1265,7 @@ View entries from a backend log file. log_type: app, auth, device, error, or sch
 
 ---
 
-## Devices Page
+## Devices Communication Layer
 
 *Endpoints for ESP32 device pairing and identity handshake. Not tied to a single frontend screen the way other pages are — "Initialize" is called by device firmware (no user present), "Link" is called by the app during the pairing UI flow after a user enters the OTP shown by the ESP32.*
 
@@ -1323,3 +1333,36 @@ Completes pairing: called by the app after a user reads the OTP off the ESP32 an
 
 ##### Errors
 400 Invalid or unrecognized pairing code, 400 This AC already has a linked device, 403 Not a member of this building / insufficient permissions, 404 AC not found, 422 Validation error
+
+
+## Reference Data
+
+*Endpoints for static/lookup data used to populate dropdowns and selectors elsewhere in the app.*
+
+### List Brands
+
+#### **Endpoint:** `GET /brands/`
+*Requires authentication (Bearer token). Available to both Manager and Member.*
+
+##### Usage
+List all AC brands, alphabetically by name. Used to populate the brand dropdown on the Add/Edit AC screen (Floor Management page). Not building-scoped — this is global reference data shared across all buildings.
+
+##### Request
+No parameters.
+
+##### Response — `200 OK`
+\```json
+[
+  {
+    "id": 1,
+    "brand_name": "LG"
+  },
+  {
+    "id": 2,
+    "brand_name": "Samsung"
+  }
+]
+\```
+
+##### Errors
+401 Not authenticated

@@ -14,6 +14,9 @@ import '../domain/floor.dart';
 import '../domain/floor_with_metrics.dart';
 import 'ac_devices_screen.dart';
 import 'add_floor_screen.dart';
+import '../../dashboard/data/ac_settings_api.dart';
+import '../data/brand_api.dart';
+import 'skeleton_floor_screen.dart';
 
 /// Tab body — lives inside dashboard_shell's persistent Scaffold/TopBar.
 /// Registers its own "+" action via TopBarActionsController rather than
@@ -34,6 +37,7 @@ class FloorScreen extends StatefulWidget {
 class _FloorScreenState extends State<FloorScreen> {
   late final FloorService _floorService;
   late final AcApi _acApi; // passed down to AcDevicesScreen
+  late final BrandApi _brandApi; // passed down to AcDevicesScreen
 
   List<FloorWithMetrics> _floors = [];
   bool _loading = true;
@@ -48,6 +52,7 @@ class _FloorScreenState extends State<FloorScreen> {
     final client = context.read<ApiClient>();
     _floorService = FloorService(FloorApi(client));
     _acApi = AcApi(client);
+    _brandApi = BrandApi(client);
 
     // Defer until after first frame so context.read<TopBarActionsController>
     // isn't called during build of the parent.
@@ -113,7 +118,12 @@ class _FloorScreenState extends State<FloorScreen> {
   Future<void> _openFloor(Floor floor) async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => AcDevicesScreen(floor: floor, acApi: _acApi),
+        builder: (_) => AcDevicesScreen(
+          floor: floor,
+          acApi: _acApi,
+          acSettingsApi: context.read<AcSettingsApi>(),
+          brandApi: _brandApi,
+        ),
       ),
     );
     _load(); // AC add/delete on that screen can change totals/metrics here
@@ -136,6 +146,10 @@ class _FloorScreenState extends State<FloorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const SkeletonFloorScreen();
+    }
+
     final isManager = context.watch<AuthProvider>().isManager;
 
     final totalAcs = _floors.fold<int>(0, (s, f) => s + f.metrics.totalAcs);
@@ -164,9 +178,7 @@ class _FloorScreenState extends State<FloorScreen> {
               ),
             ),
             Expanded(
-              child: _loading
-                  ? const Center(child: CircularProgressIndicator())
-                  : _error != null
+              child: _error != null
                   ? Center(child: Text(_error!))
                   : RefreshIndicator(
                       onRefresh: _load,

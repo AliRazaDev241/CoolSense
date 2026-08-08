@@ -143,8 +143,9 @@ class PrimaryBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onAccentColor =
-        Theme.of(context).elevatedButtonTheme.style?.foregroundColor?.resolve({});
+    final onAccentColor = Theme.of(
+      context,
+    ).elevatedButtonTheme.style?.foregroundColor?.resolve({});
 
     return ElevatedButton(
       onPressed: loading ? null : onPressed,
@@ -214,7 +215,9 @@ class DropdownInput extends StatelessWidget {
               value: value,
               isExpanded: true,
               items: items.entries
-                  .map((e) => DropdownMenuItem(value: e.key, child: Text(e.value)))
+                  .map(
+                    (e) => DropdownMenuItem(value: e.key, child: Text(e.value)),
+                  )
                   .toList(),
               onChanged: (v) {
                 if (v != null) onChanged(v);
@@ -231,12 +234,7 @@ class DropdownInput extends StatelessWidget {
 /// inside a Row (wrap in Expanded at the call site for the "flex-1"
 /// behavior the mockup uses).
 class OutlineBtn extends StatelessWidget {
-  const OutlineBtn({
-    super.key,
-    required this.label,
-    this.onPressed,
-    this.icon,
-  });
+  const OutlineBtn({super.key, required this.label, this.onPressed, this.icon});
 
   final String label;
   final VoidCallback? onPressed;
@@ -248,6 +246,10 @@ class OutlineBtn extends StatelessWidget {
       height: 40,
       child: OutlinedButton.icon(
         onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
         icon: icon ?? const SizedBox.shrink(),
         label: Text(
           label.toUpperCase(),

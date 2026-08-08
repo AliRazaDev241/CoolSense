@@ -4,8 +4,9 @@ class Ac {
   final String brand;
   final String model;
   final int floorId;
-  final bool? isPowerOn;      // nullable — no settings yet on a new AC
-  final double? temperature;  // nullable — same reason
+  final bool isSetupComplete;
+  final bool? isPowerOn;
+  final double? temperature;
 
   Ac({
     required this.id,
@@ -13,6 +14,7 @@ class Ac {
     required this.brand,
     required this.model,
     required this.floorId,
+    required this.isSetupComplete,
     this.isPowerOn,
     this.temperature,
   });
@@ -22,10 +24,11 @@ class Ac {
       id: json['id'] as int,
       deviceName: json['device_name'] as String,
       brand: json['brand'] as String,
-      model: json['model'] as String,
+      model: json['model'] as String? ?? '',
       floorId: json['floor_id'] as int,
-      isPowerOn: json['is_power_on'] as bool?,       // was `as bool`
-      temperature: (json['temperature'] as num?)?.toDouble(), // was `as bool`/int cast
+      isSetupComplete: json['is_setup_complete'] as bool,
+      isPowerOn: json['is_power_on'] as bool?,
+      temperature: (json['temperature'] as num?)?.toDouble(),
     );
   }
 }

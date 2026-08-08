@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:coolsense_app/features/dashboard/domain/sensor_readings.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/dashboard_service.dart';
@@ -19,6 +20,7 @@ class DashboardProvider extends ChangeNotifier {
   List<FloorWithAcs> floorsWithAcs = [];
   List<AcGroup> groups = [];
   AcSettings? settings;
+  SensorReadings? sensorReadings;
 
   final Set<int> selectedGroupIds = {};
   final Set<int> selectedAcIds = {};
@@ -75,9 +77,15 @@ class DashboardProvider extends ChangeNotifier {
     final ids = effectiveAcIds;
     if (ids.isEmpty) {
       settings = null;
+      sensorReadings = null;
       return;
     }
-    settings = await _service.fetchSettings(ids);
+    final results = await Future.wait([
+      _service.fetchSettings(ids),
+      _service.fetchSensorReadings(ids),
+    ]);
+    settings = results[0] as AcSettings;
+    sensorReadings = results[1] as SensorReadings;
   }
 
   Future<void> toggleGroup(int groupId) async {
@@ -87,6 +95,19 @@ class DashboardProvider extends ChangeNotifier {
 
   Future<void> toggleAc(int acId) async {
     if (!selectedAcIds.add(acId)) selectedAcIds.remove(acId);
+    await _onSelectionChanged();
+  }
+
+  /// Replaces the current selection with exactly one AC — used when
+  /// jumping to the dashboard from a specific AC's "Remote" button
+  /// (AcDevicesScreen). Single _onSelectionChanged call, unlike
+  /// clearSelection() + toggleAc() which would trigger two settings
+  /// fetches.
+  Future<void> selectOnlyAc(int acId) async {
+    selectedGroupIds.clear();
+    selectedAcIds
+      ..clear()
+      ..add(acId);
     await _onSelectionChanged();
   }
 

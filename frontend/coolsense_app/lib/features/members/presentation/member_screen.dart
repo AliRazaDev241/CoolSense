@@ -7,6 +7,25 @@ import '../../auth/domain/auth_provider.dart';
 import '../../../shared/ui/primitives.dart';
 import '../data/member_api.dart';
 import '../domain/member.dart';
+import 'skeleton_member_screen.dart';
+
+const _monthNames = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+String _formatDate(DateTime d) =>
+    '${d.day} ${_monthNames[d.month - 1]} ${d.year}';
 
 class MembersScreen extends StatefulWidget {
   const MembersScreen({super.key});
@@ -20,9 +39,14 @@ class _MembersScreenState extends State<MembersScreen> {
   final TextEditingController _searchController = TextEditingController();
 
   MembersResponse? _data;
+  ActiveInvite? _activeInvite;
   bool _loading = true;
   String? _error;
 
+  // Controls visibility of the invite FORM. When there's no active
+  // invite this drives the collapsible "Invite Member" panel; when
+  // there IS one, it drives the form revealed by "Generate New Invite
+  // Code" below the active-invite card.
   bool _inviteOpen = false;
   InviteType _inviteType = InviteType.singleUse;
   final TextEditingController _emailController = TextEditingController();
@@ -33,8 +57,7 @@ class _MembersScreenState extends State<MembersScreen> {
   static const _minUses = 1;
   static const _maxUsesLimit = 100;
 
-  int get _buildingId =>
-      context.read<AuthProvider>().activeBuildingId!;
+  int get _buildingId => context.read<AuthProvider>().activeBuildingId!;
 
   @override
   void initState() {
@@ -56,11 +79,17 @@ class _MembersScreenState extends State<MembersScreen> {
       _loading = true;
       _error = null;
     });
+    final isManager = context.read<AuthProvider>().isManager;
     try {
-      final res = await _memberApi.listMembers(_buildingId);
+      final membersFuture = _memberApi.listMembers(_buildingId);
+      final inviteFuture = isManager
+          ? _memberApi.getActiveInvite(_buildingId)
+          : Future.value(null);
+      final results = await Future.wait([membersFuture, inviteFuture]);
       if (!mounted) return;
       setState(() {
-        _data = res;
+        _data = results[0] as MembersResponse;
+        _activeInvite = results[1] as ActiveInvite?;
         _loading = false;
       });
     } on ApiException catch (e) {
@@ -69,6 +98,16 @@ class _MembersScreenState extends State<MembersScreen> {
         _error = e.message;
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _refreshActiveInvite() async {
+    try {
+      final invite = await _memberApi.getActiveInvite(_buildingId);
+      if (!mounted) return;
+      setState(() => _activeInvite = invite);
+    } on ApiException catch (_) {
+      // Keep prior state; the generate action already reported success.
     }
   }
 
@@ -135,14 +174,16 @@ class _MembersScreenState extends State<MembersScreen> {
   Future<void> _generateInvite() async {
     if (_inviteType == InviteType.singleUse &&
         _emailController.text.trim().isEmpty) {
-      _showSnack('Enter an email address for a single-use invite.',
-          isError: true);
+      _showSnack(
+        'Enter an email address for a single-use invite.',
+        isError: true,
+      );
       return;
     }
 
     setState(() => _creatingInvite = true);
     try {
-      final result = await _memberApi.createInvite(
+      await _memberApi.createInvite(
         buildingId: _buildingId,
         inviteType: _inviteType,
         email: _inviteType == InviteType.singleUse
@@ -158,57 +199,13 @@ class _MembersScreenState extends State<MembersScreen> {
         _expiresAt = null;
         _maxUses = 10;
       });
-      _showInviteCodeDialog(result);
+      await _refreshActiveInvite();
+      _showSnack('Invite code generated.');
     } on ApiException catch (e) {
       _showSnack(e.message, isError: true);
     } finally {
       if (mounted) setState(() => _creatingInvite = false);
     }
-  }
-
-  void _showInviteCodeDialog(InviteResult result) {
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Invite Created'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Share this code with the person you\'re inviting:'),
-            const SizedBox(height: 12),
-            SelectableText(
-              result.inviteCode,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 2,
-              ),
-            ),
-            if (result.expiresAt != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Expires: ${_formatDate(result.expiresAt!)}',
-                style: TextStyle(color: Theme.of(dialogContext).colorScheme.outline),
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Clipboard.setData(ClipboardData(text: result.inviteCode));
-              _showSnack('Invite code copied.');
-            },
-            child: const Text('Copy'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Done'),
-          ),
-        ],
-      ),
-    );
   }
 
   void _showSnack(String message, {bool isError = false}) {
@@ -220,19 +217,12 @@ class _MembersScreenState extends State<MembersScreen> {
     );
   }
 
-  static const _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
-  String _formatDate(DateTime d) => '${d.day} ${_monthNames[d.month - 1]} ${d.year}';
-
   @override
   Widget build(BuildContext context) {
     final isManager = context.watch<AuthProvider>().isManager;
 
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonMembersScreen();
     }
     if (_error != null) {
       return Center(
@@ -257,21 +247,48 @@ class _MembersScreenState extends State<MembersScreen> {
           _SearchField(controller: _searchController),
           const SizedBox(height: 16),
           if (isManager) ...[
-            _InvitePanel(
-              open: _inviteOpen,
-              onToggle: () => setState(() => _inviteOpen = !_inviteOpen),
-              inviteType: _inviteType,
-              onInviteTypeChanged: (t) => setState(() => _inviteType = t),
-              emailController: _emailController,
-              maxUses: _maxUses,
-              onMaxUsesChanged: (v) => setState(
-                () => _maxUses = v.clamp(_minUses, _maxUsesLimit),
+            if (_activeInvite != null) ...[
+              _ActiveInviteCard(invite: _activeInvite!),
+              const SizedBox(height: 12),
+              if (!_inviteOpen)
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => setState(() => _inviteOpen = true),
+                    icon: const Icon(Icons.refresh, size: 18),
+                    label: const Text('Generate New Invite Code'),
+                  ),
+                )
+              else
+                _InviteFormCard(
+                  inviteType: _inviteType,
+                  onInviteTypeChanged: (t) => setState(() => _inviteType = t),
+                  emailController: _emailController,
+                  maxUses: _maxUses,
+                  onMaxUsesChanged: (v) => setState(
+                    () => _maxUses = v.clamp(_minUses, _maxUsesLimit),
+                  ),
+                  expiresAt: _expiresAt,
+                  onPickExpiry: _pickExpiryDate,
+                  onGenerate: _generateInvite,
+                  onCancel: () => setState(() => _inviteOpen = false),
+                  generating: _creatingInvite,
+                ),
+            ] else
+              _InvitePanel(
+                open: _inviteOpen,
+                onToggle: () => setState(() => _inviteOpen = !_inviteOpen),
+                inviteType: _inviteType,
+                onInviteTypeChanged: (t) => setState(() => _inviteType = t),
+                emailController: _emailController,
+                maxUses: _maxUses,
+                onMaxUsesChanged: (v) =>
+                    setState(() => _maxUses = v.clamp(_minUses, _maxUsesLimit)),
+                expiresAt: _expiresAt,
+                onPickExpiry: _pickExpiryDate,
+                onGenerate: _generateInvite,
+                generating: _creatingInvite,
               ),
-              expiresAt: _expiresAt,
-              onPickExpiry: _pickExpiryDate,
-              onGenerate: _generateInvite,
-              generating: _creatingInvite,
-            ),
             const SizedBox(height: 16),
           ],
           _SectionLabel('Manager'),
@@ -383,7 +400,10 @@ class _MemberListCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Text(
                 emptyLabel,
-                style: TextStyle(fontSize: 12, color: theme.colorScheme.outline),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.outline,
+                ),
               ),
             )
           : Column(
@@ -441,6 +461,10 @@ class _MemberRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 minimumSize: const Size(32, 32),
+                tapTargetSize: MaterialTapTargetSize
+                    .shrinkWrap, // <-- removes the invisible 48x48 hit-area padding that was inflating row height
+                padding: EdgeInsets
+                    .zero, // <-- also removes IconButton's default internal padding, so the button hugs the 32x32 box tightly
               ),
             ),
         ],
@@ -449,6 +473,102 @@ class _MemberRow extends StatelessWidget {
   }
 }
 
+/// Persistent card shown when a building already has an active invite.
+class _ActiveInviteCard extends StatelessWidget {
+  const _ActiveInviteCard({required this.invite});
+  final ActiveInvite invite;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final usesLabel = invite.inviteType == InviteType.singleUse
+        ? (invite.usedCount > 0 ? 'Used' : (invite.email ?? 'Not yet used'))
+        : invite.maxUses != null
+        ? '${invite.usedCount} / ${invite.maxUses} used'
+        : '${invite.usedCount} used';
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.dividerColor),
+        borderRadius: BorderRadius.circular(12),
+        color: theme.colorScheme.surface,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'ACTIVE INVITE',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+              letterSpacing: 1.5,
+              color: theme.colorScheme.outline,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: SelectableText(
+                  invite.inviteCode,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 2,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.copy, size: 18),
+                color: theme.colorScheme.outline,
+                onPressed: () {
+                  Clipboard.setData(ClipboardData(text: invite.inviteCode));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Invite code copied.')),
+                  );
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 12,
+            runSpacing: 4,
+            children: [
+              Text(
+                invite.inviteType.label,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+              Text(
+                usesLabel,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+              Text(
+                invite.expiresAt != null
+                    ? 'Expires ${_formatDate(invite.expiresAt!)}'
+                    : 'No expiry',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: theme.colorScheme.outline,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Collapsible panel shown when there's no active invite yet — unchanged
+/// from before, just delegates its inner fields to `_InviteFormFields`.
 class _InvitePanel extends StatelessWidget {
   const _InvitePanel({
     required this.open,
@@ -476,11 +596,6 @@ class _InvitePanel extends StatelessWidget {
   final VoidCallback onGenerate;
   final bool generating;
 
-  static const _monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -502,14 +617,20 @@ class _InvitePanel extends StatelessWidget {
                   const Expanded(
                     child: Text(
                       'Invite Member',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                   AnimatedRotation(
                     turns: open ? 0.5 : 0,
                     duration: const Duration(milliseconds: 150),
-                    child: Icon(Icons.keyboard_arrow_down,
-                        size: 20, color: theme.colorScheme.outline),
+                    child: Icon(
+                      Icons.keyboard_arrow_down,
+                      size: 20,
+                      color: theme.colorScheme.outline,
+                    ),
                   ),
                 ],
               ),
@@ -521,47 +642,158 @@ class _InvitePanel extends StatelessWidget {
                 border: Border(top: BorderSide(color: theme.dividerColor)),
               ),
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DropdownInput(
-                    label: 'Invite Type',
-                    value: inviteType.apiValue,
-                    items: const {
-                      'single_use': 'Single Use',
-                      'reusable': 'Reusable',
-                    },
-                    onChanged: (v) => onInviteTypeChanged(
-                      v == 'single_use' ? InviteType.singleUse : InviteType.reusable,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  if (inviteType == InviteType.singleUse)
-                    WireInput(
-                      label: 'Email Address',
-                      controller: emailController,
-                      keyboardType: TextInputType.emailAddress,
-                    )
-                  else ...[
-                    _MaxUsesStepper(value: maxUses, onChanged: onMaxUsesChanged),
-                    const SizedBox(height: 16),
-                    _ExpiryPicker(
-                      expiresAt: expiresAt,
-                      onTap: onPickExpiry,
-                      label: (d) => '${d.day} ${_monthNames[d.month - 1]} ${d.year}',
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  PrimaryBtn(
-                    label: 'Generate Invite Code',
-                    loading: generating,
-                    onPressed: onGenerate,
-                  ),
-                ],
+              child: _InviteFormFields(
+                inviteType: inviteType,
+                onInviteTypeChanged: onInviteTypeChanged,
+                emailController: emailController,
+                maxUses: maxUses,
+                onMaxUsesChanged: onMaxUsesChanged,
+                expiresAt: expiresAt,
+                onPickExpiry: onPickExpiry,
+                onGenerate: onGenerate,
+                generating: generating,
               ),
             ),
         ],
       ),
+    );
+  }
+}
+
+/// Standalone card version of the form, used when the manager taps
+/// "Generate New Invite Code" while an active invite already exists.
+/// Same fields as `_InvitePanel`'s body, plus a Cancel action.
+class _InviteFormCard extends StatelessWidget {
+  const _InviteFormCard({
+    required this.inviteType,
+    required this.onInviteTypeChanged,
+    required this.emailController,
+    required this.maxUses,
+    required this.onMaxUsesChanged,
+    required this.expiresAt,
+    required this.onPickExpiry,
+    required this.onGenerate,
+    required this.onCancel,
+    required this.generating,
+  });
+
+  final InviteType inviteType;
+  final ValueChanged<InviteType> onInviteTypeChanged;
+  final TextEditingController emailController;
+  final int maxUses;
+  final ValueChanged<int> onMaxUsesChanged;
+  final DateTime? expiresAt;
+  final VoidCallback onPickExpiry;
+  final VoidCallback onGenerate;
+  final VoidCallback onCancel;
+  final bool generating;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: theme.dividerColor),
+        borderRadius: BorderRadius.circular(12),
+        color: theme.colorScheme.surface,
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Generate New Invite Code',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.close, size: 18),
+                color: theme.colorScheme.outline,
+                onPressed: generating ? null : onCancel,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _InviteFormFields(
+            inviteType: inviteType,
+            onInviteTypeChanged: onInviteTypeChanged,
+            emailController: emailController,
+            maxUses: maxUses,
+            onMaxUsesChanged: onMaxUsesChanged,
+            expiresAt: expiresAt,
+            onPickExpiry: onPickExpiry,
+            onGenerate: onGenerate,
+            generating: generating,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The actual input fields shared by both invite-entry contexts above.
+class _InviteFormFields extends StatelessWidget {
+  const _InviteFormFields({
+    required this.inviteType,
+    required this.onInviteTypeChanged,
+    required this.emailController,
+    required this.maxUses,
+    required this.onMaxUsesChanged,
+    required this.expiresAt,
+    required this.onPickExpiry,
+    required this.onGenerate,
+    required this.generating,
+  });
+
+  final InviteType inviteType;
+  final ValueChanged<InviteType> onInviteTypeChanged;
+  final TextEditingController emailController;
+  final int maxUses;
+  final ValueChanged<int> onMaxUsesChanged;
+  final DateTime? expiresAt;
+  final VoidCallback onPickExpiry;
+  final VoidCallback onGenerate;
+  final bool generating;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DropdownInput(
+          label: 'Invite Type',
+          value: inviteType.apiValue,
+          items: const {'single_use': 'Single Use', 'reusable': 'Reusable'},
+          onChanged: (v) => onInviteTypeChanged(
+            v == 'single_use' ? InviteType.singleUse : InviteType.reusable,
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (inviteType == InviteType.singleUse)
+          WireInput(
+            label: 'Email Address',
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
+          )
+        else ...[
+          _MaxUsesStepper(value: maxUses, onChanged: onMaxUsesChanged),
+          const SizedBox(height: 16),
+          _ExpiryPicker(
+            expiresAt: expiresAt,
+            onTap: onPickExpiry,
+            label: _formatDate,
+          ),
+        ],
+        const SizedBox(height: 16),
+        PrimaryBtn(
+          label: 'Generate Invite Code',
+          loading: generating,
+          onPressed: onGenerate,
+        ),
+      ],
     );
   }
 }
@@ -595,16 +827,25 @@ class _MaxUsesStepper extends StatelessWidget {
           ),
           child: Row(
             children: [
-              _StepperButton(icon: Icons.remove, onTap: () => onChanged(value - 1)),
+              _StepperButton(
+                icon: Icons.remove,
+                onTap: () => onChanged(value - 1),
+              ),
               Expanded(
                 child: Center(
                   child: Text(
                     '$value',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ),
-              _StepperButton(icon: Icons.add, onTap: () => onChanged(value + 1)),
+              _StepperButton(
+                icon: Icons.add,
+                onTap: () => onChanged(value + 1),
+              ),
             ],
           ),
         ),
@@ -627,11 +868,7 @@ class _StepperButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: SizedBox(
-        width: 48,
-        height: 48,
-        child: Icon(icon, size: 18),
-      ),
+      child: SizedBox(width: 48, height: 48, child: Icon(icon, size: 18)),
     );
   }
 }
@@ -676,7 +913,9 @@ class _ExpiryPicker extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    expiresAt != null ? label(expiresAt!) : 'No expiry (optional)',
+                    expiresAt != null
+                        ? label(expiresAt!)
+                        : 'No expiry (optional)',
                     style: TextStyle(
                       fontSize: 14,
                       color: expiresAt != null
@@ -685,7 +924,11 @@ class _ExpiryPicker extends StatelessWidget {
                     ),
                   ),
                 ),
-                Icon(Icons.calendar_today, size: 16, color: theme.colorScheme.outline),
+                Icon(
+                  Icons.calendar_today,
+                  size: 16,
+                  color: theme.colorScheme.outline,
+                ),
               ],
             ),
           ),

@@ -9,6 +9,7 @@ import 'widgets/control_cards.dart';
 import 'widgets/filter_section.dart';
 import 'widgets/delete_group_modal.dart';
 import 'widgets/mode_fan_sheet.dart';
+import 'skeleton_dashboard_screen.dart';
 
 /// generated from the .tsx mockups.
 class DashboardScreen extends StatefulWidget {
@@ -69,7 +70,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Consumer<DashboardProvider>(
       builder: (context, dash, _) {
         if (dash.isLoading && dash.floorsWithAcs.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
+          return const SkeletonDashboardScreen();
         }
 
         final displaySettings = dash.settings ?? _placeholderSettings;
@@ -98,6 +99,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     enabled: true,
                     onTempChanged: dash.setTemperature,
                     onTogglePower: dash.togglePower,
+                    roomTemperature:
+                        dash.sensorReadings?.surroundingTemperature,
+                    roomHumidity: dash.sensorReadings?.roomHumidity,
                   ),
                   ControlCards(
                     settings: displaySettings,
@@ -128,6 +132,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     onAddGroup: (isManager && hasAcs)
                         ? widget.onAddGroup
                         : null,
+                    selectedCount: dash.effectiveAcIds.length,
                   ),
                 ],
               ),

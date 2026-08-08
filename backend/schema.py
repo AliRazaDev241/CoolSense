@@ -199,6 +199,7 @@ class ACListResponse(BaseModel):
     floor_id: int
     is_power_on: Optional[bool] = None
     temperature: Optional[float] = None
+    is_setup_complete: bool
     model_config = ConfigDict(from_attributes=True)
 
 class ACUpdate(BaseModel):
@@ -581,6 +582,35 @@ class SensorReadingIngestResponse(BaseModel):
     ac_id: int
     timestamp: datetime
 
+class BrandResponse(BaseModel):
+    """Minimal brand info for dropdown population"""
+
+    id: int
+    brand_name: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class NotificationPreferencesResponse(BaseModel):
+    preferences: dict[str, bool]
+
+
+class NotificationPreferencesUpdate(BaseModel):
+    preferences: dict[str, bool]
+
+class NotificationResponse(BaseModel):
+    id: int
+    type: str
+    title: str
+    message: str
+    is_read: bool
+    created_at: datetime
+    class Config:
+        from_attributes = True
+
+class NotificationListResponse(BaseModel):
+    notifications: list[NotificationResponse]
+    unread_count: int
 #newly added for password reset
 
 class ForgotPasswordRequest(BaseModel):

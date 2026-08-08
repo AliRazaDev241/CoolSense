@@ -32,6 +32,7 @@ class FilterSection extends StatelessWidget {
     required this.onSelectAllInFloor,
     required this.onClearAll,
     required this.onAddGroup,
+    required this.selectedCount,
   });
 
   final List<AcGroup> groups;
@@ -40,6 +41,7 @@ class FilterSection extends StatelessWidget {
   final ValueChanged<int>? onDeleteGroup; // null = hide delete icon (Member)
   final bool groupsOpen;
   final ValueChanged<bool> onGroupsOpenChanged;
+  final int selectedCount;
 
   final List<FloorWithAcs> floorsWithAcs;
   final Set<int> expandedFloorIds;
@@ -74,11 +76,26 @@ class FilterSection extends StatelessWidget {
                   letterSpacing: 1.5,
                 ),
               ),
-              if (_hasSelection)
-                TextButton(
-                  onPressed: onClearAll,
-                  child: const Text('Clear All'),
-                ),
+              Row(
+                children: [
+                  if (selectedCount > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: Text(
+                        '$selectedCount ${selectedCount == 1 ? 'AC' : 'ACs'} Selected',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
+                      ),
+                    ),
+                  if (_hasSelection)
+                    TextButton(
+                      onPressed: onClearAll,
+                      child: const Text('Clear All'),
+                    ),
+                ],
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -270,18 +287,21 @@ class _FloorTile extends StatelessWidget {
         if (expanded) ...[
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 4),
-            child: Row(
-              children: [
-                AppCheckbox(
-                  checked: allSelected,
-                  onToggle: () => onSelectAllInFloor(acIds),
-                ),
-                const SizedBox(width: 10),
-                const Text(
-                  'Select All ACs',
-                  style: TextStyle(fontWeight: FontWeight.w500),
-                ),
-              ],
+            child: InkWell(
+              onTap: () => onSelectAllInFloor(acIds),
+              child: Row(
+                children: [
+                  AppCheckbox(
+                    checked: allSelected,
+                    onToggle: () => onSelectAllInFloor(acIds),
+                  ),
+                  const SizedBox(width: 10),
+                  const Text(
+                    'Select All ACs',
+                    style: TextStyle(fontWeight: FontWeight.w500),
+                  ),
+                ],
+              ),
             ),
           ),
           for (final ac in acs)
