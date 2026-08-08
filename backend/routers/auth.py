@@ -1,6 +1,10 @@
 """API endpoints for authentication (register/login/me)"""
 
+# from fastapi import APIRouter, Depends, HTTPException
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import HTMLResponse
+
+
 from sqlalchemy.orm import Session
 from core.db import get_db
 # from core.auth import create_access_token, get_current_user
@@ -129,7 +133,15 @@ async def forgot_password(
     # Frontend reset URL
     # reset_link = f"smarac://reset-password?token={token}"
     # reset_link = f"https://google.com"
-    reset_link = f"https://coolsense.app/reset-password?token={token}"
+    # reset_link = f"https://coolsense.app/reset-password?token={token}"
+    # OLD
+    # reset_link = f"https://coolsense.app/reset-password?token={token}"
+
+# NEW
+    # reset_link = f"coolsense://reset-password?token={token}"
+    # reset_link = f"https://antarctic-debatable-outboard.ngrok-free.dev/auth/reset-redirect?token={token}"
+
+    reset_link = f"https://ethically-equator-stylishly.ngrok-free.dev/auth/reset-redirect?token={token}"
     
 
     # Send email
@@ -196,3 +208,19 @@ async def reset_password(
     return {
         "message": "Password updated successfully"
     }
+
+
+@router.get("/reset-redirect")
+async def reset_redirect(token: str):
+    deep_link = f"coolsense://reset-password?token={token}"
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+      <head><meta http-equiv="refresh" content="0;url={deep_link}"></head>
+      <body style="font-family: sans-serif; text-align: center; padding-top: 50px;">
+        <p>Opening CoolSense...</p>
+        <p>If nothing happens, <a href="{deep_link}">tap here</a>.</p>
+      </body>
+    </html>
+    """
+    return HTMLResponse(content=html)

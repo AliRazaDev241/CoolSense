@@ -9,7 +9,7 @@ class ApiConstants {
   // const String baseUrl = "http://192.168.100.34:8000";
 
 
-  static const String baseUrl = "http://10.57.186.62:8000";
+  static const String baseUrl = "http://192.168.100.34:8000";
   // static const String baseUrl = 'https://your-deployed-api.example.com';
     // static const String baseUrl = 'http://localhost:8000';
     // static const String baseUrl = 'http://localhost:8000';
