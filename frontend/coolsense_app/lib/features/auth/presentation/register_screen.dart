@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../domain/auth_provider.dart';
 import '../../../core/constants/constants.dart';
 import '../../../shared/ui/primitives.dart';
-import '../../../shared/ui/loading_lottie.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -66,16 +65,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final auth = context.watch<AuthProvider>();
     final error = _localError ?? auth.errorMessage;
 
-    // Same reasoning as LoginScreen: swap the whole body while
-    // AuthProvider.register()'s network call is in flight. On success,
-    // status flips to authenticated and this screen gets popped in
-    // _handleRegister above before AuthGate's own splash gap kicks in for
-    // resolveSession — so this only needs to cover the register call
-    // itself.
-    if (auth.isLoading) {
-      return const Scaffold(body: LoadingLottie());
-    }
-
+    // No full-screen loader here — see LoginScreen for why. AuthGate owns
+    // every full-screen transition; this screen only covers the register
+    // call itself via the inline button spinner. By the time _handleRegister
+    // pops this screen, register()'s awaited resolveSession() has already
+    // finished, so AuthGate is already rendering the correct destination
+    // underneath (onboarding for a fresh user, dashboard/splash otherwise).
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -149,7 +144,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: AppSpacing.lg),
                     PrimaryBtn(
                       label: 'Create Account',
-                      loading: false, // full-screen loader above handles it now
+                      loading: auth.isLoading,
                       onPressed: _handleRegister,
                     ),
                     const SizedBox(height: AppSpacing.lg),

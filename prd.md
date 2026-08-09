@@ -30,10 +30,11 @@ The platform categorizes users into internal (building-specific) and global role
   - Apply bulk updates to multiple ACs simultaneously.
 - **Sensor Readings**: Users can view real-time data including surrounding/outside temperature, room humidity, power usage, current consumption, and voltage for individual or groups of ACs.
 
-### 3. Floor Management
+### 3. Floor Management & Device Provisioning
 - **View Floors**: Any member can list floors and view metrics (total, active, idle ACs, and average temperature).
 - **Edit Floors**: Managers can create new floors and delete existing ones.
-- **AC Registration**: Managers and technicians can register new ACs, update details (device name, brand, model), and remove ACs from a floor.
+- **AC Registration**: Managers and technicians can register new ACs, update details (device name, brand, model), and remove ACs from a floor. While the API accepts `brand` as a string, it must map to an existing brand in the fixed `brands` lookup table (Foreign Key constraint in the database). Unknown brands will be rejected.
+- **Device Provisioning Flow**: The platform supports an ESP32 hardware device provisioning flow. Devices start as `unclaimed` and initialize using a `secret_key` and optional `invite_code`. They are later claimed and linked to a logical `ac_id` via a device linking request. Once linked, the devices emit sensor readings that also double as a continuous device heartbeat.
 
 ### 4. Members & Invites
 - **Invites**: Managers can generate single-use or reusable invite codes (with expiration dates and use limits) to bring new members into their building.
@@ -47,7 +48,7 @@ The platform categorizes users into internal (building-specific) and global role
 ### 6. Analytics and Statistics
 - **Building Stats (Manager Only)**: 
   - Summary of total power usage and active AC count.
-  - Trend filters based on data availability (1D, 7D, 30D).
+  - Trend filters based on data availability (1D, 7D, 30D). A filter is only made available in the UI if there is at least one sensor reading recorded within that specific time window for the building's ACs.
   - Historical power trends, usage distribution across floors, and hourly usage intensity.
   - Active device monitoring and health status checks.
 - **System Analytics (Admin Only)**:

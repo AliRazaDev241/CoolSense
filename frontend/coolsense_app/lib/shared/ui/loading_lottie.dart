@@ -12,12 +12,11 @@ import 'package:lottie/lottie.dart';
 ///   - The join-building dialog while join + completeOnboarding are in
 ///     flight
 ///
-/// The asset (assets/ac_icon_light_mode.lottie) is multicolored, not
-/// monochrome, and there's only one export right now — so the SAME asset
-/// is used for both light and dark theme. No ColorFiltered/recolor logic
-/// here. If/when separate themed exports exist, swap the asset path based
-/// on `Theme.of(context).brightness` (or ThemeController.isDark) inside
-/// build() below.
+/// The asset (assets/ac_icon_light_mode.lottie) is now monotone (dark),
+/// so a single export covers both themes — no need for a second themed
+/// export. Instead it's recolored live via ColorFiltered(srcIn), which
+/// retints every opaque pixel while preserving the shape's alpha, so it
+/// reads dark-on-light in light mode and light-on-dark in dark mode.
 ///
 /// The file is a dotLottie (.lottie) archive — a zip containing the real
 /// animation JSON, not raw Lottie JSON — so it needs a custom decoder to
@@ -52,12 +51,20 @@ class LoadingLottie extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // onSurface is the theme's standard "icon/text on background" color —
+    // it already resolves to something dark in light mode and something
+    // light in dark mode, so this needs no manual per-theme color values.
+    final tint = Theme.of(context).colorScheme.onSurface;
+
     return Center(
-      child: Lottie.asset(
-        _assetPath,
-        width: size,
-        height: size,
-        decoder: _dotLottieDecoder,
+      child: ColorFiltered(
+        colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
+        child: Lottie.asset(
+          _assetPath,
+          width: size,
+          height: size,
+          decoder: _dotLottieDecoder,
+        ),
       ),
     );
   }

@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../domain/auth_provider.dart';
 import '../../../core/constants/constants.dart';
 import '../../../shared/ui/primitives.dart';
-import '../../../shared/ui/loading_lottie.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
 
@@ -50,19 +49,17 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.watch<AuthProvider>();
     final error = _localError ?? auth.errorMessage;
 
-    // While AuthProvider.login() is in flight (network call itself — see
-    // AuthProvider._runAuthCall), swap the whole body for the Lottie
-    // loader instead of a per-button spinner. Once the call succeeds,
-    // status flips to authenticated and AuthGate removes LoginScreen from
-    // the tree entirely (swapping to its own _SplashScreen for the
-    // resolveSession gap), so this only ever needs to cover the login
-    // call itself.
-    if (auth.isLoading) {
-      return const Scaffold(body: LoadingLottie());
-    }
-
     // No CoolSenseTopBar / inline header here on purpose — login/register
     // are pre-auth, so no bar should show until after login or onboarding.
+    //
+    // No full-screen loader here: AuthGate owns every full-screen loading
+    // transition (splash on launch, splash on the resolveSession gap
+    // right before a dashboard redirect). This screen only needs to cover
+    // the login network call itself, via the inline button spinner below
+    // — showing a full-screen loader here would fire before AuthGate even
+    // knows whether this login is headed to onboarding or the dashboard,
+    // which is exactly the flash we don't want in front of
+    // BuildingSelectionScreen.
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -116,7 +113,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                     PrimaryBtn(
                       label: 'Login',
-                      loading: false, // full-screen loader above handles it now
+                      loading: auth.isLoading,
                       onPressed: _handleLogin,
                     ),
                     const SizedBox(height: AppSpacing.md),
