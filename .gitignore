@@ -618,3 +618,6 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/windows,vs,python,flutter.env
+backend/secrets/firebase-service-account.json
+# Firebase private credentials
+backend/secrets/

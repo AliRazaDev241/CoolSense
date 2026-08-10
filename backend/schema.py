@@ -620,3 +620,8 @@ class ForgotPasswordRequest(BaseModel):
 class ResetPasswordRequest(BaseModel):
     token: str
     new_password: str = Field(min_length=8, max_length=100)
+
+
+class GoogleAuthRequest(BaseModel):
+    """Validates input when a client submits a Firebase ID token after Google sign-in"""
+    id_token: str = Field(min_length=1)

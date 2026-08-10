@@ -1,6 +1,9 @@
 """Auth services - user lookup, registration, login"""
 from typing import Optional
 from sqlalchemy.orm import Session
+#new added
+import re
+import secrets
 
 from core.auth import get_password_hash, verify_password
 from core.logger import get_logger
@@ -108,3 +111,56 @@ def resolve_user_context(user: User, db: Session) -> dict:
         "role_name": role.role_name if role else None,
         "building_id": member.building_id,
     }
+
+
+
+
+def _generate_unique_username(base: str, db: Session) -> str:
+    """Derive a username from an email local-part or display name, ensuring uniqueness."""
+    base = re.sub(r"[^a-zA-Z0-9_]", "", base)[:40] or "user"
+    candidate = base
+    suffix = 0
+    while get_user_by_username(candidate, db):
+        suffix += 1
+        candidate = f"{base}{suffix}"
+    return candidate
+
+
+def authenticate_or_create_google_user(decoded_token: dict, db: Session) -> User:
+    """
+    Resolve a Firebase-verified Google identity to a CoolSense User.
+    Uses email as the join key (User.email is already unique — no schema change needed).
+
+    - Existing account with this email + Firebase confirms email_verified
+      -> return that user, log in as-is.
+    - No existing account -> create one with a random, never-shared password hash.
+      onboarding_completed stays False. No Member/Building/Role touched here.
+    """
+    email = decoded_token.get("email")
+    email_verified = decoded_token.get("email_verified", False)
+    display_name = decoded_token.get("name")
+
+    if not email:
+        raise ValueError("Google account has no email")
+
+    existing = get_user_by_email(email, db)
+    if existing:
+        if not email_verified:
+            raise PermissionError("Google email is not verified; cannot sign in to existing account")
+        return existing
+
+    base_username = display_name.replace(" ", "").lower() if display_name else email.split("@")[0]
+    username = _generate_unique_username(base_username, db)
+    unusable_password = secrets.token_urlsafe(32)
+
+    new_user = User(
+        username=username,
+        email=email,
+        password_hash=get_password_hash(unusable_password),
+        onboarding_completed=False,
+    )
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    logger.info(f"Google user created: {new_user.email} (ID: {new_user.id})")
+    return new_user

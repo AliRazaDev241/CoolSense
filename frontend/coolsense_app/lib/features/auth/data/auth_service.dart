@@ -94,7 +94,19 @@ class AuthService {
 
     return AuthResult.fromJson(json);
   }
+  //new mwthod for google sign in 
+Future<AuthResult> googleSignIn({
+    required String idToken,
+  }) async {
+    final json = await _client.post(
+      '/auth/google',
+      data: {
+        'id_token': idToken,
+      },
+    );
 
+    return AuthResult.fromJson(json);
+  }
 
   Future<MeResponse> getMe() async {
     final json = await _client.get('/auth/me');
