@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "803105690486",
+    "project_id": "coolsenseapp-adfdd",
+    "storage_bucket": "coolsenseapp-adfdd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:803105690486:android:b1b08d88f4cc08b1622057",
+        "android_client_info": {
+          "package_name": "com.example.coolsense_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "803105690486-d7f1j43l1r5uhslno1e4r9cbmnhd6ahn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD92-F2Ed0bYiqgxRmKSxSaFR4rEdFjOLc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "803105690486-d7f1j43l1r5uhslno1e4r9cbmnhd6ahn.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

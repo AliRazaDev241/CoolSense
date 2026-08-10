@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>CoolSense Google Sign-In Test</title>
+
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+  <h2>CoolSense Google Sign-In Test</h2>
+
+  <button onclick="signIn()">Sign in with Google</button>
+
+  <pre id="out"></pre>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB9S6RapScoV4RFe0chtygdTLyQjN6Q8Ks",
+      authDomain: "coolsenseapp-adfdd.firebaseapp.com",
+      projectId: "coolsenseapp-adfdd"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    function signIn() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+
+      firebase.auth().signInWithPopup(provider)
+        .then(async (result) => {
+          const idToken = await result.user.getIdToken();
+
+          document.getElementById("out").textContent = idToken;
+
+          console.log("Firebase ID token:", idToken);
+        })
+        .catch((error) => {
+          console.error(error);
+          document.getElementById("out").textContent =
+            "ERROR: " + error.message;
+        });
+    }
+  </script>
+</body>
+</html>

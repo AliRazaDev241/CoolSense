@@ -91,6 +91,10 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> login({required String email, required String password}) =>
       _runAuthCall(() => _authService.login(email: email, password: password));
 
+  
+  Future<bool> googleSignIn(String idToken) =>
+      _runAuthCall(() => _authService.googleSignIn(idToken: idToken));
+
   // Future<bool> register({
   //   required String username,
   //   required String email,
