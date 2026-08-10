@@ -125,18 +125,23 @@ def _notify_building_of_ac_change(
             )
             .all()
         )
+        print(f"AC_NOTIFY: building_id={building_id}, found {len(members)} other member(s)")
         if not members:
             return
 
         message = f"{actor.username} {_build_change_message(updated_rows, changes, db)}."
+        print(f"AC_NOTIFY: message = {message}")
 
         for member in members:
             recipient = db.query(User).filter(User.id == member.user_id).first()
             if not recipient:
+                print(f"AC_NOTIFY: no User found for member.user_id={member.user_id}")
                 continue
 
             preferences = notifications_service.get_preferences(recipient, db)
+            print(f"AC_NOTIFY: recipient={recipient.id} preferences={preferences}")
             if not preferences.get("ac_control_alerts", True):
+                print(f"AC_NOTIFY: recipient={recipient.id} has ac_control_alerts OFF, skipping")
                 continue
 
             notifications_service.create_notification(
@@ -146,8 +151,11 @@ def _notify_building_of_ac_change(
                 message=message,
                 db=db,
             )
-    except Exception:
-        pass
+            print(f"AC_NOTIFY: created notification for recipient={recipient.id}")
+    except Exception as e:
+        import traceback
+        print(f"AC_NOTIFY: EXCEPTION: {e}")
+        traceback.print_exc()
 
 
 def upsert_ac_settings_bulk(
@@ -190,6 +198,7 @@ def upsert_ac_settings_bulk(
     # Notification is best-effort and only runs after the real update has
     # already committed successfully.
     building_id = _get_building_id_for_acs(update_data.ac_ids, db)
+    print(f"AC_NOTIFY: resolved building_id={building_id} for ac_ids={update_data.ac_ids}")
     if building_id is not None:
         _notify_building_of_ac_change(building_id, updated_rows, changes, current_user, db)
 

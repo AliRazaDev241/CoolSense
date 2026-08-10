@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "803105690486-qc8jbal7e2hrmj23snfbkv96l4fk3fhp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.coolsense_app",
+            "certificate_hash": "42570bc8c5f9fa5932822141000ca955d31f7c42"
+          }
+        },
+        {
+          "client_id": "803105690486-uu96s4t19atojm561haallm6cspds7jm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.coolsense_app",
+            "certificate_hash": "c5477d2404e97eb925da87580c658de4f112f517"
+          }
+        },
+        {
           "client_id": "803105690486-d7f1j43l1r5uhslno1e4r9cbmnhd6ahn.apps.googleusercontent.com",
           "client_type": 3
         }
