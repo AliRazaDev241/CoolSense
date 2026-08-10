@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/auth/domain/auth_provider.dart';
+import '../../features/notifications/domain/notification_preferences_provider.dart';
 import 'menu_screen_scaffold.dart';
 
 /// Full-screen menu for Admin. No per-building role/badge (admins
@@ -19,9 +20,23 @@ class _AdminSideBarState extends State<AdminSideBar> {
   String? _expanded; // 'username' | 'password' | null
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<NotificationPreferencesProvider>().load();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final username = auth.user?.username ?? 'Administrator';
+    final prefs = context.watch<NotificationPreferencesProvider>();
+
+    bool prefValue(String key) => prefs.values[key] ?? true;
+    void setPref(String key, bool value) =>
+        context.read<NotificationPreferencesProvider>().toggle(key, value);
 
     return MenuScreenScaffold(
       header: MenuProfileHeader(
@@ -68,26 +83,29 @@ class _AdminSideBarState extends State<AdminSideBar> {
           ],
         ),
         const SizedBox(height: 20),
-        const MenuSection(
+        MenuSection(
           title: 'Notification Manager',
           children: [
             MenuToggleRow(
               icon: Icons.warning_amber_outlined,
-              iconColor: Color(0xFFEF4444),
+              iconColor: const Color(0xFFEF4444),
               label: 'Error Alerts',
-              value: true,
+              value: prefValue('error_alerts'),
+              onChanged: (v) => setPref('error_alerts', v),
             ),
             MenuToggleRow(
               icon: Icons.favorite_border,
-              iconColor: Color(0xFFEC4899),
+              iconColor: const Color(0xFFEC4899),
               label: 'Device Health Alerts',
-              value: true,
+              value: prefValue('device_health_alerts'),
+              onChanged: (v) => setPref('device_health_alerts', v),
             ),
             MenuToggleRow(
               icon: Icons.build_outlined,
-              iconColor: Color(0xFF7C6AED),
+              iconColor: const Color(0xFF7C6AED),
               label: 'Technician Activity',
-              value: true,
+              value: prefValue('technician_activity'),
+              onChanged: (v) => setPref('technician_activity', v),
               isLast: true,
             ),
           ],
