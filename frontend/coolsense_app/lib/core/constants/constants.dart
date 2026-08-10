@@ -5,7 +5,18 @@ library;
 class ApiConstants {
   ApiConstants._();
 
-  static const String baseUrl = 'http://10.45.191.187:8000';
+  // static const String baseUrl = 'http://10.45.191.187:8000';
+  // static const String baseUrl = 'http://10.45.191.96:8000';
+  // static const String baseUrl = 'http://192.168.100.34:8000';
+  // static const String baseUrl = 'http://10.57.186.62:8000';
+
+  static const String baseUrl =
+      'https://ethically-equator-stylishly.ngrok-free.dev';
+
+  // static const String baseUrl =
+  //     'https://your-deployed-api.example.com';
+  // static const String baseUrl = 'http://localhost:8000';
+
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 10);
 
@@ -35,6 +46,5 @@ class AppSpacing {
   static const double buttonRadius = 12.0;
   static const double inputHeight = 48.0;
   static const double buttonHeight = 48.0;
-
   static const double topBarHeight = 56.0;
 }

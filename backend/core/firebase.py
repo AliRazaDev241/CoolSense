@@ -1,0 +1,44 @@
+"""Firebase Admin SDK setup and Google ID token verification"""
+
+import os
+from pathlib import Path
+import firebase_admin
+from firebase_admin import credentials, auth as firebase_auth
+from fastapi import HTTPException, status
+from dotenv import load_dotenv
+
+from core.logger import get_logger
+
+load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
+
+logger = get_logger("firebase")
+
+_cred_path = os.getenv("FIREBASE_SERVICE_ACCOUNT_PATH")
+if not _cred_path:
+    raise RuntimeError("FIREBASE_SERVICE_ACCOUNT_PATH not set in environment variables!")
+
+if not firebase_admin._apps:
+    cred = credentials.Certificate(_cred_path)
+    firebase_admin.initialize_app(cred)
+
+
+def verify_google_id_token(id_token: str) -> dict:
+    """
+    Verify a Firebase ID token (issued client-side after Google sign-in).
+    Returns decoded claims: {uid, email, email_verified, name, firebase: {sign_in_provider}, ...}
+    Raises HTTPException(401) on any failure.
+    """
+    try:
+        decoded = firebase_auth.verify_id_token(id_token)
+    except firebase_auth.InvalidIdTokenError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Google token")
+    except firebase_auth.ExpiredIdTokenError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Google token expired")
+    except Exception as e:
+        logger.warning("Firebase token verification failed: %s", e)
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Google authentication failed")
+
+    if decoded.get("firebase", {}).get("sign_in_provider") != "google.com":
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not a Google sign-in token")
+
+    return decoded

@@ -41,10 +41,20 @@ import 'features/notifications/domain/notification_preferences_provider.dart';
 //   runApp(const CoolSenseApp());
 // }
 
+//newly added for firebase configuration
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final deepLinkService = DeepLinkService();
 String? pendingResetToken;
-void main() {
+// void main() {
+//   runApp(CoolSenseApp(deepLinkService: deepLinkService));
+// }
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(CoolSenseApp(deepLinkService: deepLinkService));
 }
 

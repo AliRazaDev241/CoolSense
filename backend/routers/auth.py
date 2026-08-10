@@ -1,6 +1,13 @@
 """API endpoints for authentication (register/login/me)"""
 
+# from fastapi import APIRouter, Depends, HTTPException
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import HTMLResponse
+
+# newly added for firebase Authentication
+from core.firebase import verify_google_id_token
+
+
 from sqlalchemy.orm import Session
 from core.db import get_db
 # from core.auth import create_access_token, get_current_user
@@ -126,10 +133,8 @@ async def forgot_password(
     # Create password reset token
     token = create_reset_token(user.id)
 
-    # Frontend reset URL
-    # reset_link = f"smarac://reset-password?token={token}"
-    # reset_link = f"https://google.com"
-    reset_link = f"https://coolsense.app/reset-password?token={token}"
+
+    reset_link = f"https://ethically-equator-stylishly.ngrok-free.dev/auth/reset-redirect?token={token}"
     
 
     # Send email
@@ -196,3 +201,50 @@ async def reset_password(
     return {
         "message": "Password updated successfully"
     }
+
+
+@router.get("/reset-redirect")
+async def reset_redirect(token: str):
+    deep_link = f"coolsense://reset-password?token={token}"
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+      <head><meta http-equiv="refresh" content="0;url={deep_link}"></head>
+      <body style="font-family: sans-serif; text-align: center; padding-top: 50px;">
+        <p>Opening CoolSense...</p>
+        <p>If nothing happens, <a href="{deep_link}">tap here</a>.</p>
+      </body>
+    </html>
+    """
+    return HTMLResponse(content=html)
+
+#newly added for firebase Authentication
+@router.post(
+    "/google",
+    response_model=schema.AuthResponse,
+    responses={
+        401: {"description": "Invalid Google token or unverified email conflict"},
+        400: {"description": "Google account missing email"},
+    },
+)
+def google_auth(payload: schema.GoogleAuthRequest, db: DbSession):
+    """Sign in or sign up using a Firebase-verified Google identity.
+    Returns the same AuthResponse shape as /auth/login — onboarding/building
+    state is resolved the normal way via /auth/me."""
+
+    decoded = verify_google_id_token(payload.id_token)
+
+    try:
+        user = auth_service.authenticate_or_create_google_user(decoded, db)
+    except PermissionError as e:
+        raise HTTPException(status_code=401, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    user_response = schema.UserResponse.model_validate(user)
+    token = create_access_token(user)
+
+    return schema.AuthResponse(
+        token=schema.Token(access_token=token),
+        user=user_response,
+    )

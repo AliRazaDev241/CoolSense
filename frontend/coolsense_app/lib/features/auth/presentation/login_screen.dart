@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/auth_provider.dart';
+import '../data/google_auth_service.dart'; // ← NEW IMPORT
 import '../../../core/constants/constants.dart';
 import '../../../shared/ui/primitives.dart';
 import 'register_screen.dart';
@@ -18,6 +19,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _googleAuthService = GoogleAuthService(); // ← NEW FIELD
   String? _localError;
 
   @override
@@ -43,23 +45,29 @@ class _LoginScreenState extends State<LoginScreen> {
     await auth.login(email: email, password: password);
   }
 
+  // ← NEW METHOD
+  Future<void> _handleGoogleSignIn() async {
+    setState(() => _localError = null);
+
+    final idToken = await _googleAuthService.getIdToken();
+    if (idToken == null) return; // user cancelled the picker — not an error
+
+    final auth = context.read<AuthProvider>();
+    final success = await auth.googleSignIn(idToken);
+
+    if (!success && mounted) {
+      setState(
+        () => _localError = auth.errorMessage ?? 'Google sign-in failed',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final auth = context.watch<AuthProvider>();
     final error = _localError ?? auth.errorMessage;
 
-    // No CoolSenseTopBar / inline header here on purpose — login/register
-    // are pre-auth, so no bar should show until after login or onboarding.
-    //
-    // No full-screen loader here: AuthGate owns every full-screen loading
-    // transition (splash on launch, splash on the resolveSession gap
-    // right before a dashboard redirect). This screen only needs to cover
-    // the login network call itself, via the inline button spinner below
-    // — showing a full-screen loader here would fire before AuthGate even
-    // knows whether this login is headed to onboarding or the dashboard,
-    // which is exactly the flash we don't want in front of
-    // BuildingSelectionScreen.
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -114,7 +122,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     PrimaryBtn(
                       label: 'Login',
                       loading: auth.isLoading,
-                      onPressed: _handleLogin,
+                      onPressed: () async {
+                        print("========== LOGIN CLICKED ==========");
+                        await _handleLogin();
+                        print("========== LOGIN FINISHED ==========");
+                      },
                     ),
                     const SizedBox(height: AppSpacing.md),
                     Center(
@@ -163,7 +175,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         'G',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      onPressed: null, // TODO: no OAuth flow designed yet
+                      onPressed: auth.isLoading
+                          ? null
+                          : _handleGoogleSignIn, // ← CHANGED
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Center(
