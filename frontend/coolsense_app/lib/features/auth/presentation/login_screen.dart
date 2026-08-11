@@ -166,11 +166,18 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    OutlineBtn(
-                      label: 'Sign in with Google',
-                      icon: const Text('G', style: TextStyle(fontWeight: FontWeight.bold)),
-                      onPressed: auth.isLoading ? null : _handleGoogleSignIn,   // ← CHANGED
-                    ),
+                    // OutlineBtn(
+                    //   label: 'Sign in with Google',
+                    //   icon: const Text('G', style: TextStyle(fontWeight: FontWeight.bold)),
+                    //   onPressed: auth.isLoading ? null : _handleGoogleSignIn,   // ← CHANGED
+                    // ),
+                    Center(
+  child: OutlineBtn(
+    label: 'Sign in with Google',
+    icon: const Text('G', style: TextStyle(fontWeight: FontWeight.bold)),
+    onPressed: auth.isLoading ? null : _handleGoogleSignIn,
+  ),
+),
                     const SizedBox(height: AppSpacing.lg),
                     Center(
                       child: RichText(
