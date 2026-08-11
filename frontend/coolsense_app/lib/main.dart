@@ -32,6 +32,7 @@ import 'features/logs/domain/logs_provider.dart';
 import 'features/floors/data/brand_api.dart';
 import 'core/deep_link/deep_link_service.dart';
 import 'features/auth/presentation/reset_password_screen.dart';
+import 'shared/ui/loading_lottie.dart';
 import 'features/notifications/data/notifications_service.dart';
 import 'features/notifications/domain/notifications_provider.dart';
 import 'features/notifications/data/notification_preferences_service.dart';
@@ -244,14 +245,18 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
           create: (ctx) => NotificationsService(ctx.read<ApiClient>()),
         ),
         ChangeNotifierProvider<NotificationsProvider>(
-          create: (ctx) => NotificationsProvider(notificationsService: ctx.read<NotificationsService>()),
+          create: (ctx) => NotificationsProvider(
+            notificationsService: ctx.read<NotificationsService>(),
+          ),
         ),
         Provider<NotificationPreferencesService>(
-          create: (ctx) => NotificationPreferencesService(ctx.read<ApiClient>()),
+          create: (ctx) =>
+              NotificationPreferencesService(ctx.read<ApiClient>()),
         ),
         ChangeNotifierProvider<NotificationPreferencesProvider>(
           create: (ctx) => NotificationPreferencesProvider(
-            notificationPreferencesService: ctx.read<NotificationPreferencesService>(),
+            notificationPreferencesService: ctx
+                .read<NotificationPreferencesService>(),
           ),
         ),
         Provider<TechnicianService>(
@@ -363,40 +368,71 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
 /// onboarding (self-heal),
 /// authenticated + onboarded + active building -> the dashboard shell
 /// (top bar + bottom nav + sidebar).
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  static const _minSplashDuration = Duration(milliseconds: 450);
+
+  DateTime? _splashShownAt;
+  bool _holdingPastMinimum = false;
+
+  bool _wantsSplash(AuthProvider auth) {
+    switch (auth.status) {
+      case AuthStatus.unknown:
+        return true;
+      case AuthStatus.unauthenticated:
+        return false;
+      case AuthStatus.authenticated:
+        if (auth.isAdmin || auth.isTechnician) return false;
+        if (auth.needsOnboarding) return false;
+        if (!auth.hasActiveBuilding) return auth.isLoading;
+        return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final wantsSplash = _wantsSplash(auth);
+
+    if (wantsSplash) {
+      _splashShownAt ??= DateTime.now();
+      _holdingPastMinimum = false;
+      return const _SplashScreen();
+    }
+
+    // Underlying state no longer wants the splash — but hold it if we
+    // haven't shown it for the minimum window yet, so a fast-resolving
+    // session/login doesn't flash it for one frame.
+    if (_splashShownAt != null && !_holdingPastMinimum) {
+      final remaining =
+          _minSplashDuration - DateTime.now().difference(_splashShownAt!);
+      if (remaining > Duration.zero) {
+        _holdingPastMinimum = true;
+        Future.delayed(remaining, () {
+          if (mounted) setState(() => _splashShownAt = null);
+        });
+        return const _SplashScreen();
+      }
+      _splashShownAt = null;
+    }
+    if (_holdingPastMinimum) return const _SplashScreen();
 
     switch (auth.status) {
       case AuthStatus.unknown:
-        return const _SplashScreen();
+        return const _SplashScreen(); // unreachable — wantsSplash covers this
       case AuthStatus.unauthenticated:
         return const LoginScreen();
       case AuthStatus.authenticated:
-        if (auth.isAdmin) {
-          return const AdminShell();
-        }
-        if (auth.isTechnician) {
-          return const TechnicianShell();
-        }
-        if (auth.needsOnboarding) {
-          return const BuildingSelectionScreen();
-        }
-        if (!auth.hasActiveBuilding) {
-          if (auth.isLoading) {
-            // resolveSession/setActiveBuilding is still resolving the
-            // building/role for this login — don't commit to onboarding
-            // on this transient gap, or every login briefly flashes it.
-            return const _SplashScreen();
-          }
-          // Resolution finished and there's genuinely no building —
-          // self-heal here instead of crashing DashboardShell on
-          // activeBuildingId!.
-          return const BuildingSelectionScreen();
-        }
+        if (auth.isAdmin) return const AdminShell();
+        if (auth.isTechnician) return const TechnicianShell();
+        if (auth.needsOnboarding) return const BuildingSelectionScreen();
+        if (!auth.hasActiveBuilding) return const BuildingSelectionScreen();
         return const DashboardShell();
     }
   }
@@ -407,6 +443,6 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return const Scaffold(body: LoadingLottie());
   }
 }

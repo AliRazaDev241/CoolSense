@@ -2,7 +2,11 @@
 .env
 logs/*
 !logs/.gitkeep
+<<<<<<< HEAD
 secrets/
+=======
+/secrets/*
+>>>>>>> master
 
 # Created by https://www.toptal.com/developers/gitignore/api/windows,vs,python,flutter
 # Edit at https://www.toptal.com/developers/gitignore?templates=windows,vs,python,flutter

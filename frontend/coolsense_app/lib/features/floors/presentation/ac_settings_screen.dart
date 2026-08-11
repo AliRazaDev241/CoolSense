@@ -1,3 +1,4 @@
+import 'package:coolsense_app/features/floors/presentation/skeleton_ac_settings_screen.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/network/api_client.dart';
@@ -164,11 +165,13 @@ class _AcSettingsScreenState extends State<AcSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_loading) {
+      return const SkeletonAcSettingsScreen();
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('AC Settings')),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null && _settings == null
+      body: _error != null && _settings == null
           ? Center(child: Text(_error!))
           : ListView(
               padding: const EdgeInsets.all(16),

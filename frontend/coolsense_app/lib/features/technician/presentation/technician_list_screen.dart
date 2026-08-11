@@ -7,6 +7,7 @@ import '../../../shared/ui/top_bar_actions.dart';
 import '../domain/technician_models.dart';
 import '../domain/technician_provider.dart';
 import 'technician_form_screen.dart';
+import 'technician_list_skeleton_screen.dart';
 
 /// Body for AdminTab.technicians inside AdminShell. Registers its "+"
 /// action on the shell's persistent top bar via TopBarActionsController
@@ -52,7 +53,8 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
   void _openAddForm() {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => const TechnicianFormScreen(mode: TechnicianFormMode.add),
+        builder: (_) =>
+            const TechnicianFormScreen(mode: TechnicianFormMode.add),
       ),
     );
   }
@@ -96,7 +98,9 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
     if (!mounted) return;
     if (!success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(provider.errorMessage ?? 'Failed to delete technician')),
+        SnackBar(
+          content: Text(provider.errorMessage ?? 'Failed to delete technician'),
+        ),
       );
     }
   }
@@ -118,10 +122,7 @@ class _TechnicianListScreenState extends State<TechnicianListScreen> {
           ),
           const SizedBox(height: AppSpacing.md),
           if (provider.isLoading && technicians.isEmpty)
-            const Padding(
-              padding: EdgeInsets.only(top: AppSpacing.xl),
-              child: Center(child: CircularProgressIndicator()),
-            )
+            const TechnicianListSkeletonView()
           else if (provider.errorMessage != null && technicians.isEmpty)
             Padding(
               padding: const EdgeInsets.only(top: AppSpacing.xl),
@@ -182,7 +183,10 @@ class _TechnicianRow extends StatelessWidget {
               children: [
                 Text(
                   technician.username,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -223,8 +227,9 @@ class _SearchField extends StatefulWidget {
 }
 
 class _SearchFieldState extends State<_SearchField> {
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.value);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.value,
+  );
 
   @override
   void didUpdateWidget(covariant _SearchField oldWidget) {
