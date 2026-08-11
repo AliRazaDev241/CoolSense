@@ -30,7 +30,10 @@ def verify_google_id_token(id_token: str) -> dict:
     """
     try:
         decoded = firebase_auth.verify_id_token(id_token)
-    except firebase_auth.InvalidIdTokenError:
+    # except firebase_auth.InvalidIdTokenError:
+    #     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Google token")
+    except firebase_auth.InvalidIdTokenError as e:
+        logger.warning("Invalid Google token: %s", e)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid Google token")
     except firebase_auth.ExpiredIdTokenError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Google token expired")
