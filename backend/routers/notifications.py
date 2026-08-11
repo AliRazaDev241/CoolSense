@@ -15,12 +15,15 @@ router = APIRouter(prefix="/notifications", tags=["Notifications"])
 
 DbSession: TypeAlias = Annotated[Session, Depends(get_db)]
 CurrentUser: TypeAlias = Annotated[models.User, Depends(get_current_user)]
+
+
 @router.get("/preferences", response_model=schema.NotificationPreferencesResponse)
 def get_preferences(current_user: CurrentUser, db: DbSession):
     """Get the current user's notification preferences, defaulted per their tier."""
     data = notifications_service.get_preferences(current_user, db)
     logger.info("User %s viewed notification preferences", current_user.id)
     return {"preferences": data}
+
 
 @router.patch("/preferences", response_model=schema.NotificationPreferencesResponse)
 def update_preferences(
@@ -32,6 +35,7 @@ def update_preferences(
     data = notifications_service.update_preferences(current_user, payload.preferences, db)
     logger.info("User %s updated notification preferences", current_user.id)
     return {"preferences": data}
+
 
 @router.get("", response_model=schema.NotificationListResponse)
 def list_notifications(
@@ -60,3 +64,11 @@ def mark_all_notifications_read(current_user: CurrentUser, db: DbSession):
     count = notifications_service.mark_all_as_read(current_user, db)
     logger.info("User %s marked %s notification(s) as read", current_user.id, count)
     return {"marked_read": count}
+
+
+@router.delete("")
+def clear_all_notifications(current_user: CurrentUser, db: DbSession):
+    """Permanently delete every notification for this user."""
+    count = notifications_service.delete_all_notifications(current_user, db)
+    logger.info("User %s cleared %s notification(s)", current_user.id, count)
+    return {"deleted": count}

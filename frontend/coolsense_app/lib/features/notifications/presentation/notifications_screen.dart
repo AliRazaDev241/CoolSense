@@ -29,6 +29,35 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     });
   }
 
+  Future<void> _confirmClearAll() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Clear all notifications?'),
+        content: const Text('This permanently deletes every notification. This can\'t be undone.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Clear All'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    final provider = context.read<NotificationsProvider>();
+    final success = await provider.clearAll();
+    if (!mounted || success) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(provider.errorMessage ?? 'Failed to clear notifications')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -45,15 +74,23 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            if (provider.unreadCount > 0)
+            if (provider.notifications.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => context.read<NotificationsProvider>().markAllAsRead(),
-                    child: const Text('Mark all as read'),
-                  ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (provider.unreadCount > 0)
+                      TextButton(
+                        onPressed: () => context.read<NotificationsProvider>().markAllAsRead(),
+                        child: const Text('Mark all as read'),
+                      ),
+                    TextButton(
+                      onPressed: _confirmClearAll,
+                      style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
+                      child: const Text('Clear All'),
+                    ),
+                  ],
                 ),
               ),
             if (provider.isLoading && provider.notifications.isEmpty)

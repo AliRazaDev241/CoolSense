@@ -28,6 +28,7 @@ DEFAULT_PREFERENCES_BY_TIER: dict[str, dict[str, bool]] = {
     },
 }
 
+
 def _get_or_create_row(user_id: int, db: Session) -> NotificationPreference:
     row = (
         db.query(NotificationPreference)
@@ -43,9 +44,16 @@ def _get_or_create_row(user_id: int, db: Session) -> NotificationPreference:
 
 
 def get_preferences(user: User, db: Session) -> dict[str, bool]:
+    """
+    Returns this user's notification preferences, merging their tier's
+    defaults with any stored overrides. Keys not valid for the user's
+    current tier (e.g. left over from a role change) are dropped rather
+    than returned, so the frontend never sees a toggle it can't display.
+    """
     context = resolve_user_context(user, db)
     tier = context["tier"]
     defaults = DEFAULT_PREFERENCES_BY_TIER.get(tier, {})
+
     row = (
         db.query(NotificationPreference)
         .filter(NotificationPreference.user_id == user.id)
@@ -57,6 +65,11 @@ def get_preferences(user: User, db: Session) -> dict[str, bool]:
 
 
 def update_preferences(user: User, updates: dict[str, bool], db: Session) -> dict[str, bool]:
+    """
+    Applies a partial update (only keys being changed) and returns the
+    full merged set. Rejects keys that aren't valid for the user's tier —
+    e.g. a Member can't set 'member_join_alerts'.
+    """
     context = resolve_user_context(user, db)
     tier = context["tier"]
     defaults = DEFAULT_PREFERENCES_BY_TIER.get(tier, {})
@@ -77,8 +90,6 @@ def update_preferences(user: User, updates: dict[str, bool], db: Session) -> dic
 
     return {key: merged_stored.get(key, default) for key, default in defaults.items()}
 
-
-# ---- Notification records (the in-app feed) ----
 def create_notification(
     user_id: int, notification_type: str, title: str, message: str, db: Session
 ) -> Notification:
@@ -141,3 +152,15 @@ def mark_all_as_read(user: User, db: Session) -> int:
     db.commit()
     logger.info(f"User {user.id} marked {updated} notification(s) as read")
     return updated
+
+
+def delete_all_notifications(user: User, db: Session) -> int:
+    """Permanently deletes every notification for this user. Returns how many were deleted."""
+    deleted = (
+        db.query(Notification)
+        .filter(Notification.user_id == user.id)
+        .delete()
+    )
+    db.commit()
+    logger.info(f"User {user.id} cleared {deleted} notification(s)")
+    return deleted
