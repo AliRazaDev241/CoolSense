@@ -9,9 +9,9 @@ class ApiConstants {
   // static const String baseUrl = 'http://10.45.191.96:8000';
   // static const String baseUrl = 'http://192.168.100.34:8000';
   // static const String baseUrl = 'http://10.57.186.62:8000';
-//static const String baseUrl = 'http://127.0.0.1:8000';
-  static const String baseUrl =
-     'https://ethically-equator-stylishly.ngrok-free.dev';
+  static const String baseUrl = 'http://10.57.186.72:8000';
+  //static const String baseUrl =
+    // 'https://ethically-equator-stylishly.ngrok-free.dev';
 
   // static const String baseUrl =
   //     'https://your-deployed-api.example.com';
