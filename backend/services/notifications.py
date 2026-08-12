@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException
 
 from core.logger import get_logger
-from models import User, NotificationPreference, Notification
+from models import User, NotificationPreference, Notification, DeviceToken
 from services.auth import resolve_user_context
+from core.firebase import send_push_to_tokens
 
 logger = get_logger(__name__)
 
@@ -103,6 +104,7 @@ def create_notification(
     db.commit()
     db.refresh(notification)
     logger.info(f"Notification created for user {user_id}: {notification_type}")
+    _maybe_send_push(user_id, notification_type, title, message, db)
     return notification
 
 
@@ -164,3 +166,63 @@ def delete_all_notifications(user: User, db: Session) -> int:
     db.commit()
     logger.info(f"User {user.id} cleared {deleted} notification(s)")
     return deleted
+
+def register_device_token(user_id: int, fcm_token: str, platform: str | None, db: Session) -> DeviceToken:
+    """Upsert — if this token is already registered (device reused across
+    accounts), reassign it to the current user instead of duplicating."""
+    row = db.query(DeviceToken).filter(DeviceToken.fcm_token == fcm_token).first()
+    if row:
+        row.user_id = user_id
+        row.platform = platform or row.platform
+    else:
+        row = DeviceToken(user_id=user_id, fcm_token=fcm_token, platform=platform)
+        db.add(row)
+    db.commit()
+    db.refresh(row)
+    return row
+
+
+def unregister_device_token(fcm_token: str, db: Session) -> None:
+    """Call on logout so a shared/reused device stops getting push for
+    the account that just signed out."""
+    db.query(DeviceToken).filter(DeviceToken.fcm_token == fcm_token).delete()
+    db.commit()
+
+
+def _get_tokens_for_user(user_id: int, db: Session) -> list[str]:
+    return [
+        row.fcm_token
+        for row in db.query(DeviceToken.fcm_token).filter(DeviceToken.user_id == user_id).all()
+    ]
+
+
+def _maybe_send_push(
+    user_id: int, notification_type: str, title: str, message: str, db: Session
+) -> None:
+    """Fires an actual FCM push only if the user's master 'push_notifications'
+    toggle is on AND the specific alert type isn't individually disabled.
+    Never raises — a push failure must not roll back the in-app notification
+    that's already committed."""
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        return
+
+    prefs = get_preferences(user, db)
+    if not prefs.get("push_notifications", False):
+        return
+    if notification_type in prefs and not prefs[notification_type]:
+        return
+
+    tokens = _get_tokens_for_user(user_id, db)
+    if not tokens:
+        return
+
+    try:
+        invalid_tokens = send_push_to_tokens(tokens, title, message, data={"type": notification_type})
+        if invalid_tokens:
+            db.query(DeviceToken).filter(DeviceToken.fcm_token.in_(invalid_tokens)).delete(
+                synchronize_session=False
+            )
+            db.commit()
+    except Exception as e:
+        logger.warning(f"Push send failed for user {user_id}: {e}")

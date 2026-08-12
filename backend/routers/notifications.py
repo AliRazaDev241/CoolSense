@@ -1,5 +1,5 @@
 """API endpoints for per-user notification preferences and the in-app notification feed"""
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from typing import Annotated, TypeAlias
 
@@ -72,3 +72,18 @@ def clear_all_notifications(current_user: CurrentUser, db: DbSession):
     count = notifications_service.delete_all_notifications(current_user, db)
     logger.info("User %s cleared %s notification(s)", current_user.id, count)
     return {"deleted": count}
+
+@router.post("/device-token", status_code=status.HTTP_204_NO_CONTENT)
+def register_device_token(
+    payload: schema.DeviceTokenRegister, current_user: CurrentUser, db: DbSession
+):
+    """Register (or reassign) this device's FCM token to the logged-in user."""
+    notifications_service.register_device_token(current_user.id, payload.fcm_token, payload.platform, db)
+    logger.info("User %s registered a device token", current_user.id)
+
+
+@router.delete("/device-token", status_code=status.HTTP_204_NO_CONTENT)
+def unregister_device_token(fcm_token: str, current_user: CurrentUser, db: DbSession):
+    """Unregister a device token — call this on logout."""
+    notifications_service.unregister_device_token(fcm_token, db)
+    logger.info("User %s unregistered a device token", current_user.id)
