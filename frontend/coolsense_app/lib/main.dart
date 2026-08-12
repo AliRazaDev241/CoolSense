@@ -37,6 +37,9 @@ import 'features/notifications/data/notifications_service.dart';
 import 'features/notifications/domain/notifications_provider.dart';
 import 'features/notifications/data/notification_preferences_service.dart';
 import 'features/notifications/domain/notification_preferences_provider.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'features/notifications/data/push_token_service.dart';
+import 'core/push/push_notification_manager.dart';
 // void main() {
 //   runApp(const CoolSenseApp());
 // }
@@ -55,6 +58,7 @@ String? pendingResetToken;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   runApp(CoolSenseApp(deepLinkService: deepLinkService));
 }
 
@@ -249,6 +253,15 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
             notificationsService: ctx.read<NotificationsService>(),
           ),
         ),
+        Provider<PushTokenService>(
+          create: (ctx) => PushTokenService(ctx.read<ApiClient>()),
+        ),
+        Provider<PushNotificationManager>(
+          create: (ctx) => PushNotificationManager(
+            pushTokenService: ctx.read<PushTokenService>(),
+            notificationsProvider: ctx.read<NotificationsProvider>(),
+          ),
+        ),
         Provider<NotificationPreferencesService>(
           create: (ctx) =>
               NotificationPreferencesService(ctx.read<ApiClient>()),
@@ -310,6 +323,7 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
               await authProvider.restoreSession();
               if (authProvider.isAuthenticated) {
                 context.read<NotificationsProvider>().load();
+                context.read<PushNotificationManager>().init();
               }
             });
 

@@ -78,7 +78,7 @@ def register_device_token(
     payload: schema.DeviceTokenRegister, current_user: CurrentUser, db: DbSession
 ):
     """Register (or reassign) this device's FCM token to the logged-in user."""
-    notifications_service.register_device_token(current_user.id, payload.fcm_token, payload.platform, db)
+    notifications_service.register_device_token(current_user.id, payload.fcm_token, db)
     logger.info("User %s registered a device token", current_user.id)
 
 

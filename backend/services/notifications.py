@@ -167,15 +167,12 @@ def delete_all_notifications(user: User, db: Session) -> int:
     logger.info(f"User {user.id} cleared {deleted} notification(s)")
     return deleted
 
-def register_device_token(user_id: int, fcm_token: str, platform: str | None, db: Session) -> DeviceToken:
-    """Upsert — if this token is already registered (device reused across
-    accounts), reassign it to the current user instead of duplicating."""
+def register_device_token(user_id: int, fcm_token: str, db: Session) -> DeviceToken:
     row = db.query(DeviceToken).filter(DeviceToken.fcm_token == fcm_token).first()
     if row:
         row.user_id = user_id
-        row.platform = platform or row.platform
     else:
-        row = DeviceToken(user_id=user_id, fcm_token=fcm_token, platform=platform)
+        row = DeviceToken(user_id=user_id, fcm_token=fcm_token)
         db.add(row)
     db.commit()
     db.refresh(row)
