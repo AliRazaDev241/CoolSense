@@ -658,3 +658,6 @@ class PasswordUpdate(BaseModel):
         if new_password is not None and v != new_password:
             raise ValueError("passwords do not match")
         return v
+
+class DeviceTokenRegister(BaseModel):
+    fcm_token: str = Field(min_length=1)

@@ -388,3 +388,15 @@ class Notification(Base):
 
     def __repr__(self):
         return f"<Notification user={self.user_id} type={self.type} read={self.is_read}>"
+
+class DeviceToken(Base):
+    __tablename__ = "device_tokens"
+
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    fcm_token = Column(String(255), nullable=False, unique=True)
+    created_at = Column(DateTime, server_default=func.now())
+    updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
+    def __repr__(self):
+        return f"<DeviceToken user={self.user_id}>"
