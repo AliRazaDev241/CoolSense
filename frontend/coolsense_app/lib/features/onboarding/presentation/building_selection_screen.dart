@@ -5,7 +5,7 @@ import '../data/building_api.dart';
 import '../../auth/domain/auth_provider.dart';
 import '../../../core/constants/constants.dart';
 import '../../../shared/ui/primitives.dart';
-import '../../../shared/ui/loading_lottie.dart';
+import '../../../shared/ui/loading_gate.dart';
 import 'create_building_screen.dart';
 
 /// Matches App.tsx's BuildingSelectionScreen.
@@ -89,155 +89,157 @@ class _BuildingSelectionScreenState extends State<BuildingSelectionScreen> {
     // AuthProvider.completeOnboarding(). Full-screen, matching
     // CreateBuildingScreen's _loading branch — the dialog itself is
     // already closed by this point.
-    if (_joining) {
-      return const Scaffold(body: LoadingLottie());
-    }
-
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              height: AppSpacing.topBarHeight,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: theme.dividerColor)),
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.chevron_left, size: 24),
-                    onPressed: () => context.read<AuthProvider>().logout(),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  const Text(
-                    'Welcome',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.xl,
+    return LoadingGate(
+      isLoading: _joining,
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Container(
+                height: AppSpacing.topBarHeight,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: theme.dividerColor)),
                 ),
-                child: Column(
+                child: Row(
                   children: [
+                    IconButton(
+                      icon: const Icon(Icons.chevron_left, size: 24),
+                      onPressed: () => context.read<AuthProvider>().logout(),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
                     const Text(
-                      'Set Up Your Building',
+                      'Welcome',
                       style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      'Create a new building or join an existing one to start '
-                      'managing your Smart AC devices.',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: theme.colorScheme.outline,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-
-                    // Create card
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: theme.cardTheme.color,
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.cardRadius,
-                        ),
-                        border: Border.all(color: theme.dividerColor),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('🏠', style: TextStyle(fontSize: 36)),
-                          const SizedBox(height: AppSpacing.sm),
-                          const Text(
-                            'Create a Building',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Create your own home, apartment, office, or commercial '
-                            'building and become its administrator.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: theme.colorScheme.outline,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          PrimaryBtn(
-                            label: 'Create Building',
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => const CreateBuildingScreen(),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-
-                    // Join card
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      decoration: BoxDecoration(
-                        color: theme.cardTheme.color,
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.cardRadius,
-                        ),
-                        border: Border.all(color: theme.dividerColor),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('👥', style: TextStyle(fontSize: 36)),
-                          const SizedBox(height: AppSpacing.sm),
-                          const Text(
-                            'Join a Building',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Already have an invitation? Join an existing building '
-                            'using an invite code.',
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: theme.colorScheme.outline,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.md),
-                          PrimaryBtn(
-                            label: 'Join Building',
-                            onPressed: _openJoinDialog,
-                          ),
-                        ],
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.xl,
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Set Up Your Building',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        'Create a new building or join an existing one to start '
+                        'managing your Smart AC devices.',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: theme.colorScheme.outline,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+
+                      // Create card
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: theme.cardTheme.color,
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.cardRadius,
+                          ),
+                          border: Border.all(color: theme.dividerColor),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('🏠', style: TextStyle(fontSize: 36)),
+                            const SizedBox(height: AppSpacing.sm),
+                            const Text(
+                              'Create a Building',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Create your own home, apartment, office, or commercial '
+                              'building and become its administrator.',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: theme.colorScheme.outline,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            PrimaryBtn(
+                              label: 'Create Building',
+                              onPressed: () => Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const CreateBuildingScreen(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+
+                      // Join card
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: theme.cardTheme.color,
+                          borderRadius: BorderRadius.circular(
+                            AppSpacing.cardRadius,
+                          ),
+                          border: Border.all(color: theme.dividerColor),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text('👥', style: TextStyle(fontSize: 36)),
+                            const SizedBox(height: AppSpacing.sm),
+                            const Text(
+                              'Join a Building',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Already have an invitation? Join an existing building '
+                              'using an invite code.',
+                              style: TextStyle(
+                                fontSize: 13,
+                                color: theme.colorScheme.outline,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            PrimaryBtn(
+                              label: 'Join Building',
+                              onPressed: _openJoinDialog,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

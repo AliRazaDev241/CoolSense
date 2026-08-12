@@ -32,37 +32,29 @@ import 'features/logs/domain/logs_provider.dart';
 import 'features/floors/data/brand_api.dart';
 import 'core/deep_link/deep_link_service.dart';
 import 'features/auth/presentation/reset_password_screen.dart';
-import 'shared/ui/loading_lottie.dart';
+import 'shared/ui/loading_icon.dart';
+import 'shared/ui/loading_bar.dart';
 import 'features/notifications/data/notifications_service.dart';
 import 'features/notifications/domain/notifications_provider.dart';
 import 'features/notifications/data/notification_preferences_service.dart';
 import 'features/notifications/domain/notification_preferences_provider.dart';
-// void main() {
-//   runApp(const CoolSenseApp());
-// }
 
-//newly added for firebase configuration
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final deepLinkService = DeepLinkService();
 String? pendingResetToken;
-// void main() {
-//   runApp(CoolSenseApp(deepLinkService: deepLinkService));
-// }
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await LoadingIcon.precache();
+  await LoadingBar.precache();
+
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(CoolSenseApp(deepLinkService: deepLinkService));
 }
-
-// class CoolSenseApp extends StatelessWidget {
-//   const CoolSenseApp({super.key});
-
-//   @override
-// Widget build(BuildContext context) {
 
 class CoolSenseApp extends StatefulWidget {
   final DeepLinkService deepLinkService;
@@ -74,103 +66,6 @@ class CoolSenseApp extends StatefulWidget {
 }
 
 class _CoolSenseAppState extends State<CoolSenseApp> {
-  // @override
-  // void initState() {
-  //   super.initState();
-
-  //   widget.deepLinkService.init(
-  //     onResetPassword: (token) {
-
-  //       Future.delayed(
-  //         Duration.zero,
-  //         () {
-
-  //           Navigator.of(context).push(
-  //             MaterialPageRoute(
-  //               builder: (_) => ResetPasswordScreen(
-  //                 token: token,
-  //               ),
-  //             ),
-  //           );
-
-  //         },
-  //       );
-
-  //     },
-  //   );
-
-  // }
-  // @override
-  // void initState() {
-  //   super.initState();
-
-  //   widget.deepLinkService.init(
-  //     onResetPassword: (token) {
-
-  //       navigatorKey.currentState?.push(
-  //         MaterialPageRoute(
-  //           builder: (_) => ResetPasswordScreen(
-  //             token: token,
-  //           ),
-  //         ),
-  //       );
-
-  //     },
-  //   );
-  // }
-
-  //new added earlier was workingggg
-
-  // @override
-  // void initState() {
-  //   super.initState();
-
-  //   widget.deepLinkService.init(
-  //     onResetPassword: (token) {
-
-  //       Future.delayed(
-  //         const Duration(milliseconds: 500),
-  //         () {
-
-  //           navigatorKey.currentState?.push(
-  //             MaterialPageRoute(
-  //               builder: (_) => ResetPasswordScreen(
-  //                 token: token,
-  //               ),
-  //             ),
-  //           );
-
-  //         },
-  //       );
-
-  //     },
-  //   );
-  // }
-
-  //one last change
-  // @override
-  // void initState() {
-  //   super.initState();
-
-  //   widget.deepLinkService.init(
-  //     onResetPassword: (token) {
-
-  //       WidgetsBinding.instance.addPostFrameCallback((_) {
-
-  //         navigatorKey.currentState?.push(
-  //           MaterialPageRoute(
-  //             builder: (_) => ResetPasswordScreen(
-  //               token: token,
-  //             ),
-  //           ),
-  //         );
-
-  //       });
-
-  //     },
-  //   );
-  // }
-
   @override
   void initState() {
     super.initState();
@@ -284,18 +179,7 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
               AnalyticsProvider(analyticsService: ctx.read<AnalyticsService>()),
         ),
         ChangeNotifierProvider(create: (_) => ShellTabController()),
-        // ChangeNotifierProvider<AuthProvider>(
-        //   create: (context) {
-        //     final authProvider = AuthProvider(
-        //       authService: context.read<AuthService>(),
-        //       buildingApi: context.read<BuildingApi>(),
-        //       jwtStorage: context.read<JwtStorage>(),
-        //     );
-        //     context.read<ApiClient>().onUnauthorized = authProvider.logout;
-        //     authProvider.restoreSession();
-        //     return authProvider;
-        //   },
-        // ),
+
         ChangeNotifierProvider<AuthProvider>(
           create: (context) {
             final authProvider = AuthProvider(
@@ -305,6 +189,19 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
             );
 
             context.read<ApiClient>().onUnauthorized = authProvider.logout;
+
+            // Reset DashboardProvider's cache on logout so a re-login —
+            // even into the same building — doesn't show stale data
+            // (AuthGate's preload guard would otherwise skip refetching).
+            final dashboardProvider = context.read<DashboardProvider>();
+            AuthStatus? lastStatus;
+            authProvider.addListener(() {
+              if (authProvider.status == AuthStatus.unauthenticated &&
+                  lastStatus != AuthStatus.unauthenticated) {
+                dashboardProvider.resetForLogout();
+              }
+              lastStatus = authProvider.status;
+            });
 
             Future.microtask(() async {
               await authProvider.restoreSession();
@@ -324,34 +221,12 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
       child: Builder(
         builder: (context) {
           final themeController = context.watch<ThemeController>();
-          //           return MaterialApp(
-          //   navigatorKey: navigatorKey,
-          //   title: 'CoolSense',
-          //   debugShowCheckedModeBanner: false,
-          //   theme: themeController.themeData,
-          //   home: const AuthGate(),
-          // );
-          // return MaterialApp(
-          //   navigatorKey: navigatorKey,
-          //   title: 'CoolSense',
-          //   debugShowCheckedModeBanner: false,
-          //   theme: themeController.themeData,
-
-          //   home: const AuthGate(),
-          // );
           return MaterialApp(
             navigatorKey: navigatorKey,
-            // title: 'CoolSense',
             debugShowCheckedModeBanner: false,
             theme: themeController.themeData,
             home: const AuthGate(),
           );
-          // return MaterialApp(
-          //   title: 'CoolSense',
-          //   debugShowCheckedModeBanner: false,
-          //   theme: themeController.themeData,
-          //   home: const AuthGate(),
-          // );
         },
       ),
     );
@@ -366,8 +241,10 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
 /// check below),
 /// authenticated + onboarded + resolution finished + no building ->
 /// onboarding (self-heal),
-/// authenticated + onboarded + active building -> the dashboard shell
-/// (top bar + bottom nav + sidebar).
+/// authenticated + onboarded + active building -> held on splash until
+/// DashboardProvider's first load completes (manager/member only —
+/// admin/technician skip building context entirely), then the
+/// dashboard shell (top bar + bottom nav + sidebar).
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
@@ -380,8 +257,20 @@ class _AuthGateState extends State<AuthGate> {
 
   DateTime? _splashShownAt;
   bool _holdingPastMinimum = false;
+  int? _dashboardPreloadedFor;
 
-  bool _wantsSplash(AuthProvider auth) {
+  void _maybePreloadDashboard(AuthProvider auth) {
+    if (!auth.hasActiveBuilding) return;
+    final buildingId = auth.activeBuildingId!;
+    if (_dashboardPreloadedFor == buildingId) return;
+    _dashboardPreloadedFor = buildingId;
+    // Fire-and-forget: DashboardProvider's own isLoading/hasLoadedOnce
+    // drive the splash hold in _wantsSplash below. DashboardScreen's
+    // own loadAll call becomes a no-op once this finishes.
+    context.read<DashboardProvider>().loadAll(buildingId);
+  }
+
+  bool _wantsSplash(AuthProvider auth, DashboardProvider dashboard) {
     switch (auth.status) {
       case AuthStatus.unknown:
         return true;
@@ -391,14 +280,20 @@ class _AuthGateState extends State<AuthGate> {
         if (auth.isAdmin || auth.isTechnician) return false;
         if (auth.needsOnboarding) return false;
         if (!auth.hasActiveBuilding) return auth.isLoading;
-        return false;
+        // Manager/member with a resolved building: hold the splash
+        // until the dashboard's first fetch lands, so DashboardShell
+        // mounts with data already warm instead of showing its own
+        // loading state right after the splash.
+        return !dashboard.hasLoadedOnce || dashboard.isLoading;
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
-    final wantsSplash = _wantsSplash(auth);
+    final dashboard = context.watch<DashboardProvider>();
+    _maybePreloadDashboard(auth);
+    final wantsSplash = _wantsSplash(auth, dashboard);
 
     if (wantsSplash) {
       _splashShownAt ??= DateTime.now();
@@ -443,6 +338,22 @@ class _SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: LoadingLottie());
+    // AuthGate already owns the "when to stop showing splash" timing
+    // (see _wantsSplash / _holdingPastMinimum) — this widget itself
+    // gets unmounted directly by AuthGate rather than via LoadingGate,
+    // so the bar just holds at its pending cap for as long as it's
+    // mounted rather than ever calling finish.
+    return const Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            LoadingIcon(),
+            SizedBox(height: 24),
+            LoadingBar(isLoading: true),
+          ],
+        ),
+      ),
+    );
   }
 }

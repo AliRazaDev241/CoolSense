@@ -29,6 +29,13 @@ class DashboardProvider extends ChangeNotifier {
   bool isApplying = false;
   String? errorMessage;
 
+  /// True once loadAll has completed at least once for the current
+  /// building. Lets AuthGate hold the splash until data is actually
+  /// warm, and lets loadAll no-op on a redundant second call (e.g.
+  /// DashboardScreen's own initState firing after the splash preload
+  /// already ran).
+  bool hasLoadedOnce = false;
+
   Timer? _tempDebounce;
 
   List<int> get effectiveAcIds {
@@ -40,7 +47,12 @@ class DashboardProvider extends ChangeNotifier {
     );
   }
 
-  Future<void> loadAll(int buildingId) async {
+  Future<void> loadAll(int buildingId, {bool forceRefresh = false}) async {
+    // Already warm for this building — DashboardScreen's initState calls
+    // this again after the splash preload finished; skip the redundant
+    // round trip unless explicitly asked to refresh.
+    if (hasLoadedOnce && _buildingId == buildingId && !forceRefresh) return;
+
     _buildingId = buildingId;
     isLoading = true;
     errorMessage = null;
@@ -73,8 +85,25 @@ class DashboardProvider extends ChangeNotifier {
       errorMessage = e.toString();
     } finally {
       isLoading = false;
+      hasLoadedOnce = true;
       notifyListeners();
     }
+  }
+
+  /// Called on logout so a re-login (including into the same building)
+  /// doesn't show stale cached data — resets the "already loaded" guard
+  /// above and clears everything loadAll populated.
+  void resetForLogout() {
+    hasLoadedOnce = false;
+    _buildingId = null;
+    floorsWithAcs = [];
+    groups = [];
+    settings = null;
+    sensorReadings = null;
+    selectedGroupIds.clear();
+    selectedAcIds.clear();
+    errorMessage = null;
+    notifyListeners();
   }
 
   Future<void> _refreshSettings() async {
