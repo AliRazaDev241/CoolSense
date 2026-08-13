@@ -47,12 +47,12 @@ class DashboardProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final results = await Future.wait([
-        _service.loadFloorsWithAcs(buildingId),
-        _service.loadGroups(buildingId),
-      ]);
-      floorsWithAcs = results[0] as List<FloorWithAcs>;
-      groups = results[1] as List<AcGroup>;
+      // Fire both immediately — groupsFuture doesn't block settings/sensor
+      // fetch below, it only needs to resolve before UI reads `groups`.
+      final floorsFuture = _service.loadFloorsWithAcs(buildingId);
+      final groupsFuture = _service.loadGroups(buildingId);
+
+      floorsWithAcs = await floorsFuture;
 
       // Default to "all ACs in the building" selected so the remote is
       // visible on first load. Only seed this on a genuinely fresh
@@ -64,7 +64,11 @@ class DashboardProvider extends ChangeNotifier {
         );
       }
 
+      // This now overlaps with groupsFuture still in flight instead of
+      // waiting for it first.
       await _refreshSettings();
+
+      groups = await groupsFuture;
     } catch (e) {
       errorMessage = e.toString();
     } finally {

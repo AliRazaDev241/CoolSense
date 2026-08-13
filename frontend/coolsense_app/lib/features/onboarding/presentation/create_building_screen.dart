@@ -5,6 +5,7 @@ import '../data/building_api.dart';
 import '../../auth/domain/auth_provider.dart';
 import '../../../core/constants/constants.dart';
 import '../../../shared/ui/primitives.dart';
+import '../../../shared/ui/loading_lottie.dart';
 
 class CreateBuildingScreen extends StatefulWidget {
   const CreateBuildingScreen({super.key});
@@ -67,6 +68,14 @@ class _CreateBuildingScreenState extends State<CreateBuildingScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    // Covers the whole create-building call chain: POST /building/create
+    // followed by AuthProvider.completeOnboarding() (which itself fetches
+    // the role and persists session state) — _loading spans both, since
+    // it's only set false in the finally block after everything resolves.
+    if (_loading) {
+      return const Scaffold(body: LoadingLottie());
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -150,7 +159,7 @@ class _CreateBuildingScreenState extends State<CreateBuildingScreen> {
                     const SizedBox(height: AppSpacing.lg),
                     PrimaryBtn(
                       label: 'Create Building',
-                      loading: _loading,
+                      loading: false, // full-screen loader above handles it now
                       onPressed: _handleCreate,
                     ),
                   ],

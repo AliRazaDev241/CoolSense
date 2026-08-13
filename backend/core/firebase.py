@@ -6,7 +6,7 @@ import firebase_admin
 from firebase_admin import credentials, auth as firebase_auth
 from fastapi import HTTPException, status
 from dotenv import load_dotenv
-
+import traceback
 from core.logger import get_logger
 
 load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
@@ -45,3 +45,29 @@ def verify_google_id_token(id_token: str) -> dict:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not a Google sign-in token")
 
     return decoded
+
+from firebase_admin import messaging
+
+def send_push_to_tokens(
+    tokens: list[str], title: str, body: str, data: dict | None = None
+) -> list[str]:
+    """
+    Send a push notification to one or more FCM tokens.
+    Returns the subset of tokens that are dead/unregistered, so the
+    caller can clean them out of the DB.
+    """
+    invalid_tokens: list[str] = []
+    for token in tokens:
+        message = messaging.Message(
+            notification=messaging.Notification(title=title, body=body),
+            data={k: str(v) for k, v in (data or {}).items()},
+            token=token,
+        )
+        try:
+            messaging.send(message)
+        except messaging.UnregisteredError:
+            invalid_tokens.append(token)
+        except Exception as e:
+            logger.warning("Failed to send push to a device token: %s", e)
+            logger.warning("Traceback: %s", traceback.format_exc())
+    return invalid_tokens

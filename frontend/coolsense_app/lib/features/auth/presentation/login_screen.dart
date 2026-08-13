@@ -1,17 +1,13 @@
-
-
-
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../domain/auth_provider.dart';
-import '../data/google_auth_service.dart';   // ← NEW IMPORT
+import '../data/google_auth_service.dart'; // ← NEW IMPORT
 import '../../../core/constants/constants.dart';
 import '../../../shared/ui/primitives.dart';
 import 'register_screen.dart';
 import 'forgot_password_screen.dart';
-// import 'reset_password_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -23,7 +19,7 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _googleAuthService = GoogleAuthService();   // ← NEW FIELD
+  final _googleAuthService = GoogleAuthService(); // ← NEW FIELD
   String? _localError;
 
   @override
@@ -46,10 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final auth = context.read<AuthProvider>();
 
-    await auth.login(
-      email: email,
-      password: password,
-    );
+    await auth.login(email: email, password: password);
   }
 
   // ← NEW METHOD
@@ -63,7 +56,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final success = await auth.googleSignIn(idToken);
 
     if (!success && mounted) {
-      setState(() => _localError = auth.errorMessage ?? 'Google sign-in failed');
+      setState(
+        () => _localError = auth.errorMessage ?? 'Google sign-in failed',
+      );
     }
   }
 
@@ -88,7 +83,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     const Text(
                       'Smart AC',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -114,7 +112,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (error != null) ...[
                       Text(
                         error,
-                        style: TextStyle(color: theme.colorScheme.error, fontSize: 13),
+                        style: TextStyle(
+                          color: theme.colorScheme.error,
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                     ],
@@ -152,7 +153,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Expanded(child: Divider(color: theme.dividerColor)),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.sm,
+                          ),
                           child: Text(
                             'OR CONTINUE WITH',
                             style: TextStyle(
@@ -166,11 +169,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ],
                     ),
                     const SizedBox(height: AppSpacing.lg),
-                    // OutlineBtn(
-                    //   label: 'Sign in with Google',
-                    //   icon: const Text('G', style: TextStyle(fontWeight: FontWeight.bold)),
-                    //   onPressed: auth.isLoading ? null : _handleGoogleSignIn,   // ← CHANGED
-                    // ),
+                    
                     Center(
   child: OutlineBtn(
     label: 'Sign in with Google',
@@ -178,11 +177,15 @@ class _LoginScreenState extends State<LoginScreen> {
     onPressed: auth.isLoading ? null : _handleGoogleSignIn,
   ),
 ),
+
                     const SizedBox(height: AppSpacing.lg),
                     Center(
                       child: RichText(
                         text: TextSpan(
-                          style: TextStyle(fontSize: 14, color: theme.colorScheme.outline),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.outline,
+                          ),
                           children: [
                             const TextSpan(text: "Don't have an account? "),
                             TextSpan(
@@ -194,10 +197,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               recognizer: TapGestureRecognizer()
                                 ..onTap = () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => const RegisterScreen(),
-                                      ),
-                                    ),
+                                  MaterialPageRoute(
+                                    builder: (_) => const RegisterScreen(),
+                                  ),
+                                ),
                             ),
                           ],
                         ),

@@ -32,4 +32,11 @@ class NotificationsService {
     final json = await _client.patch('/notifications/read-all');
     return json['marked_read'] as int;
   }
+
+  /// Permanently deletes every notification for the current user.
+  /// Returns how many were deleted.
+  Future<int> clearAll() async {
+    final json = await _client.delete('/notifications');
+    return json['deleted'] as int;
+  }
 }
