@@ -6,7 +6,7 @@ import firebase_admin
 from firebase_admin import credentials, auth as firebase_auth
 from fastapi import HTTPException, status
 from dotenv import load_dotenv
-
+import traceback
 from core.logger import get_logger
 
 load_dotenv(dotenv_path=Path(__file__).parent.parent / ".env")
@@ -66,4 +66,5 @@ def send_push_to_tokens(
             invalid_tokens.append(token)
         except Exception as e:
             logger.warning("Failed to send push to a device token: %s", e)
+            logger.warning("Traceback: %s", traceback.format_exc())
     return invalid_tokens

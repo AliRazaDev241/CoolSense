@@ -394,6 +394,16 @@ class _AuthGateState extends State<AuthGate> {
 
   DateTime? _splashShownAt;
   bool _holdingPastMinimum = false;
+  bool _pushInitiated = false;
+
+  void _maybeInitPush(AuthProvider auth) {
+    if (auth.status == AuthStatus.authenticated && !_pushInitiated) {
+      _pushInitiated = true;
+      context.read<PushNotificationManager>().init();
+    } else if (auth.status != AuthStatus.authenticated) {
+      _pushInitiated = false;
+    }
+  }
 
   bool _wantsSplash(AuthProvider auth) {
     switch (auth.status) {
@@ -412,6 +422,7 @@ class _AuthGateState extends State<AuthGate> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    _maybeInitPush(auth);
     final wantsSplash = _wantsSplash(auth);
 
     if (wantsSplash) {
