@@ -34,7 +34,21 @@ class AuthProvider extends ChangeNotifier {
   User? user;
   int? activeBuildingId;
   UserRole? role;
-  bool isLoading = false;
+  int _loadingDepth = 0;
+  bool get isLoading => _loadingDepth > 0;
+
+  void _setLoading(bool loading) {
+    final wasLoading = isLoading;
+    if (loading) {
+      _loadingDepth++;
+    } else {
+      if (_loadingDepth > 0) _loadingDepth--;
+    }
+    if (wasLoading != isLoading) {
+      notifyListeners();
+    }
+  }
+
   String? errorMessage;
   String? email; // from GET /auth/me — User model itself has no email field
 
@@ -133,9 +147,8 @@ class AuthProvider extends ChangeNotifier {
 Future<bool> forgotPassword({
   required String email,
 }) async {
-  isLoading = true;
+  _setLoading(true);
   errorMessage = null;
-  notifyListeners();
 
   try {
     await _authService.forgotPassword(
@@ -145,10 +158,10 @@ Future<bool> forgotPassword({
     return true;
   } catch (e) {
     errorMessage = e.toString();
+    notifyListeners();
     return false;
   } finally {
-    isLoading = false;
-    notifyListeners();
+    _setLoading(false);
   }
 }
 
@@ -161,9 +174,8 @@ Future<bool> resetPassword({
   required String token,
   required String newPassword,
 }) async {
-  isLoading = true;
+  _setLoading(true);
   errorMessage = null;
-  notifyListeners();
 
   try {
     await _authService.resetPassword(
@@ -174,10 +186,10 @@ Future<bool> resetPassword({
     return true;
   } catch (e) {
     errorMessage = e.toString();
+    notifyListeners();
     return false;
   } finally {
-    isLoading = false;
-    notifyListeners();
+    _setLoading(false);
   }
 }
 
@@ -211,9 +223,8 @@ Future<bool> resetPassword({
 
 
 Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
-  isLoading = true;
+  _setLoading(true);
   errorMessage = null;
-  notifyListeners();
 
   try {
     final result = await call();
@@ -224,8 +235,6 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
     await _jwtStorage.saveUser(result.user);
 
     status = AuthStatus.authenticated;
-
-    // ADD THIS LINE
     notifyListeners();
 
     await resolveSession();
@@ -235,15 +244,11 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
   } catch (e) {
     errorMessage = e.toString();
     status = AuthStatus.unauthenticated;
-
-    // ADD THIS TOO
     notifyListeners();
-
     return false;
 
   } finally {
-    isLoading = false;
-    notifyListeners();
+    _setLoading(false);
   }
 }
 
@@ -253,8 +258,7 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
   /// login/register succeeds, and again on restoreSession at app
   /// startup so tier changes made server-side are picked up.
   Future<void> resolveSession() async {
-    isLoading = true;
-    notifyListeners();
+    _setLoading(true);
 
     try {
       final me = await _authService.getMe();
@@ -266,15 +270,17 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
         // for AuthGate to route to the admin/technician shell.
         activeBuildingId = null;
         role = null;
+        notifyListeners();
       } else if (me.buildingId != null) {
         await setActiveBuilding(me.buildingId!);
+      } else {
+        notifyListeners();
       }
-      // else: needsOnboarding will be true, AuthGate routes to onboarding.
     } catch (e) {
       errorMessage = e.toString();
-    } finally {
-      isLoading = false;
       notifyListeners();
+    } finally {
+      _setLoading(false);
     }
   }
 
@@ -283,9 +289,8 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
   /// member/manager). For the create/join-building onboarding flows,
   /// use completeOnboarding() instead — it avoids a two-notify race.
   Future<bool> setActiveBuilding(int buildingId) async {
-    isLoading = true;
+    _setLoading(true);
     errorMessage = null;
-    notifyListeners();
 
     try {
       final fetchedRole = await _buildingApi.fetchMyRole(buildingId);
@@ -293,13 +298,14 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
       role = fetchedRole;
       await _jwtStorage.saveActiveBuildingId(buildingId);
       await _jwtStorage.saveRole(fetchedRole);
+      notifyListeners();
       return true;
     } catch (e) {
       errorMessage = e.toString();
+      notifyListeners();
       return false;
     } finally {
-      isLoading = false;
-      notifyListeners();
+      _setLoading(false);
     }
   }
 
@@ -313,9 +319,8 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
   /// activeBuildingId/role still null — which falls straight through
   /// to DashboardShell and crashes on `activeBuildingId!`.
   Future<bool> completeOnboarding(int buildingId) async {
-    isLoading = true;
+    _setLoading(true);
     errorMessage = null;
-    notifyListeners();
 
     try {
       final fetchedRole = await _buildingApi.fetchMyRole(buildingId);
@@ -335,13 +340,14 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
       if (user != null) {
         await _jwtStorage.saveUser(user!);
       }
+      notifyListeners();
       return true;
     } catch (e) {
       errorMessage = e.toString();
+      notifyListeners();
       return false;
     } finally {
-      isLoading = false;
-      notifyListeners();
+      _setLoading(false);
     }
   }
 

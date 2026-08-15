@@ -25,7 +25,20 @@ class DashboardProvider extends ChangeNotifier {
   final Set<int> selectedGroupIds = {};
   final Set<int> selectedAcIds = {};
 
-  bool isLoading = false;
+  int _loadingDepth = 0;
+  bool get isLoading => _loadingDepth > 0;
+
+  void _setLoading(bool loading) {
+    final wasLoading = isLoading;
+    if (loading) {
+      _loadingDepth++;
+    } else {
+      if (_loadingDepth > 0) _loadingDepth--;
+    }
+    if (wasLoading != isLoading) {
+      notifyListeners();
+    }
+  }
   bool isApplying = false;
   String? errorMessage;
 
@@ -54,9 +67,8 @@ class DashboardProvider extends ChangeNotifier {
     if (hasLoadedOnce && _buildingId == buildingId && !forceRefresh) return;
 
     _buildingId = buildingId;
-    isLoading = true;
+    _setLoading(true);
     errorMessage = null;
-    notifyListeners();
 
     try {
       // Fire both immediately — groupsFuture doesn't block settings/sensor
@@ -81,12 +93,13 @@ class DashboardProvider extends ChangeNotifier {
       await _refreshSettings();
 
       groups = await groupsFuture;
+      notifyListeners();
     } catch (e) {
       errorMessage = e.toString();
-    } finally {
-      isLoading = false;
-      hasLoadedOnce = true;
       notifyListeners();
+    } finally {
+      hasLoadedOnce = true;
+      _setLoading(false);
     }
   }
 
