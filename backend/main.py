@@ -47,12 +47,6 @@ async def unhandled_exception_handler(request: Request, exc: Exception):
 def root():
     return {"message": "CoolSense API is running"}
 
-@app.get("/test-critical-error")
-def test_critical_error():
-    raise ValueError("This is a deliberate test error for admin alerts")
-
-
-
 # ==========================
 # ROUTERS
 # ==========================
