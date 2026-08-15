@@ -165,6 +165,7 @@ class _LoadingBarState extends State<LoadingBar>
               child: Lottie(
                 composition: composition,
                 controller: _controller,
+                animate: false, // Forces Lottie to obey the external controller
                 width: widget.width,
                 height: widget.height,
                 fit: BoxFit.fill,

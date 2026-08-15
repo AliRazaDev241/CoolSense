@@ -64,10 +64,7 @@ class LoadingIcon extends StatefulWidget {
   State<LoadingIcon> createState() => _LoadingIconState();
 }
 
-class _LoadingIconState extends State<LoadingIcon>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this);
-
+class _LoadingIconState extends State<LoadingIcon> {
   LottieComposition? _composition;
 
   @override
@@ -76,26 +73,13 @@ class _LoadingIconState extends State<LoadingIcon>
 
     final cached = LoadingIcon._cachedComposition;
     if (cached != null) {
-      _applyComposition(cached);
+      _composition = cached;
     } else {
       LoadingIcon._load().then((composition) {
         if (!mounted) return;
-        setState(() => _applyComposition(composition));
+        setState(() => _composition = composition);
       });
     }
-  }
-
-  void _applyComposition(LottieComposition composition) {
-    _composition = composition;
-    _controller
-      ..duration = composition.duration
-      ..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   @override
@@ -114,9 +98,10 @@ class _LoadingIconState extends State<LoadingIcon>
               colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
               child: Lottie(
                 composition: composition,
-                controller: _controller,
                 width: widget.size,
                 height: widget.size,
+                repeat: true,
+                animate: true,
               ),
             ),
     );

@@ -8,9 +8,9 @@ class ApiConstants {
   // static const String baseUrl = 'http://10.45.191.187:8000';
   // static const String baseUrl = 'http://10.45.191.96:8000';
   // static const String baseUrl = 'http://192.168.100.34:8000';
-  // static const String baseUrl = 'http://192.168.1.4:8000';
+  static const String baseUrl = 'http://192.168.1.2:8000';
 
-  static const String baseUrl = 'https://ethically-equator-stylishly.ngrok-free.dev';
+  // static const String baseUrl = 'https://ethically-equator-stylishly.ngrok-free.dev';
 
   static const Duration connectTimeout = Duration(seconds: 10);
   static const Duration receiveTimeout = Duration(seconds: 10);

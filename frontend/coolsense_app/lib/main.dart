@@ -256,17 +256,58 @@ class _AuthGateState extends State<AuthGate> {
   static const _minSplashDuration = Duration(milliseconds: 450);
 
   DateTime? _splashShownAt;
-  bool _holdingPastMinimum = false;
+  bool _pastMinimum = false;
+  bool _minimumTimerScheduled = false;
+  bool _barFinished = false;
+  bool _inSplashSession = false;
   int? _dashboardPreloadedFor;
+
+  /// Latched per-session: starts true, transitions to false exactly once
+  /// when both the data is ready AND min-duration has elapsed, then stays
+  /// false until the session ends. This prevents LoadingBar from ever
+  /// seeing a false→true re-arm within a single splash, which would
+  /// restart its crawl animation from 0%.
+  bool _barIsLoading = true;
+
+  // Tracks the last-seen AuthStatus so the listener below can detect
+  // the transition *into* unauthenticated (logout / 401 kick).
+  AuthStatus? _lastAuthStatus;
+
+  @override
+  void initState() {
+    super.initState();
+    // Reset the dashboard preload guard on logout so re-login to the
+    // same building doesn't skip loadAll() and hang the splash forever.
+    // Deferred to addPostFrameCallback because context.read isn't safe
+    // inside initState itself.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<AuthProvider>().addListener(_onAuthChanged);
+    });
+  }
+
+  @override
+  void dispose() {
+    // Safe even if addPostFrameCallback hasn't fired yet — removeListener
+    // silently no-ops if the listener was never added.
+    context.read<AuthProvider>().removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  void _onAuthChanged() {
+    final auth = context.read<AuthProvider>();
+    if (auth.status == AuthStatus.unauthenticated &&
+        _lastAuthStatus != AuthStatus.unauthenticated) {
+      _dashboardPreloadedFor = null;
+    }
+    _lastAuthStatus = auth.status;
+  }
 
   void _maybePreloadDashboard(AuthProvider auth) {
     if (!auth.hasActiveBuilding) return;
     final buildingId = auth.activeBuildingId!;
     if (_dashboardPreloadedFor == buildingId) return;
     _dashboardPreloadedFor = buildingId;
-    // Fire-and-forget: DashboardProvider's own isLoading/hasLoadedOnce
-    // drive the splash hold in _wantsSplash below. DashboardScreen's
-    // own loadAll call becomes a no-op once this finishes.
     context.read<DashboardProvider>().loadAll(buildingId);
   }
 
@@ -280,12 +321,36 @@ class _AuthGateState extends State<AuthGate> {
         if (auth.isAdmin || auth.isTechnician) return false;
         if (auth.needsOnboarding) return false;
         if (!auth.hasActiveBuilding) return auth.isLoading;
-        // Manager/member with a resolved building: hold the splash
-        // until the dashboard's first fetch lands, so DashboardShell
-        // mounts with data already warm instead of showing its own
-        // loading state right after the splash.
         return !dashboard.hasLoadedOnce || dashboard.isLoading;
     }
+  }
+
+  void _handleSplashFinished() {
+    if (!mounted || _barFinished) return;
+    setState(() => _barFinished = true);
+  }
+
+  /// Returns true once the minimum splash duration has elapsed (or was
+  /// never needed). Schedules a single delayed setState to re-evaluate
+  /// if still waiting.
+  bool _minDurationElapsed() {
+    if (_pastMinimum) return true;
+    if (_splashShownAt == null) return true;
+
+    final remaining =
+        _minSplashDuration - DateTime.now().difference(_splashShownAt!);
+    if (remaining <= Duration.zero) {
+      _pastMinimum = true;
+      return true;
+    }
+
+    if (!_minimumTimerScheduled) {
+      _minimumTimerScheduled = true;
+      Future.delayed(remaining, () {
+        if (mounted) setState(() => _pastMinimum = true);
+      });
+    }
+    return false;
   }
 
   @override
@@ -295,32 +360,52 @@ class _AuthGateState extends State<AuthGate> {
     _maybePreloadDashboard(auth);
     final wantsSplash = _wantsSplash(auth, dashboard);
 
-    if (wantsSplash) {
-      _splashShownAt ??= DateTime.now();
-      _holdingPastMinimum = false;
-      return const _SplashScreen();
+    // ── Splash session lifecycle ──────────────────────────────────
+    //
+    // Enter a new session the first frame wantsSplash is true.
+    // Once entered, the session stays open (and the _SplashScreen
+    // widget stays mounted at the same tree position) until the
+    // bar's finish animation completes (_barFinished).
+    if (wantsSplash && !_inSplashSession) {
+      _inSplashSession = true;
+      _splashShownAt = DateTime.now();
+      _pastMinimum = false;
+      _minimumTimerScheduled = false;
+      _barFinished = false;
+      _barIsLoading = true;
     }
 
-    // Underlying state no longer wants the splash — but hold it if we
-    // haven't shown it for the minimum window yet, so a fast-resolving
-    // session/login doesn't flash it for one frame.
-    if (_splashShownAt != null && !_holdingPastMinimum) {
-      final remaining =
-          _minSplashDuration - DateTime.now().difference(_splashShownAt!);
-      if (remaining > Duration.zero) {
-        _holdingPastMinimum = true;
-        Future.delayed(remaining, () {
-          if (mounted) setState(() => _splashShownAt = null);
-        });
-        return const _SplashScreen();
+    if (_inSplashSession && !_barFinished) {
+      // Latch _barIsLoading: once it goes false it can never go back
+      // to true within the same session.  This guarantees LoadingBar's
+      // didUpdateWidget only ever sees one true→false transition,
+      // preventing any re-arm restart of the crawl animation.
+      if (_barIsLoading && !wantsSplash && _minDurationElapsed()) {
+        _barIsLoading = false;
       }
-      _splashShownAt = null;
-    }
-    if (_holdingPastMinimum) return const _SplashScreen();
 
+      return _SplashScreen(
+        isLoading: _barIsLoading,
+        onFinished: _handleSplashFinished,
+      );
+    }
+
+    // Session finished — reset for next time.
+    if (_inSplashSession) {
+      _splashShownAt = null;
+      _inSplashSession = false;
+    }
+
+    // ── Destination routing ───────────────────────────────────────
     switch (auth.status) {
       case AuthStatus.unknown:
-        return const _SplashScreen(); // unreachable — wantsSplash covers this
+        // Defensive — _wantsSplash returns true for unknown, so this
+        // is only reachable if the session just finished and status
+        // hasn't updated yet.
+        return _SplashScreen(
+          isLoading: true,
+          onFinished: _handleSplashFinished,
+        );
       case AuthStatus.unauthenticated:
         return const LoginScreen();
       case AuthStatus.authenticated:
@@ -334,23 +419,21 @@ class _AuthGateState extends State<AuthGate> {
 }
 
 class _SplashScreen extends StatelessWidget {
-  const _SplashScreen();
+  const _SplashScreen({required this.isLoading, required this.onFinished});
+
+  final bool isLoading;
+  final VoidCallback onFinished;
 
   @override
   Widget build(BuildContext context) {
-    // AuthGate already owns the "when to stop showing splash" timing
-    // (see _wantsSplash / _holdingPastMinimum) — this widget itself
-    // gets unmounted directly by AuthGate rather than via LoadingGate,
-    // so the bar just holds at its pending cap for as long as it's
-    // mounted rather than ever calling finish.
-    return const Scaffold(
+    return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            LoadingIcon(),
-            SizedBox(height: 24),
-            LoadingBar(isLoading: true),
+            const LoadingIcon(),
+            const SizedBox(height: 24),
+            LoadingBar(isLoading: isLoading, onFinished: onFinished),
           ],
         ),
       ),
