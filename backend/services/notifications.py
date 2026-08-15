@@ -12,9 +12,9 @@ logger = get_logger(__name__)
 
 DEFAULT_PREFERENCES_BY_TIER: dict[str, dict[str, bool]] = {
     "admin": {
+        "push_notifications": True,
         "error_alerts": True,
         "device_health_alerts": True,
-        "technician_activity": True,
     },
     "manager": {
         "push_notifications": True,

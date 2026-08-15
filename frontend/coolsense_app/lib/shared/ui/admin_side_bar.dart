@@ -76,6 +76,13 @@ class _AdminSideBarState extends State<AdminSideBar> {
           title: 'Notification Manager',
           children: [
             MenuToggleRow(
+              icon: Icons.notifications_outlined,
+              iconColor: const Color(0xFF22C55E),
+              label: 'Push Notifications',
+              value: prefValue('push_notifications'),
+              onChanged: (v) => setPref('push_notifications', v),
+            ),
+            MenuToggleRow(
               icon: Icons.warning_amber_outlined,
               iconColor: const Color(0xFFEF4444),
               label: 'Error Alerts',
@@ -88,14 +95,6 @@ class _AdminSideBarState extends State<AdminSideBar> {
               label: 'Device Health Alerts',
               value: prefValue('device_health_alerts'),
               onChanged: (v) => setPref('device_health_alerts', v),
-            ),
-            MenuToggleRow(
-              icon: Icons.build_outlined,
-              iconColor: const Color(0xFF7C6AED),
-              label: 'Technician Activity',
-              value: prefValue('technician_activity'),
-              onChanged: (v) => setPref('technician_activity', v),
-              isLast: true,
             ),
           ],
         ),
