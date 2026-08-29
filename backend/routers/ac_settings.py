@@ -48,7 +48,7 @@ def change_settings_bulk(
 ):
     """Apply an AC settings change to one or more ACs at once (e.g. group/filter remote control)"""
     try:
-        updated_rows = ACsettings_services.upsert_ac_settings_bulk(settings_data, db)
+        updated_rows = ACsettings_services.upsert_ac_settings_bulk(settings_data, current_user, db)
     except HTTPException as e:
         app_logger.error(
             "User %s failed bulk settings update for ACs %s: %s",

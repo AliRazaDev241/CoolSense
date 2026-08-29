@@ -77,4 +77,24 @@ class NotificationsProvider extends ChangeNotifier {
       // Best-effort — see doc comment above.
     }
   }
+
+  /// Permanently deletes every notification. Unlike the mark-read
+  /// actions above, failure is surfaced (returns false) rather than
+  /// silently swallowed — this is destructive, so the caller should
+  /// know if it didn't actually happen and show the person something.
+  Future<bool> clearAll() async {
+    if (notifications.isEmpty) return true;
+
+    try {
+      await _service.clearAll();
+      notifications = [];
+      unreadCount = 0;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      errorMessage = e is ApiException ? e.message : e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
 }

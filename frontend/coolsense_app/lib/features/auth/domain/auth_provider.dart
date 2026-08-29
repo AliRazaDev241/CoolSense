@@ -377,5 +377,48 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
     status = AuthStatus.unauthenticated;
     notifyListeners();
   }
+  Future<bool> updateUsername(String username) async {
+  isLoading = true;
+  errorMessage = null;
+  notifyListeners();
+
+  try {
+    final updatedUser = await _authService.updateUsername(username: username);
+    user = updatedUser;
+    await _jwtStorage.saveUser(updatedUser);
+    return true;
+  } catch (e) {
+    errorMessage = e.toString();
+    return false;
+  } finally {
+    isLoading = false;
+    notifyListeners();
+  }
+}
+
+Future<bool> updatePassword({
+  required String currentPassword,
+  required String newPassword,
+  required String confirmPassword,
+}) async {
+  isLoading = true;
+  errorMessage = null;
+  notifyListeners();
+
+  try {
+    await _authService.updatePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+      confirmPassword: confirmPassword,
+    );
+    return true;
+  } catch (e) {
+    errorMessage = e.toString();
+    return false;
+  } finally {
+    isLoading = false;
+    notifyListeners();
+  }
+}
 }
 

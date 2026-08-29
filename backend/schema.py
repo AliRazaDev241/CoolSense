@@ -625,3 +625,39 @@ class ResetPasswordRequest(BaseModel):
 class GoogleAuthRequest(BaseModel):
     """Validates input when a client submits a Firebase ID token after Google sign-in"""
     id_token: str = Field(min_length=1)
+
+class UsernameUpdate(BaseModel):
+    username: str = Field(max_length=50, min_length=3, pattern=r"^[a-zA-Z0-9_]+$")
+
+
+class PasswordUpdate(BaseModel):
+    current_password: str = Field(min_length=1)
+    new_password: str = Field(min_length=8, max_length=100)
+    confirm_password: str = Field(min_length=8, max_length=100)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_password_strength(cls, v):
+        errors = []
+        if not re.search(r"[A-Z]", v):
+            errors.append("at least one uppercase letter")
+        if not re.search(r"[a-z]", v):
+            errors.append("at least one lowercase letter")
+        if not re.search(r"\d", v):
+            errors.append("at least one number")
+        if not re.search(r"[!@#$%^&*(),.?\":{}|<>]", v):
+            errors.append("at least one special character")
+        if errors:
+            raise ValueError(f"Password must contain: {', '.join(errors)}")
+        return v
+
+    @field_validator("confirm_password")
+    @classmethod
+    def passwords_match(cls, v, info):
+        new_password = info.data.get("new_password")
+        if new_password is not None and v != new_password:
+            raise ValueError("passwords do not match")
+        return v
+
+class DeviceTokenRegister(BaseModel):
+    fcm_token: str = Field(min_length=1)

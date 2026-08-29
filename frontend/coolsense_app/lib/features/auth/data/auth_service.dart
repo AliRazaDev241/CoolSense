@@ -146,6 +146,28 @@ Future<AuthResult> googleSignIn({
       },
     );
   }
+  Future<User> updateUsername({required String username}) async {
+  final json = await _client.patch(
+    '/auth/username',
+    data: {'username': username},
+  );
+  return User.fromJson(json);
+}
+
+Future<void> updatePassword({
+  required String currentPassword,
+  required String newPassword,
+  required String confirmPassword,
+}) async {
+  await _client.patch(
+    '/auth/password',
+    data: {
+      'current_password': currentPassword,
+      'new_password': newPassword,
+      'confirm_password': confirmPassword,
+    },
+  );
+}
 }
 
 

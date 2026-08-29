@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 #new added
 import re
 import secrets
-
+from fastapi import HTTPException
 from core.auth import get_password_hash, verify_password
 from core.logger import get_logger
 from models import User, Member, Role
@@ -164,3 +164,21 @@ def authenticate_or_create_google_user(decoded_token: dict, db: Session) -> User
     db.refresh(new_user)
     logger.info(f"Google user created: {new_user.email} (ID: {new_user.id})")
     return new_user
+
+def update_username(user: User, new_username: str, db: Session) -> User:
+    existing = get_user_by_username(new_username, db)
+    if existing and existing.id != user.id:
+        raise HTTPException(status_code=400, detail="Username already taken")
+    user.username = new_username
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+def update_password(user: User, current_password: str, new_password: str, db: Session) -> User:
+    if not verify_password(current_password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    user.password_hash = get_password_hash(new_password)
+    db.commit()
+    db.refresh(user)
+    return user

@@ -248,3 +248,16 @@ def google_auth(payload: schema.GoogleAuthRequest, db: DbSession):
         token=schema.Token(access_token=token),
         user=user_response,
     )
+
+@router.patch("/username", response_model=schema.UserResponse)
+def update_username(payload: schema.UsernameUpdate, current_user: CurrentUser, db: DbSession):
+    """Change the logged-in user's username."""
+    updated_user = auth_service.update_username(current_user, payload.username, db)
+    return schema.UserResponse.model_validate(updated_user)
+
+
+@router.patch("/password")
+def update_password(payload: schema.PasswordUpdate, current_user: CurrentUser, db: DbSession):
+    """Change the logged-in user's password."""
+    auth_service.update_password(current_user, payload.current_password, payload.new_password, db)
+    return {"message": "Password updated successfully"}
