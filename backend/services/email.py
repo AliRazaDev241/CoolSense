@@ -1,6 +1,8 @@
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig
 import os
+from core.logger import get_logger
 
+logger = get_logger("email")
 
 conf = ConnectionConfig(
     MAIL_USERNAME=os.getenv("MAIL_USERNAME"),
@@ -28,4 +30,11 @@ async def send_email(
 
     mail = FastMail(conf)
 
-    await mail.send_message(message)
+    try:
+        await mail.send_message(message)
+    except Exception as e:
+        logger.critical(
+            "Email sending failed — mail service may be down (to=%s, subject=%s): %s",
+            recipient, subject, type(e).__name__, exc_info=True
+        )
+        raise

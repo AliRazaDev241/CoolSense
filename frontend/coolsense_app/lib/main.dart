@@ -38,6 +38,7 @@ import 'features/notifications/data/notifications_service.dart';
 import 'features/notifications/domain/notifications_provider.dart';
 import 'features/notifications/data/notification_preferences_service.dart';
 import 'features/notifications/domain/notification_preferences_provider.dart';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'features/notifications/data/push_token_service.dart';
 import 'core/push/push_notification_manager.dart';
@@ -195,7 +196,6 @@ class _CoolSenseAppState extends State<CoolSenseApp> {
               AnalyticsProvider(analyticsService: ctx.read<AnalyticsService>()),
         ),
         ChangeNotifierProvider(create: (_) => ShellTabController()),
-
         ChangeNotifierProvider<AuthProvider>(
           create: (context) {
             final authProvider = AuthProvider(
