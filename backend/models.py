@@ -271,13 +271,6 @@ class SensorReading(Base):
     def __repr__(self):
         return f"<SensorReading device={self.device_id} power={self.power_usage}>"
 
-    def __repr__(self):
-        return (
-            f"<SensorReading ac={self.ac_id} "
-            f"temp={self.surrounding_temperature}"
-            f"power={self.power_usage}>"
-        )
-
 class Group(Base):
     __tablename__ = "groups"
 

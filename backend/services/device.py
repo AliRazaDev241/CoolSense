@@ -101,8 +101,7 @@ def link_device_to_ac(db: Session, link_data: schema.DeviceLinkRequest) -> tuple
 
     return device, ac
 
-
-def record_sensor_reading(db: Session, payload: schema.SensorReadingCreate) -> models.SensorReading:
+def record_sensor_reading(db: Session, payload: schema.SensorReadingCreate) -> tuple[models.SensorReading, models.Device]:
     device = db.query(models.Device).filter(models.Device.secret_key == payload.secret_key).first()
     if device is None:
         raise HTTPException(status_code=404, detail="Device not found")
@@ -124,9 +123,6 @@ def record_sensor_reading(db: Session, payload: schema.SensorReadingCreate) -> m
     )
     db.add(reading)
 
-    # Sensor-reading calls are the post-claim heartbeat — /device/initialize
-    # is only used pre-claim, so this is the only place last_seen_at/is_online
-    # get refreshed once a device is linked to an AC.
     device.last_seen_at = now
     device.is_online = True
 
@@ -137,4 +133,4 @@ def record_sensor_reading(db: Session, payload: schema.SensorReadingCreate) -> m
         db.rollback()
         raise HTTPException(status_code=500, detail="Failed to record sensor reading")
 
-    return reading
+    return reading, device

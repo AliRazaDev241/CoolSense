@@ -1334,7 +1334,47 @@ Completes pairing: called by the app after a user reads the OTP off the ESP32 an
 ##### Errors
 400 Invalid or unrecognized pairing code, 400 This AC already has a linked device, 403 Not a member of this building / insufficient permissions, 404 AC not found, 422 Validation error
 
+---
 
+### Submit Sensor Reading
+
+#### **Endpoint:** `POST /device/sensor-reading`
+*Unauthenticated — the device authenticates itself via `secret_key`, not a user Bearer token.*
+
+##### Usage
+Called by ESP32 firmware (AC Controller only) to log temperature/humidity/power
+readings. Also doubles as the post-claim heartbeat — this is the only place
+`last_seen_at`/`is_online` are refreshed once a device is `claimed` (`/device/initialize`
+is pre-claim only). Requires the device to already be `claimed` and linked to an AC.
+
+##### Request
+```json
+{
+  "secret_key": "string",
+  "surrounding_temperature": 26.5,
+  "room_humidity": 45.0,
+  "power_usage": 1500.0,
+  "energy_usage": 0.75,
+  "current_consumption": 7.5,
+  "voltage": 220.0,
+  "hardware_power_on": true
+}
+```
+All fields except `secret_key` are optional — omit any sensor the hardware
+revision doesn't have.
+
+##### Response — `200 OK`
+```json
+{
+  "id": 0,
+  "device_id": 0,
+  "ac_id": 0,
+  "timestamp": "2026-08-29T18:23:44.005Z"
+}
+```
+
+##### Errors
+403 Device is not claimed to an AC, 404 Device not found, 422 Validation error
 ## Reference Data
 
 *Endpoints for static/lookup data used to populate dropdowns and selectors elsewhere in the app.*

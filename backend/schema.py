@@ -273,7 +273,6 @@ class SensorReadingResponse(BaseModel):
     id: int
     ac_id: int
     surrounding_temperature: Optional[float] = None
-    outside_temperature: Optional[float] = None
     room_humidity: Optional[float] = None
     power_usage: Optional[float] = None
     current_consumption: Optional[float] = None
@@ -532,6 +531,44 @@ class LogsResponse(BaseModel):
     log_type: str
     entries: List[LogEntry]
 
+
+ 
+class IRCodeCreate(BaseModel):
+    """One command's IR code, as captured by the Initializer device."""
+ 
+    command_name: str = Field(min_length=1, max_length=50)
+    # JSONB column on the model — shape depends on protocol (e.g. NEC vs
+    # raw timing array), so left as Any rather than a fixed structure.
+    # ASSUMPTION: accepting whatever JSON-serializable shape the ESP sends;
+    # tighten this to a specific model if you standardize the capture format.
+    raw_data: Any
+    protocol: Optional[str] = Field(default=None, max_length=20)
+    frequency: int = 38
+    is_verified: bool = False
+ 
+ 
+class BrandRegisterRequest(BaseModel):
+    """Validates input when the Initializer registers a brand + its IR codes."""
+ 
+    brand_name: str = Field(min_length=1, max_length=50)
+    ir_codes: List[IRCodeCreate] = Field(min_length=1)
+ 
+ 
+class IRCodeResponse(BaseModel):
+    id: int
+    command_name: str
+    protocol: Optional[str] = None
+    frequency: int
+    is_verified: bool
+ 
+    model_config = ConfigDict(from_attributes=True)
+ 
+ 
+class BrandRegisterResponse(BaseModel):
+    brand_id: int
+    brand_name: str
+    codes_registered: int
+    ir_codes: List[IRCodeResponse]
 
 
 class DeviceInitializationRequest(BaseModel):

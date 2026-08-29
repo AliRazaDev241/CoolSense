@@ -15,7 +15,6 @@ from services import device as device_service
 router = APIRouter(prefix="/device", tags=["Device"])
 logger = get_logger("device")
 
-
 @router.post("/initialize", response_model=schema.DeviceInitializationResponse)
 def initialize_device(payload: schema.DeviceInitializationRequest, db: Session = Depends(get_db)):
     try:
@@ -53,7 +52,7 @@ def link_device(
 @router.post("/sensor-reading", response_model=schema.SensorReadingIngestResponse)
 def submit_sensor_reading(payload: schema.SensorReadingCreate, db: Session = Depends(get_db)):
     try:
-        reading = device_service.record_sensor_reading(db, payload)
+        reading, device = device_service.record_sensor_reading(db, payload)   # ← unpack tuple
     except HTTPException as e:
         logger.warning(f"Sensor reading rejected for secret_key={payload.secret_key[:8]}...: {e.detail}")
         raise
@@ -62,6 +61,6 @@ def submit_sensor_reading(payload: schema.SensorReadingCreate, db: Session = Dep
     return schema.SensorReadingIngestResponse(
         id=reading.id,
         device_id=reading.device_id,
-        ac_id=reading.device.ac_id,  # requires SensorReading.device relationship — see note below
+        ac_id=device.ac_id,          # ← was reading.device.ac_id
         timestamp=reading.timestamp,
     )

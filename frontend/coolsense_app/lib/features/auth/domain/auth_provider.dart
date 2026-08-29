@@ -105,7 +105,6 @@ class AuthProvider extends ChangeNotifier {
   Future<bool> login({required String email, required String password}) =>
       _runAuthCall(() => _authService.login(email: email, password: password));
 
-  
   Future<bool> googleSignIn(String idToken) =>
       _runAuthCall(() => _authService.googleSignIn(idToken: idToken));
 
@@ -125,132 +124,119 @@ class AuthProvider extends ChangeNotifier {
 
   // Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
   Future<bool> register({
-  required String username,
-  required String email,
-  required String password,
-  required String confirmPassword,
-}) => _runAuthCall(
-  () => _authService.register(
-    username: username,
-    email: email,
-    password: password,
-    confirmPassword: confirmPassword,
-  ),
-);
-
-
-// -----------------------------
-// Forgot Password
-// -----------------------------
-
-// Future<bool> forgotPassword(String email) async {
-Future<bool> forgotPassword({
-  required String email,
-}) async {
-  _setLoading(true);
-  errorMessage = null;
-
-  try {
-    await _authService.forgotPassword(
+    required String username,
+    required String email,
+    required String password,
+    required String confirmPassword,
+  }) => _runAuthCall(
+    () => _authService.register(
+      username: username,
       email: email,
-    );
+      password: password,
+      confirmPassword: confirmPassword,
+    ),
+  );
 
-    return true;
-  } catch (e) {
-    errorMessage = e.toString();
-    notifyListeners();
-    return false;
-  } finally {
-    _setLoading(false);
+  // -----------------------------
+  // Forgot Password
+  // -----------------------------
+
+  // Future<bool> forgotPassword(String email) async {
+  Future<bool> forgotPassword({required String email}) async {
+    _setLoading(true);
+    errorMessage = null;
+
+    try {
+      await _authService.forgotPassword(email: email);
+
+      return true;
+    } catch (e) {
+      errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    } finally {
+      _setLoading(false);
+    }
   }
-}
 
+  // -----------------------------
+  // Reset Password
+  // -----------------------------
 
-// -----------------------------
-// Reset Password
-// -----------------------------
+  Future<bool> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    _setLoading(true);
+    errorMessage = null;
 
-Future<bool> resetPassword({
-  required String token,
-  required String newPassword,
-}) async {
-  _setLoading(true);
-  errorMessage = null;
+    try {
+      await _authService.resetPassword(token: token, newPassword: newPassword);
 
-  try {
-    await _authService.resetPassword(
-      token: token,
-      newPassword: newPassword,
-    );
-
-    return true;
-  } catch (e) {
-    errorMessage = e.toString();
-    notifyListeners();
-    return false;
-  } finally {
-    _setLoading(false);
+      return true;
+    } catch (e) {
+      errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    } finally {
+      _setLoading(false);
+    }
   }
-}
 
+  // Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
+  //     isLoading = true;
+  //     errorMessage = null;
+  //     notifyListeners();
 
-// Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
-//     isLoading = true;
-//     errorMessage = null;
-//     notifyListeners();
+  //     try {
+  //       final result = await call();
+  //       user = result.user;
+  //       await _jwtStorage.saveToken(result.token);
+  //       await _jwtStorage.saveUser(result.user);
+  //       status = AuthStatus.authenticated;
 
-//     try {
-//       final result = await call();
-//       user = result.user;
-//       await _jwtStorage.saveToken(result.token);
-//       await _jwtStorage.saveUser(result.user);
-//       status = AuthStatus.authenticated;
+  //       // resolveSession replaces the old buildingId-only branch here —
+  //       // it handles admin/technician/manager/member/no-building in one
+  //       // place via GET /auth/me, instead of only checking user.buildingId.
+  //       await resolveSession();
+  //       return true;
+  //     } catch (e) {
+  //       errorMessage = e.toString();
+  //       status = AuthStatus.unauthenticated;
+  //       return false;
+  //     } finally {
+  //       isLoading = false;
+  //       notifyListeners();
+  //     }
+  //   }
 
-//       // resolveSession replaces the old buildingId-only branch here —
-//       // it handles admin/technician/manager/member/no-building in one
-//       // place via GET /auth/me, instead of only checking user.buildingId.
-//       await resolveSession();
-//       return true;
-//     } catch (e) {
-//       errorMessage = e.toString();
-//       status = AuthStatus.unauthenticated;
-//       return false;
-//     } finally {
-//       isLoading = false;
-//       notifyListeners();
-//     }
-//   }
+  Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
+    _setLoading(true);
+    errorMessage = null;
 
+    try {
+      final result = await call();
 
-Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
-  _setLoading(true);
-  errorMessage = null;
+      user = result.user;
 
-  try {
-    final result = await call();
+      await _jwtStorage.saveToken(result.token);
+      await _jwtStorage.saveUser(result.user);
 
-    user = result.user;
+      status = AuthStatus.authenticated;
+      notifyListeners();
 
-    await _jwtStorage.saveToken(result.token);
-    await _jwtStorage.saveUser(result.user);
+      await resolveSession();
 
-    status = AuthStatus.authenticated;
-    notifyListeners();
-
-    await resolveSession();
-
-    return true;
-
-  } catch (e) {
-    errorMessage = e.toString();
-    status = AuthStatus.unauthenticated;
-    notifyListeners();
-    return false;
-
-  } finally {
-    _setLoading(false);
+      return true;
+    } catch (e) {
+      errorMessage = e.toString();
+      status = AuthStatus.unauthenticated;
+      notifyListeners();
+      return false;
+    } finally {
+      _setLoading(false);
+    }
   }
-}
 
   /// Calls GET /auth/me and resolves what shell/flow the user belongs
   /// in: admin shell, technician shell, an existing building (fetch
@@ -377,48 +363,46 @@ Future<bool> _runAuthCall(Future<AuthResult> Function() call) async {
     status = AuthStatus.unauthenticated;
     notifyListeners();
   }
+
   Future<bool> updateUsername(String username) async {
-  isLoading = true;
-  errorMessage = null;
-  notifyListeners();
-
-  try {
-    final updatedUser = await _authService.updateUsername(username: username);
-    user = updatedUser;
-    await _jwtStorage.saveUser(updatedUser);
-    return true;
-  } catch (e) {
-    errorMessage = e.toString();
-    return false;
-  } finally {
-    isLoading = false;
+    _setLoading(true);
+    errorMessage = null;
     notifyListeners();
+
+    try {
+      final updatedUser = await _authService.updateUsername(username: username);
+      user = updatedUser;
+      await _jwtStorage.saveUser(updatedUser);
+      return true;
+    } catch (e) {
+      errorMessage = e.toString();
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  Future<bool> updatePassword({
+    required String currentPassword,
+    required String newPassword,
+    required String confirmPassword,
+  }) async {
+    _setLoading(true);
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authService.updatePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+        confirmPassword: confirmPassword,
+      );
+      return true;
+    } catch (e) {
+      errorMessage = e.toString();
+      return false;
+    } finally {
+      _setLoading(false);
+    }
   }
 }
-
-Future<bool> updatePassword({
-  required String currentPassword,
-  required String newPassword,
-  required String confirmPassword,
-}) async {
-  isLoading = true;
-  errorMessage = null;
-  notifyListeners();
-
-  try {
-    await _authService.updatePassword(
-      currentPassword: currentPassword,
-      newPassword: newPassword,
-      confirmPassword: confirmPassword,
-    );
-    return true;
-  } catch (e) {
-    errorMessage = e.toString();
-    return false;
-  } finally {
-    isLoading = false;
-    notifyListeners();
-  }
-}
-}
-
