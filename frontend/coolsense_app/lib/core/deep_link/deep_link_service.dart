@@ -34,45 +34,7 @@ class DeepLinkService {
   }
 
 
-  // void _handleUri(
-  //   Uri uri,
-  //   Function(String token) onResetPassword,
-  // ) {
-
-  //   print("Received deep link: $uri");
-
-
-  //   if (uri.scheme == "smarac" &&
-  //       uri.host == "reset-password") {
-
-  //     final token = uri.queryParameters["token"];
-
-
-  //     if (token != null && token.isNotEmpty) {
-
-  //       onResetPassword(token);
-
-  //     }
-  //   }
-  // }
-// void _handleUri(
-//   Uri uri,
-//   Function(String token) onResetPassword,
-// ) {
-
-//   print("Received deep link: $uri");
-
-//   if (uri.path == "/reset-password") {
-
-//     final token = uri.queryParameters["token"];
-
-//     if (token != null && token.isNotEmpty) {
-
-//       onResetPassword(token);
-
-//     }
-//   }
-// }
+  
 
 
 void _handleUri(

@@ -1,3 +1,4 @@
+
 import 'package:dio/dio.dart';
 
 import '../constants/constants.dart';
@@ -41,6 +42,7 @@ class ApiClient {
             receiveTimeout: ApiConstants.receiveTimeout,
             headers: {
               'Content-Type': 'application/json',
+              'ngrok-skip-browser-warning': 'true',
             },
           ),
         ) {
@@ -66,6 +68,10 @@ class ApiClient {
             // Ignore token storage errors
           }
 
+          // TEMP DEBUG - remove once the timeout issue is resolved
+          print('DIO REQUEST: ${options.method} ${options.baseUrl}${options.path}');
+          print('DIO REQUEST HEADERS: ${options.headers}');
+
           handler.next(options);
         },
 
@@ -73,6 +79,12 @@ class ApiClient {
         onError: (error, handler) {
 
           final path = error.requestOptions.path;
+
+          // TEMP DEBUG - remove once the timeout issue is resolved
+          print('DIO ERROR TYPE: ${error.type}');
+          print('DIO ERROR MESSAGE: ${error.message}');
+          print('DIO ERROR: $error');
+          print('DIO ERROR RESPONSE: ${error.response}');
 
 
           // Only logout when token expires.
@@ -194,6 +206,10 @@ class ApiClient {
 
     } on DioException catch(e) {
 
+      // TEMP DEBUG - remove once the timeout issue is resolved
+      print('CAUGHT DIO ERROR TYPE: ${e.type}');
+      print('CAUGHT DIO ERROR MESSAGE: ${e.message}');
+      print('CAUGHT DIO ERROR: $e');
 
       throw ApiException(
         statusCode: e.response?.statusCode,
