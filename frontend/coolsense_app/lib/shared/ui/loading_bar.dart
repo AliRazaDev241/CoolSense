@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
-import 'package:lottie/lottie.dart';
 
-/// Non-looping progress bar. While [isLoading] is true it crawls from 0%
-/// toward a capped ~85% using an ease-out curve (fast start, slow creep —
-/// per the design ask). The moment [isLoading] flips to false it snaps
-/// quickly from wherever it stalled up to 100% and fires [onFinished]
-/// once. It never reaches 100% on its own — only a real "done" signal
-/// finishes it, so it can't lie about progress it doesn't have.
-///
-/// Progress is driven entirely by our own [AnimationController], not the
-/// composition's native duration/easing — same dotLottie decode/cache
-/// pattern as [LoadingIcon], just a separate cache keyed to this asset.
+/// Non-looping progress bar, drawn directly (no Lottie asset). While
+/// [isLoading] is true it crawls from 0% toward a capped ~85% using an
+/// ease-out curve (fast start, slow creep — per the design ask). The
+/// moment [isLoading] flips to false it snaps quickly from wherever it
+/// stalled up to 100% and fires [onFinished] once. It never reaches
+/// 100% on its own — only a real "done" signal finishes it, so it can't
+/// lie about progress it doesn't have.
 class LoadingBar extends StatefulWidget {
   const LoadingBar({
     super.key,
@@ -26,51 +21,11 @@ class LoadingBar extends StatefulWidget {
   final double width;
   final double height;
 
-  static const _assetPath = 'assets/loading_bar_dark_mode.lottie';
-
-  static LottieComposition? _cachedComposition;
-  static Future<LottieComposition>? _loadingFuture;
-
-  static bool get isReady => _cachedComposition != null;
-  static Future<void> precache() => _load();
-
-  static Future<LottieComposition> _load() {
-    return _loadingFuture ??= _decode();
-  }
-
-  static Future<LottieComposition> _decode() async {
-    final data = await rootBundle.load(_assetPath);
-    final bytes = data.buffer.asUint8List(
-      data.offsetInBytes,
-      data.lengthInBytes,
-    );
-    final composition = await _dotLottieDecoder(bytes);
-    if (composition == null) {
-      throw StateError(
-        'Failed to decode $_assetPath: no JSON found in archive',
-      );
-    }
-    _cachedComposition = composition;
-    return composition;
-  }
-
-  static Future<LottieComposition?> _dotLottieDecoder(List<int> bytes) {
-    return LottieComposition.decodeZip(
-      bytes,
-      filePicker: (files) {
-        for (final file in files) {
-          if (file.name.startsWith('animations/') &&
-              file.name.endsWith('.json')) {
-            return file;
-          }
-        }
-        for (final file in files) {
-          if (file.name.endsWith('.json')) return file;
-        }
-        return null;
-      },
-    );
-  }
+  // No asset to decode/cache anymore — kept as no-ops purely so callers
+  // (main.dart's `await LoadingBar.precache();`) don't need to change.
+  // Safe to delete that line entirely if you want to tidy main.dart up.
+  static bool get isReady => true;
+  static Future<void> precache() async {}
 
   @override
   State<LoadingBar> createState() => _LoadingBarState();
@@ -85,7 +40,6 @@ class _LoadingBarState extends State<LoadingBar>
 
   // Long relative to a typical API call on purpose — this phase isn't
   // meant to match real latency, just to *feel* like it's climbing.
-  // Curves.easeOutCubic gives the fast-start/slow-crawl behavior.
   static const Duration _pendingDuration = Duration(seconds: 6);
 
   static const Duration _finishDuration = Duration(milliseconds: 350);
@@ -95,22 +49,11 @@ class _LoadingBarState extends State<LoadingBar>
     duration: _pendingDuration,
   );
 
-  LottieComposition? _composition;
   bool _hasFinished = false;
 
   @override
   void initState() {
     super.initState();
-
-    final cached = LoadingBar._cachedComposition;
-    if (cached != null) {
-      _composition = cached;
-    } else {
-      LoadingBar._load().then((composition) {
-        if (!mounted) return;
-        setState(() => _composition = composition);
-      });
-    }
 
     if (widget.isLoading) {
       _controller.animateTo(_pendingCap, curve: Curves.easeOutCubic);
@@ -153,24 +96,39 @@ class _LoadingBarState extends State<LoadingBar>
   @override
   Widget build(BuildContext context) {
     final tint = Theme.of(context).colorScheme.onSurface;
-    final composition = _composition;
+    final radius = BorderRadius.circular(widget.height / 2);
 
     return SizedBox(
       width: widget.width,
       height: widget.height,
-      child: composition == null
-          ? const SizedBox.shrink()
-          : ColorFiltered(
-              colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
-              child: Lottie(
-                composition: composition,
-                controller: _controller,
-                animate: false, // Forces Lottie to obey the external controller
-                width: widget.width,
-                height: widget.height,
-                fit: BoxFit.fill,
-              ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            // Track
+            Container(
+              width: widget.width,
+              height: widget.height,
+              color: tint.withOpacity(0.15),
             ),
+            // Fill — width driven straight off the same controller/curve
+            // logic the Lottie version used, just painted instead of
+            // played back as a composition.
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                return Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: widget.width * _controller.value.clamp(0.0, 1.0),
+                  child: Container(color: tint),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
