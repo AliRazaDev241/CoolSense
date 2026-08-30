@@ -22,21 +22,21 @@ def resolve_building_id_from_ac(ac_id: int, db: DbSession) -> int:
     return result.building_id
 
 def resolve_building_id_from_ac_settings_bulk(
-    settings_data: schema.ACSettingsBulkUpdate, db: DbSession
+    payload: schema.ACSettingsBulkUpdate, db: DbSession
 ) -> int:
     """Given a bulk settings update body, validate all ac_ids exist and belong
     to the same building, then return that building_id for the RBAC check."""
-    if not settings_data.ac_ids:
+    if not payload.ac_ids:
         raise HTTPException(status_code=404, detail="No AC ids provided")
 
     rows = (
         db.query(models.AC.id, models.Floor.building_id)
         .join(models.Floor, models.AC.floor_id == models.Floor.id)
-        .filter(models.AC.id.in_(settings_data.ac_ids))
+        .filter(models.AC.id.in_(payload.ac_ids))
         .all()
     )
     found_ids = {row.id for row in rows}
-    missing_ids = set(settings_data.ac_ids) - found_ids
+    missing_ids = set(payload.ac_ids) - found_ids
     if missing_ids:
         raise HTTPException(
             status_code=404, detail=f"AC id(s) {sorted(missing_ids)} not found"

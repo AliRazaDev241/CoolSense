@@ -269,6 +269,19 @@ class ACSettingsAggregateResponse(BaseModel):
     eco_mode: FieldAggregate
     temperature_anchor: float  # always populated, used as base for +/- when mixed
 
+class ACSettingsBulkResultItem(BaseModel):
+
+    ac_id: int
+    committed: bool
+    delivery_status: Literal["executed", "failed", "no_communication"]
+    detail: Optional[str] = None
+
+
+class ACSettingsBulkResponse(BaseModel):
+
+    updated: List[ACSettingsResponse]
+    results: List[ACSettingsBulkResultItem]
+
 class SensorReadingResponse(BaseModel):
     id: int
     ac_id: int
@@ -698,3 +711,38 @@ class PasswordUpdate(BaseModel):
 
 class DeviceTokenRegister(BaseModel):
     fcm_token: str = Field(min_length=1)
+
+
+class DeviceIRCodeResponse(BaseModel):
+    command_name: str
+    raw_data: Any
+    protocol: Optional[str] = None
+    frequency: int
+    is_verified: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class DeviceInitializationResponse(BaseModel):
+    device_id: int
+    ac_id: int
+    status: str
+    brand_id: Optional[int] = None
+    brand_name: Optional[str] = None
+    ir_codes: List[DeviceIRCodeResponse] = []
+
+class DeviceReportStateRequest(BaseModel):
+    secret_key: str = Field(min_length=1, max_length=64)
+    is_power_on: Optional[bool] = None
+    temperature: Optional[float] = Field(default=None, ge=16.0, le=32.0)
+    fan_speed: Optional[Literal["auto", "low", "medium", "high"]] = None
+    mode: Optional[Literal["cool", "heat", "fan", "dry", "auto"]] = None
+    swing_enabled: Optional[bool] = None
+    eco_mode: Optional[bool] = None
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class DeviceReportStateResponse(BaseModel):
+    ac_id: int
+    updated: bool

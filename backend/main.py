@@ -1,4 +1,5 @@
 """Initialized FastAPI app and includes all routers"""
+import asyncio
 import traceback
 import core.firebase
 from contextlib import asynccontextmanager
@@ -7,8 +8,10 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from core.scheduler import start_scheduler, stop_scheduler
 from core.logger import get_logger
+from core.connection_manager import connection_manager
 
 app_logger = get_logger("app")
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     start_scheduler()
@@ -86,9 +89,9 @@ app.include_router(schedule.router)
 app.include_router(technician.router)
 app.include_router(analytics.router)
 app.include_router(logs.router)
-app.include_router(device.router)
+app.include_router(device_health.router)
 app.include_router(notifications.router)
 app.include_router(brands.router)
-app.include_router(device_health.router)
+app.include_router(device.router)
 
 

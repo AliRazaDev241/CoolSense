@@ -1267,7 +1267,7 @@ View entries from a backend log file. log_type: app, auth, device, error, or sch
 
 ## Devices Communication Layer
 
-*Endpoints for ESP32 device pairing and identity handshake. Not tied to a single frontend screen the way other pages are — "Initialize" is called by device firmware (no user present), "Link" is called by the app during the pairing UI flow after a user enters the OTP shown by the ESP32.*
+*Endpoints for ESP32 device pairing, identity handshake, and real-time control. Not tied to a single frontend screen the way other pages are — "Initialize" and the WebSocket connection are driven by device firmware (no user present), "Link" is called by the app during the pairing UI flow after a user enters the OTP shown by the ESP32.*
 
 ### Initialize Device
 
@@ -1281,6 +1281,8 @@ Called by ESP32 firmware roughly every 60 seconds. Acts as an upsert on `secret_
 - If the device is already `claimed`, `invite_code` is ignored and only `last_seen_at`/`is_online` are refreshed.
 
 Returns `404` when the device has no linked AC yet, so firmware can use the status code alone to decide whether to stay in pairing mode.
+
+Firmware should open the `/device/ws` WebSocket connection (below) right after its first successful call to this endpoint, independent of claim status.
 
 ##### Request
 ```json
@@ -1305,6 +1307,59 @@ Returns `404` when the device has no linked AC yet, so firmware can use the stat
 
 ---
 
+### Device WebSocket Connection
+
+#### **Endpoint:** `WS /device/ws`
+*Unauthenticated at connect time — the device identifies itself via `secret_key` in its first message, not a URL-embedded credential or Bearer token.*
+
+##### Usage
+Opened by the ESP32 once, right after its first `POST /device/initialize` call — connection lifecycle is independent of claim status, so it opens pre-claim and stays open through pairing and normal operation. This is how the backend reaches the device in real time for `POST /device/link` confirmations and for delivering AC settings changes (see `PATCH /ACsettings/bulk`). It's additive to the HTTP endpoints on this page, not a replacement for any of them.
+
+##### First message (ESP → backend, required within 5s)
+```json
+{
+  "type": "identify",
+  "secret_key": "string"
+}
+```
+
+##### Command push (backend → ESP)
+```json
+{
+  "type": "command",
+  "request_id": "uuid-string",
+  "changes": { "is_power_on": true }
+}
+```
+
+##### Command reply (ESP → backend)
+```json
+{
+  "request_id": "uuid-string",
+  "status": "executed",
+  "detail": "string, optional"
+}
+```
+`status` is `"executed"` or `"failed"`. Backend applies a 3-second timeout per command; no reply in time counts as `"no_communication"`.
+
+##### Link confirmation push (backend → ESP, no reply expected)
+```json
+{
+  "type": "linked",
+  "ac_id": 0,
+  "brand_id": 0,
+  "brand_name": "string",
+  "ir_codes": []
+}
+```
+
+##### Errors / close codes
+`4001` Identify not received within 5s, `4002` First message wasn't a valid identify message, `4003` Unknown `secret_key`
+
+See `firmware.md` for the full connection lifecycle, reconnection guidance, and command-correlation details.
+
+---
+
 ### Link Device
 
 #### **Endpoint:** `POST /device/link`
@@ -1312,6 +1367,8 @@ Returns `404` when the device has no linked AC yet, so firmware can use the stat
 
 ##### Usage
 Completes pairing: called by the app after a user reads the OTP off the ESP32 and enters it. Matches an `unclaimed` device by `invite_code`, links it to `ac_id`, sets device `status` to `claimed`, clears the device's `invite_code`, and sets `is_setup_complete = true` on the AC.
+
+Once the link commits, the backend pushes a `linked` message down the device's WebSocket connection if it's currently connected (see above) — this doesn't change the request/response contract below.
 
 ##### Request
 ```json

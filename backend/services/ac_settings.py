@@ -3,9 +3,10 @@ from decimal import Decimal
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
-from models import ACSettings, AC, Floor, Member, User
+from models import ACSettings, AC, Floor, Member, User, Device
 from schema import ACSettingsBulkUpdate
 from services import notifications as notifications_service
+from services import device as device_service
 
 DEFAULTS = {
     "is_power_on": False,
@@ -160,49 +161,92 @@ def _notify_building_of_ac_change(
 
 def upsert_ac_settings_bulk(
     update_data: ACSettingsBulkUpdate, current_user: User, db: Session
-) -> List[ACSettings]:
-    """
-    Apply the same settings change to every ac_id in update_data.ac_ids.
-    Creates a default row first for any AC missing one. Single transaction:
-    if any row fails, the whole batch rolls back (all-or-nothing for a remote button press).
-    """
+) -> dict:
+    """Apply the same settings change to every ac_id in update_data.ac_ids.
+    Each AC has its own physical ESP32, so delivery is attempted and
+    committed/rolled back INDEPENDENTLY per AC — one AC's device being
+    unreachable no longer blocks or reverts the others (previous
+    behavior was all-or-nothing for the whole batch; that's gone now
+    that per-device delivery can fail independently)."""
+
     if not update_data.ac_ids:
         raise HTTPException(status_code=404, detail="No AC ids provided")
 
     changes = update_data.model_dump(exclude_unset=True, exclude={"ac_ids"})
 
-    updated_rows = []
-    try:
-        for ac_id in update_data.ac_ids:
-            settings_row = db.query(ACSettings).filter(ACSettings.ac_id == ac_id).first()
-            if not settings_row:
-                settings_row = ACSettings(ac_id=ac_id, **DEFAULTS)
-                db.add(settings_row)
-                db.flush()
-            for field, value in changes.items():
-                if field == "is_power_on":
-                    setattr(settings_row, field, not settings_row.is_power_on)
-                else:
+    committed_rows: List[ACSettings] = []
+    results: List[dict] = []
+
+    for ac_id in update_data.ac_ids:
+        # Each AC gets its own mini-transaction: apply in-memory, attempt
+        # device delivery, then commit or rollback based on that AC's
+        # own outcome only.
+        settings_row = db.query(ACSettings).filter(ACSettings.ac_id == ac_id).first()
+        is_new_row = settings_row is None
+        if is_new_row:
+            settings_row = ACSettings(ac_id=ac_id, **DEFAULTS)
+            db.add(settings_row)
+            db.flush()
+
+        # Snapshot previous values so a failed delivery can be reverted
+        # in-memory without a full re-query.
+        previous_values = {field: getattr(settings_row, field) for field in changes}
+
+        for field, value in changes.items():
+            if field == "is_power_on":
+                setattr(settings_row, field, not settings_row.is_power_on)
+            else:
+                setattr(settings_row, field, value)
+
+        # Device lookup — an AC with no linked device can't receive a
+        # command at all; treat that the same as "no_communication"
+        # rather than a different error path.
+        device = db.query(Device).filter(Device.ac_id == ac_id).first()
+
+        if device is None:
+            executed, delivery_status, detail = False, "no_communication", "AC has no linked device"
+        else:
+            executed, delivery_status, detail = device_service.send_command_to_device(device, changes)
+
+        if executed:
+            try:
+                db.commit()
+                db.refresh(settings_row)
+                committed_rows.append(settings_row)
+            except Exception:
+                db.rollback()
+                executed = False
+                delivery_status = "failed"
+                detail = "DB commit failed after device confirmed execution"
+        else:
+            # Revert in-memory changes and roll back — nothing for this
+            # AC should persist since the device never confirmed it.
+            db.rollback()
+            if is_new_row:
+                # The flushed-but-uncommitted default row is gone after
+                # rollback too; nothing further to clean up.
+                pass
+            else:
+                for field, value in previous_values.items():
                     setattr(settings_row, field, value)
-            updated_rows.append(settings_row)
-        db.commit()
-        for row in updated_rows:
-            db.refresh(row)
-    except Exception:
-        db.rollback()
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Failed to update AC settings",
-        )
 
-    # Notification is best-effort and only runs after the real update has
-    # already committed successfully.
-    building_id = _get_building_id_for_acs(update_data.ac_ids, db)
-    print(f"AC_NOTIFY: resolved building_id={building_id} for ac_ids={update_data.ac_ids}")
-    if building_id is not None:
-        _notify_building_of_ac_change(building_id, updated_rows, changes, current_user, db)
+        results.append({
+            "ac_id": ac_id,
+            "committed": executed,
+            "delivery_status": delivery_status,
+            "detail": detail,
+        })
 
-    return updated_rows
+    # Notification stays best-effort and only fires for ACs that
+    # actually committed — no point notifying the building of a change
+    # that never actually happened.
+    if committed_rows:
+        committed_ac_ids = [row.ac_id for row in committed_rows]
+        building_id = _get_building_id_for_acs(committed_ac_ids, db)
+        if building_id is not None:
+            _notify_building_of_ac_change(building_id, committed_rows, changes, current_user, db)
+
+    return {"updated": committed_rows, "results": results}
 
 
 TEMP_STEP = 1.0  # or whatever your UI step size is

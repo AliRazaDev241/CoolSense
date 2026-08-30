@@ -31,42 +31,31 @@ RequireACSettingsReadSingle: TypeAlias = Annotated[
     Depends(require_permission("ac_settings", "read", resolve_building_id_from_ac)),
 ]
 
-@router.patch(
-    "/bulk",
-    response_model=schema.ACSettingsBulkResponse,
-    responses={
-        400: {"description": "AC ids span more than one building"},
-        403: {"description": "Not a member of this building, or insufficient role"},
-        404: {"description": "One or more AC ids not found"},
-        422: {"description": "Validation error"},
-    },
-)
-def change_settings_bulk(
-    settings_data: schema.ACSettingsBulkUpdate,
-    current_user: RequireACSettingsWrite,
-    db: DbSession,
+@router.patch("/bulk", response_model=schema.ACSettingsBulkResponse)
+def update_ac_settings_bulk(
+    payload: schema.ACSettingsBulkUpdate,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(
+        require_permission("ac_settings", "write", resolve_building_id_from_ac_settings_bulk)
+    ),
 ):
-    """Apply an AC settings change to one or more ACs at once (e.g. group/filter remote control)"""
     try:
-        updated_rows = ACsettings_services.upsert_ac_settings_bulk(settings_data, current_user, db)
+        result = ACsettings_services.upsert_ac_settings_bulk(payload, current_user, db)
     except HTTPException as e:
-        app_logger.error(
-            "User %s failed bulk settings update for ACs %s: %s",
-            current_user.id,
-            settings_data.ac_ids,
-            e.detail,
-        )
+        app_logger.warning(f"User {current_user.id} bulk settings update rejected: {e.detail}")
         raise
+
+    succeeded = [r["ac_id"] for r in result["results"] if r["committed"]]
+    failed = [r["ac_id"] for r in result["results"] if not r["committed"]]
     app_logger.info(
-        "User %s updated settings for ACs %s: %s",
-        current_user.id,
-        settings_data.ac_ids,
-        settings_data.model_dump(exclude_unset=True, exclude={"ac_ids"}),
-    )
-    return schema.ACSettingsBulkResponse(
-        updated=[schema.ACSettingsResponse.model_validate(row) for row in updated_rows]
+        f"User {current_user.id} bulk settings update: "
+        f"succeeded={succeeded} failed={failed}"
     )
 
+    return schema.ACSettingsBulkResponse(
+        updated=[schema.ACSettingsResponse.model_validate(row) for row in result["updated"]],
+        results=[schema.ACSettingsBulkResultItem(**r) for r in result["results"]],
+    )
 
 @router.get(
     "/bulk",
